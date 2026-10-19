@@ -1,26 +1,55 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    --background: #ffffff;
+    --foreground: #171717;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --font-sans: var(--font-lato);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+    :root {
+        --background: #0a0a0a;
+        --foreground: #ededed;
+    }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+h1 {
+    font-family: var(--font-lato), sans-serif;
+    font-weight: 700;
+    font-size: 200px;
+    letter-spacing: -6%;
+    line-height: 1; /* should avoid having line breaks in <h1> elements */
+}
+
+h2 {
+    font-family: var(--font-lato), sans-serif;
+    font-weight: 600;
+    font-size: 64px;
+    letter-spacing: 3%;
+    line-height: 1;
+}
+
+h3 {
+    font-family: var(--font-lato), sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: 3%;
+}
+
+p {
+    font-family: var(--font-lato), sans-serif;
+    font-weight: 300;
+    font-size: 20px;
+    letter-spacing: 3%;
 }
