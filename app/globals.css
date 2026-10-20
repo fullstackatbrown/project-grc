@@ -26,30 +26,20 @@ body {
 
 h1 {
     font-family: var(--font-lato), sans-serif;
-    font-weight: 700;
-    font-size: 200px;
-    letter-spacing: -6%;
-    line-height: 1; /* should avoid having line breaks in <h1> elements */
+    @apply font-bold leading-none tracking-[-0.06em] text-6xl md:text-8xl lg:text-[140px] xl:text-[200px];
 }
 
 h2 {
     font-family: var(--font-lato), sans-serif;
-    font-weight: 600;
-    font-size: 64px;
-    letter-spacing: 3%;
-    line-height: 1;
+    @apply font-semibold leading-none tracking-[0.03em] text-4xl md:text-5xl lg:text-[64px];
 }
 
 h3 {
     font-family: var(--font-lato), sans-serif;
-    font-weight: 700;
-    font-size: 24px;
-    letter-spacing: 3%;
+    @apply font-bold leading-none tracking-[0.03em] text-xl md:text-[24px];
 }
 
 p {
     font-family: var(--font-lato), sans-serif;
-    font-weight: 300;
-    font-size: 20px;
-    letter-spacing: 3%;
+    @apply font-light leading-none tracking-[0.03em] text-base md:text-[20px];
 }
