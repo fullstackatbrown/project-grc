@@ -1,5 +1,11 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Navbar integration
+
+Navigation order and routes live in `app/lib/navigation.ts`: Homepage (`/`), Clients (`/clients`), News (`/news`), Members (`/members`), and Contact Us (`/contact`). The navbar uses Next.js links with blue text and an underline on hover only.
+
+`app/[section]/page.tsx` provides temporary destination screens while those pages are being built. Each team's explicit route (for example, `app/clients/page.tsx`) takes priority over that fallback. Unknown paths still show a 404. Instagram opens GRC Brown's profile in a new tab. The LinkedIn button is disabled until its official profile URL is confirmed.
+
 ## Getting Started
 
 First, run the development server:
