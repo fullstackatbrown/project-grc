@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main id="top" className="site-preview">
@@ -11,4 +13,3 @@ export default function Home() {
     </main>
   );
 }
-import Link from "next/link";
