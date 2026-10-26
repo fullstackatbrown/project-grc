@@ -2,7 +2,7 @@
 export const navigationLinks = [
   { label: "Homepage", href: "/" },
   { label: "Clients", href: "/clients" },
-  { label: "News", href: "/news" },
+  { label: "Insights", href: "/insights" },
   { label: "Members", href: "/members" },
   { label: "Contact Us", href: "/contact" },
 ];
