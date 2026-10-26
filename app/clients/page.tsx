@@ -1,16 +1,13 @@
-import ClientsHero from "./components/ClientsHero";
+import PageHeader from "../components/PageHeader";
 import OurExpertise from "./components/OurExpertise";
 import OurProcess from "./components/OurProcess";
 import PastClients from "./components/PastClients";
-import Testimonial from "./components/Testimonial";
 import WorkWithGrc from "./components/WorkWithGrc";
 
 export default function ClientsPage() {
   return (
     <main>
-      <ClientsHero title="Our Clients">
-        <Testimonial />
-      </ClientsHero>
+      <PageHeader headerTitle="Our Clients" />
       <WorkWithGrc />
       <PastClients />
       <OurProcess />
