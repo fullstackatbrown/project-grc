@@ -4,11 +4,11 @@ import PageHeader from "../components/PageHeader";
 
 type Insight = {
     id: string;
+    date: string;
     title: string;
-    date?: string;
-    description?: string;
-    url?: string;
-}
+    description: string;
+    url: string;
+};
 
 const insights: Insight[] = [
     {
@@ -16,7 +16,7 @@ const insights: Insight[] = [
         title: "Student Housing Market Analysis",
         date: "Fall 2026",
         description:
-            "An overview of housing supply, demand, and affordability near Brown.",
+            "A discussion of recent trends in housing supply, demand, and affordability in Providence, and how that affects students.",
         url: "/insights/student-housing",
     },
     {
@@ -24,7 +24,7 @@ const insights: Insight[] = [
         title: "Energy Transition Outlook",
         date: "Spring 2026",
         description:
-            "Freshman analysts examine emerging trends in renewable energy investment.",
+            "We examine emerging trends in renewable energy investment, including changes in key renewable energy statistics.",
         url: "/insights/energy-transition",
     },
     {
@@ -33,6 +33,31 @@ const insights: Insight[] = [
         date: "Fall 2025",
         description:
             "A review of changing consumer behavior and the retail industry.",
+        url: "/insights/retail-trends",
+    },
+    {
+        id: "1",
+        title: "Student Housing Market Analysis",
+        date: "Fall 2026",
+        description:
+            "A discussion of recent trends in housing supply, demand, and affordability in Providence, and how that affects students.",
+        url: "/insights/student-housing",
+    },
+    {
+        id: "2",
+        title: "Energy Transition Outlook",
+        date: "Spring 2026",
+        description:
+            "We examine emerging trends in renewable energy investment, including changes in key renewable energy statistics.",
+        url: "/insights/energy-transition",
+    },
+    {
+        id: "3",
+        title: "The Future of Retail",
+        date: "Fall 2025",
+        description:
+            "A review of changing consumer behavior and the retail industry.",
+        url: "/insights/retail-trends",
     },
 ];
 
@@ -42,20 +67,22 @@ export default function InsightsPage() {
             <PageHeader headerTitle="Insight Papers" />
             <section className="m-10 md:m-25">
                 <AccentLine color="#112F65" />
-                <h2>What they are</h2>
-                <p className="max-w-125">
-                    Our insight papers, written by freshman insight analysts.
-                    Nam imperdiet vitae quam in lobortis. Proin finibus molestie
-                    libero malesuada fringilla. Donec venenatis tortor ac justo
-                    ullamcorper.
+                <h2 className="max-w-200">Research from emerging analysts</h2>
+                <p className="max-w-250">
+                    New analysts at Brown GRC are tasked with writing insight
+                    papers &mdash; compilations of ideas and informed
+                    perspectives from across all our target industry sectors.
+                    Insight papers are unique to GRC at Brown, providing a
+                    structured springboard for our emerging talent to get a feel
+                    for our research-based consulting process.
                 </p>
-                <div className="flex flex-wrap gap-10 my-16">
+                <div className="my-16 grid grid-cols-1 gap-x-20 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
                     {insights.map((insight) => (
                         <InsightCard
                             key={insight.id}
+                            date={insight.date}
                             title={insight.title}
                             description={insight.description}
-                            date={insight.date}
                             href={insight.url}
                         />
                     ))}

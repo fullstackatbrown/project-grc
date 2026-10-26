@@ -1,8 +1,10 @@
+import Link from "next/link";
+
 type InsightCardProps = {
+    date: string;
     title: string;
-    description?: string;
-    date?: string;
-    href?: string;
+    description: string;
+    href: string;
 };
 
 export default function InsightCard({
@@ -12,11 +14,14 @@ export default function InsightCard({
     href,
 }: InsightCardProps) {
     return (
-        <article className="w-full ">
-            <h3>{title}</h3>
-            {date && <time>{date}</time>}
-            {description && <p>{description}</p>}
-            {href && <a href={href}>Learn more</a>}
-        </article>
+        <Link href={href} className="group cursor-pointer">
+            <article>
+                <p className="text-[16px]">{date}</p>
+                <h3 className="mb-2 group-hover:text-[#3baec4] group-hover:underline">
+                    {title}
+                </h3>
+                <p className="text-[18px] leading-7">{description}</p>
+            </article>
+        </Link>
     );
 }
