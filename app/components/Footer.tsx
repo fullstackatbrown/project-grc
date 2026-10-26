@@ -6,7 +6,7 @@ export default function Footer() {
       <section className="footer-newsletter" aria-labelledby="newsletter-heading">
         <h2 id="newsletter-heading">NEWSLETTER</h2>
 
-        <label htmlFor="newsletter-email">SUBSCRIBE OUR NEWSLETTER</label>
+        <label htmlFor="newsletter-email">SUBSCRIBE TO OUR NEWSLETTER</label>
         <div className="newsletter-signup">
           <input
             id="newsletter-email"
