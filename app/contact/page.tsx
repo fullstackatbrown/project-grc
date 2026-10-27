@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "../components/PageHeader";
 import { useState, type FormEvent } from "react";
 
 type FormState = {
@@ -36,11 +37,8 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="cu-page">
-      <div className="cu-banner">
-        <div className="cu-banner-globe" aria-hidden="true" />
-        <h1 className="cu-heading">Contact Us</h1>
-      </div>
+    <main>
+      <PageHeader headerTitle="Contact Us" />
 
       <div className="cu-image-placeholder" aria-hidden="true" />
 
@@ -129,6 +127,6 @@ export default function ContactPage() {
           <p className="cu-confirm-text show">Thank you! We will get back to you shortly.</p>
         )}
       </div>
-    </div>
+    </main>
   );
 }
