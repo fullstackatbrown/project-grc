@@ -37,7 +37,7 @@ export default function ContactPage() {
   }
 
   return (
-    <main>
+    <main className="cu-page">
       <PageHeader headerTitle="Contact Us" />
 
       <div className="cu-image-placeholder" aria-hidden="true" />
