@@ -36,7 +36,7 @@ export default function ApplyPage(){
             </section>
             <section className = "bg-[#F5F5F5]" >
             <div className = "m-25 py-25">
-                <AccentLine color = "#112F65" />
+                <AccentLine color = "#711A35" />
                 <h2> What We Look For </h2>
                 <div className = "mt-[50px] grid grid-cols-2 grid-rows-2  ">
                     <BigSectionBlock
