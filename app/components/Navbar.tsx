@@ -2,18 +2,15 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Inter } from "next/font/google";
 import { usePathname } from "next/navigation";
 import { navigationLinks } from "../lib/navigation";
-
-const inter = Inter({ subsets: ["latin"], weight: "600" });
 
 export default function Navbar() {
   const pathname = usePathname();
 
   return (
     <header className="site-header">
-      <nav className={`site-nav ${inter.className}`} aria-label="Main navigation">
+      <nav className="site-nav" aria-label="Main navigation">
         <Link className="brand" href="/" aria-label="GRC Brown home">
           <Image src="/brand/grc-brown.jpg" alt="GRC Brown" width={95} height={95} priority />
         </Link>
@@ -26,7 +23,6 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={active ? "active" : undefined}
                 aria-current={active ? "page" : undefined}
               >
                 {link.label}
