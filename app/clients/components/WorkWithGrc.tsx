@@ -9,8 +9,8 @@ export default function WorkWithGrc() {
   const router = useRouter();
 
   return (
-    <section className="bg-[#efefef] py-24">
-      <div className="mx-auto grid w-[min(100%-32px,1200px)] items-center gap-12 md:grid-cols-2 md:gap-16">
+    <section className="bg-[#efefef] p-10 md:p-25">
+      <div className="mx-auto grid w-[min(100%-32px,1200px)] gap-12 md:grid-cols-2 md:gap-16">
         <div className="aspect-[4/3] bg-[#d9d9d9]" aria-hidden="true" />
         <div>
           <AccentLine color="#112F65" />
