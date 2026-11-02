@@ -1,6 +1,9 @@
 import MemberCard from "../components/MemberCard";
+import { getAllMembers } from "@/app/lib/members";
 
-export default function Members() {
+export default async function Members() {
+  const members = await getAllMembers();
+
   return (
       <main className="p-8">
 
@@ -13,24 +16,15 @@ export default function Members() {
 
           {/* Grid of MemberCards for Executive Board */}
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
-            <MemberCard
-            name="Name 1"
-            role="Role 1"
-            classYear="Class Year: 1"
-            image="put some image path here"
-          />
-          <MemberCard
-            name="Name 2"
-            role="Role 2"
-            classYear="Class Year: 2"
-            image="put some image path here"
-          />
-          <MemberCard
-            name="Name 3"
-            role="Role 3"
-            classYear="Class Year: 3"
-            image="put some image path here"
-          />
+            {members.map((m) => (
+              <MemberCard
+                key={m.id}
+                name={m.title}
+                role={m.metadata.role}
+                classYear={m.metadata.year ? `Class Year: ${m.metadata.year}` : ""}
+                image={m.metadata.headshot?.imgix_url ?? ""}
+              />
+            ))}
           </div>
         </section>
 
@@ -70,28 +64,26 @@ export default function Members() {
           {/* Grid of MemberCards for Insights Fellows */}
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
             <MemberCard
-            name="Name 1"
-            role="Role 1"
-            classYear="Class Year: 1"
-            image="put some image path here"
-          />
-          <MemberCard
-            name="Name 2"
-            role="Role 2"
-            classYear="Class Year: 2"
-            image="put some image path here"
-          />
-          <MemberCard
-            name="Name 3"
-            role="Role 3"
-            classYear="Class Year: 3"
-            image="put some image path here"
-          />
+              name="Name 1"
+              role="Role 1"
+              classYear="Class Year: 1"
+              image="put some image path here"
+            />
+            <MemberCard
+              name="Name 2"
+              role="Role 2"
+              classYear="Class Year: 2"
+              image="put some image path here"
+            />
+            <MemberCard
+              name="Name 3"
+              role="Role 3"
+              classYear="Class Year: 3"
+              image="put some image path here"
+            />
           </div>
         </section>
 
       </main>
   );
 }
-
-
