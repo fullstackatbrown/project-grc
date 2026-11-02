@@ -24,7 +24,7 @@ export default function QuestionAnswer({question, answer}: QuestionAnswerProps) 
             <div className = "py-2">
                 {isOpen && (
                 <div className = "mt-2">
-                    <p className = "ml-10 text-italics"> {answer} </p>
+                    <p className = "ml-10 italic"> {answer} </p>
                 </div>
             )}
 

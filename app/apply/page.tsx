@@ -120,7 +120,7 @@ export default function ApplyPage(){
 
             <section className = "m-25">
                 <AccentLine color = "#711A35" />
-                <h2> Frequently-Asked Questions </h2>
+                <h2> Frequently Asked Questions </h2>
                 <div className = "mt-[70px] space-y-4">
                     <QuestionAnswer question = "What is the application deadline?" answer = "The application deadline is typically in late September for the fall semester and late January for the spring semester." />
                     <QuestionAnswer question = "Do I need past experience?" answer = "Past experience is not required. Students from all backgrounds are welcome to apply!" />

@@ -13,7 +13,7 @@ type ProcessStep =  {
     subtitle: string; 
 }
 
-interface Timeline{
+interface TimelineProps{
     steps: {
         fall: ProcessStep[];
         spring: ProcessStep[];
@@ -71,7 +71,7 @@ function Header({
   );
 }
 
-export default function OurProcess({steps, title, color}: Timeline) {
+export default function Timeline({steps, title, color}: TimelineProps) {
   const [semester, setSemester] = useState<Semester>("fall");
   const [pinned, setPinned] = useState(true);
   const sectionRef = useRef<HTMLElement>(null);
