@@ -24,7 +24,7 @@ export default function Members() {
   const insightsFellows = members.filter(member => member.metadata.role === "Insights Fellow");
 
   return (
-      <main className="p-8">
+      <main>
 
         {/* Title of page */}
         <PageHeader headerTitle="Our Members"/>
