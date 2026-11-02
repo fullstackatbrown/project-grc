@@ -1,0 +1,205 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+import SpecularButton from "./reactbits/SpecularButton";
+import AccentLine from "./AccentLine";
+
+type Semester = "fall" | "spring";
+
+type ProcessStep =  {
+    month: string;
+    title: string;
+    subtitle: string; 
+}
+
+interface Timeline{
+    steps: {
+        fall: ProcessStep[];
+        spring: ProcessStep[];
+    }
+    color: string;
+    title: string; 
+}
+
+const NAVBAR_HEIGHT = 95;
+const STEP_WIDTH = 640;
+
+function SemesterToggle({
+  semester,
+  onChange,
+}: {
+  semester: Semester;
+  onChange: (s: Semester) => void;
+}) {
+  return (
+    <div className="flex gap-4">
+      {(["fall", "spring"] as const).map((s) => (
+        <SpecularButton
+          key={s}
+          size="sm"
+          tint="#112F65"
+          tintOpacity={semester === s ? 0.9 : 0.15}
+          textColor={semester === s ? "#ffffff" : "#112F65"}
+          lineColor={semester === s ? "#ffffff" : "#112F65"}
+          baseColor="#112F65"
+          aria-pressed={semester === s}
+          onClick={() => onChange(s)}
+        >
+          {s === "fall" ? "Fall" : "Spring"}
+        </SpecularButton>
+      ))}
+    </div>
+  );
+}
+
+function Header({
+  semester, title, color,
+  onChange,
+}: {
+  semester: Semester;
+  title: string;
+  color: string;
+  onChange: (s: Semester) => void;
+}) {
+  return (
+    <div className="w-[min(100%-32px,1200px)]">
+        <AccentLine color={color} />
+        <h2>{title}</h2>
+      <SemesterToggle semester={semester} onChange={onChange} />
+    </div>
+  );
+}
+
+export default function OurProcess({steps, title, color}: Timeline) {
+  const [semester, setSemester] = useState<Semester>("fall");
+  const [pinned, setPinned] = useState(true);
+  const sectionRef = useRef<HTMLElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const md = window.matchMedia("(min-width: 768px)");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPinned(md.matches && !reduce.matches);
+    update();
+    md.addEventListener("change", update);
+    reduce.addEventListener("change", update);
+    return () => {
+      md.removeEventListener("change", update);
+      reduce.removeEventListener("change", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!pinned) return;
+    const section = sectionRef.current;
+    const sticky = stickyRef.current;
+    const track = trackRef.current;
+    if (!section || !sticky || !track) return;
+
+    let maxShift = 0;
+    let raf = 0;
+
+    const apply = () => {
+      raf = 0;
+      const scrollable = section.offsetHeight - sticky.offsetHeight;
+      const progress =
+        scrollable > 0
+          ? Math.min(1, Math.max(0, -section.getBoundingClientRect().top / scrollable))
+          : 0;
+      track.style.transform = `translateX(${-progress * maxShift}px)`;
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const measure = () => {
+      maxShift = Math.max(0, track.scrollWidth - sticky.clientWidth);
+      section.style.height = `${sticky.offsetHeight + maxShift}px`;
+      schedule();
+    };
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(sticky);
+    ro.observe(track);
+    window.addEventListener("scroll", schedule, { passive: true });
+    measure();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("scroll", schedule);
+      section.style.height = "";
+      track.style.transform = "";
+    };
+  }, [pinned, semester]);
+
+  if (!pinned) {
+    return (
+      <section className="py-24">
+        <Header semester={semester} onChange={setSemester} title = {title} color = {color}/>
+        <ol className="mx-auto mt-12 w-[min(100%-32px,1200px)] border-l-2 border-[#112F65] pl-8">
+          {steps[semester]?.map((step) => (
+            <li key={step.title} className="relative pb-10 last:pb-0">
+              <span className="absolute -left-[41px] top-1 size-4 rounded-full bg-[#112F65]" />
+              <p className="mb-1 text-sm font-bold uppercase tracking-widest text-[#112F65]">
+                {step.month}
+              </p>
+              <h3>{step.title}</h3>
+              <p className="text-[#687066]">{step.subtitle}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
+  }
+
+  return (
+    <section ref={sectionRef}>
+      <div
+        ref={stickyRef}
+        className="sticky flex flex-col justify-center overflow-hidden"
+        style={{ top: NAVBAR_HEIGHT, height: `calc(100vh - ${NAVBAR_HEIGHT}px)` }}
+      >
+        <Header semester={semester} onChange={setSemester} title = {title} color = {color}/>
+        <div className="relative mt-12 h-[320px]">
+          <div
+            ref={trackRef}
+            className="absolute inset-y-0 left-0 flex will-change-transform"
+            style={{ paddingInline: 80 }}
+          >
+            <div className="absolute inset-x-0 top-1/2 h-0.5 bg-[#112F65]" />
+            {steps[semester]?.map((step, i) => {
+              const above = i % 2 === 0;
+              return (
+                <div
+                  key={step.title}
+                  className="relative h-full shrink-0"
+                  style={{ width: STEP_WIDTH }}
+                >
+                  <span className="absolute left-0 top-1/2 size-4 -translate-y-1/2 rounded-full bg-[#112F65]" />
+                  <div
+                    className={`absolute left-[7px] w-px bg-[#112F65] ${
+                      above ? "bottom-1/2 h-12" : "top-1/2 h-12"
+                    }`}
+                  />
+                  <div
+                    className={`absolute left-0 w-[260px] ${
+                      above ? "bottom-[calc(50%+3rem)]" : "top-[calc(50%+3rem)]"
+                    }`}
+                  >
+                    <p className="mb-2 text-sm font-bold uppercase tracking-widest text-[#112F65]">
+                      {step.month}
+                    </p>
+                    <h3 className="mb-2">{step.title}</h3>
+                    <p className="text-[#687066]">{step.subtitle}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
