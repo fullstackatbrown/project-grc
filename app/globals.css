@@ -27,26 +27,6 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-h1 {
-  font-family: var(--font-lato), sans-serif;
-  @apply font-bold leading-none tracking-[-0.06em] text-6xl md:text-8xl lg:text-[140px] xl:text-[200px];
-}
-
-h2 {
-  font-family: var(--font-lato), sans-serif;
-  @apply font-semibold leading-none tracking-[0.03em] text-4xl md:text-5xl lg:text-[64px] mb-8;
-}
-
-h3 {
-  font-family: var(--font-lato), sans-serif;
-  @apply font-bold leading-none tracking-[0.03em] text-xl md:text-[24px];
-}
-
-p {
-  font-family: var(--font-lato), sans-serif;
-  @apply font-light leading-8 tracking-[0.03em] text-base md:text-[20px];
-}
-
 html {
   scroll-behavior: smooth;
 
