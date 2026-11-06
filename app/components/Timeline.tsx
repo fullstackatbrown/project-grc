@@ -63,7 +63,7 @@ function Header({
   onChange: (s: Semester) => void;
 }) {
   return (
-    <div className="w-[min(100%-32px,1200px)]">
+    <div className="w-full px-6 sm:px-10 md:px-16 lg:px-24">
         <AccentLine color={color} />
         <h2>{title}</h2>
       <SemesterToggle semester={semester} onChange={onChange} />
@@ -136,9 +136,9 @@ export default function Timeline({steps, title, color}: TimelineProps) {
 
   if (!pinned) {
     return (
-      <section className="py-24">
+      <section>
         <Header semester={semester} onChange={setSemester} title = {title} color = {color}/>
-        <ol className="mx-auto mt-12 w-[min(100%-32px,1200px)] border-l-2 border-[#112F65] pl-8">
+        <ol className="mx-auto mt-16 w-[min(100%-32px,1200px)] border-l-2 border-[#112F65] pl-8">
           {steps[semester]?.map((step) => (
             <li key={step.title} className="relative pb-10 last:pb-0">
               <span className="absolute -left-[41px] top-1 size-4 rounded-full bg-[#112F65]" />

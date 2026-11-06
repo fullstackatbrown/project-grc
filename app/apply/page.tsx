@@ -1,7 +1,6 @@
 "use client";
 import AccentLine from "../components/AccentLine";
 import BigSectionBlock from "../components/BigSectionBlock";
-import { useEffect, useRef, useState } from "react";
 import PageHeader from "../components/PageHeader";
 import SmallSectionBlock from "../components/SmallSectionBlock";
 import SpecularButton from "../components/reactbits/SpecularButton";
@@ -10,12 +9,12 @@ import QuestionAnswer from "../components/QuestionAnswer";
 
 export default function ApplyPage(){
     return (
-        <main className = "min-h-screen">
+        <main className = "min-h-screen w-full">
             <PageHeader headerTitle = "Apply!" />
-            <section className = "m-25">
+            <section className = "px-6 py-16 sm:px-10 md:px-16 lg:px-24 lg:py-25">
                 <AccentLine color = "#112F65" /> 
                 <h2> Why GRC? </h2>
-                <div className = "mt-[70px] grid grid-cols-3 gap-6">
+                <div className = "mt-12 md:mt-[70px] grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <SmallSectionBlock
                         title = "Lorem Ipsum"
                         description = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
@@ -34,11 +33,12 @@ export default function ApplyPage(){
                 </div>
 
             </section>
+
             <section className = "bg-[#F5F5F5]" >
-            <div className = "m-25 py-25">
+            <div className = "px-6 py-16 sm:px-10 md:px-16 lg:px-24 lg:py-25">
                 <AccentLine color = "#711A35" />
                 <h2> What We Look For </h2>
-                <div className = "mt-[50px] grid grid-cols-2 grid-rows-2  ">
+                <div className = "mt-12 md:mt-[70px] grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <BigSectionBlock
                         title = "Lorem Ipsum"
                         description = "Proin id nisl at velit ornare luctus. Fusce nec tincidunt urna, quis condimentum mi. Curabitur eget scelerisque velit."
@@ -64,7 +64,7 @@ export default function ApplyPage(){
             </section>
 
             <section>
-                <div className = "mx-25 mt-0 pt-0">
+                <div>
                     <div>
                         <Timeline steps = {{
                             fall: [
@@ -91,16 +91,16 @@ export default function ApplyPage(){
             </section>
 
 
-            <section className = "bg-[#F5F5F5] py-25">
-                <div className = "mx-25">
-                    <div className = "mt-[0px]">
+            <section className = "bg-[#F5F5F5]">
+                <div className = "px-6 py-16 sm:px-10 md:px-16 lg:px-24 lg:py-16">
+                    <div>
                         <AccentLine color = "#112F65"/>
                         <h2> Application Information </h2>
-                        <div className = "mt-[70px] w-[935px] h-[605px] bg-[#FFFFFF] mx-auto flex flex-col items-center pb-8">
-                            <div className = "flex-1 flex items-center justify-center">
-                                <p className = "text-center max-w-[703px]"> Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. </p>
-                            </div>
-                            <SpecularButton
+                        <div className = "mt-[70px] max-w-[935px] min-h-[400px]  md:min-h-[500px] bg-[#FFFFFF] px-6 mx-auto flex flex-col items-center justify-center gap-12 md:gap-16">
+                            <p className = "w-full text-center max-w-[703px]"> 
+                                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 
+                            </p>
+                            <SpecularButton className = "p-4"
                             size="lg"
                             tint="#112F65"
                             tintOpacity={0.9}
@@ -118,7 +118,7 @@ export default function ApplyPage(){
 
             </section>
 
-            <section className = "m-25">
+            <section className = "px-6 py-16 sm:px-10 md:px-16 lg:px-24 lg:py-25">
                 <AccentLine color = "#711A35" />
                 <h2> Frequently Asked Questions </h2>
                 <div className = "mt-[70px] space-y-4">
