@@ -146,7 +146,7 @@ export default function OurProcess() {
         style={{ top: NAVBAR_HEIGHT, height: `calc(100vh - ${NAVBAR_HEIGHT}px)` }}
       >
         <Header semester={semester} onChange={setSemester} />
-        <div className="relative mt-12 h-[320px]">
+        <div className="relative mt-16 h-[320px]">
           <div
             ref={trackRef}
             className="absolute inset-y-0 left-0 flex will-change-transform"
