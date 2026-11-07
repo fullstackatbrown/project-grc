@@ -188,7 +188,6 @@ html {
   align-items: center;
   gap: 24px;
   margin-left: clamp(24px, calc(10vw - 57px), 87px);
-  padding-top: 12px;
 }
 
 .social-links a,
