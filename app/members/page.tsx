@@ -8,20 +8,44 @@ interface Member {
   slug: string;
   title: string;
   metadata: {
-    name: string;
     role: string;
-    classYear: string;
-    image: string;
+    bio?: string | null;
+    year?: number | null;
+    headshot?: {
+      url: string;
+      imgix_url: string;
+    } | null;
+    linkedin?: string | null;
   };
 }
 
 export default async function Members() {
   const members: Member[] = await getAllMembers();
 
-  //Separate members into their respective categories
-  const executiveBoard = members.filter(member => member.metadata.role === "Executive Board");
-  const consultants = members.filter(member => member.metadata.role === "Consultant");
-  const insightsFellows = members.filter(member => member.metadata.role === "Insights Fellow");
+  // Separate members into their respective categories
+  const executiveKeywords = ["vp", "president", "executive"];
+  const consultantKeywords = ["consultant", "consulting"];
+  const insightsKeywords = ["insights"];
+
+  const executiveBoard = members.filter(member =>
+    executiveKeywords.some(keyword =>
+      member.metadata.role?.toLowerCase().includes(keyword)
+    )
+  );
+
+  const consultants = members.filter(member =>
+    consultantKeywords.some(keyword =>
+      member.metadata.role?.toLowerCase().includes(keyword)
+    )
+  );
+
+  const insightsFellows = members.filter(member =>
+    insightsKeywords.some(keyword =>
+      member.metadata.role?.toLowerCase().includes(keyword)
+    )
+  );
+
+    console.log("All members:", members);
 
   return (
       <main>

@@ -1,7 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Allow loading images from the CMS
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.cosmicjs.com",
+      },
+    ],
+  },
 };
 
 export default nextConfig;
+
+
