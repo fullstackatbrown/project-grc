@@ -1,4 +1,5 @@
 import MemberCard from "../components/MemberCard";
+import { getAllMembers } from "@/app/lib/members";
 import AccentLine from "../components/AccentLine";
 import PageHeader from "../components/PageHeader";
 
@@ -7,21 +8,44 @@ interface Member {
   slug: string;
   title: string;
   metadata: {
-    name: string;
     role: string;
-    classYear: string;
-    image: string;
+    bio?: string | null;
+    year?: number | null;
+    headshot?: {
+      url: string;
+      imgix_url: string;
+    } | null;
+    linkedin?: string | null;
   };
 }
 
-export default function Members() {
+export default async function Members() {
+  const members: Member[] = await getAllMembers();
 
-  const members: Member[] = [];
+  // Separate members into their respective categories
+  const executiveKeywords = ["vp", "president", "executive"];
+  const consultantKeywords = ["consultant", "consulting"];
+  const insightsKeywords = ["insights"];
 
-  //Separate members into their respective categories
-  const executiveBoard = members.filter(member => member.metadata.role === "Executive Board");
-  const consultants = members.filter(member => member.metadata.role === "Consultant");
-  const insightsFellows = members.filter(member => member.metadata.role === "Insights Fellow");
+  const executiveBoard = members.filter(member =>
+    executiveKeywords.some(keyword =>
+      member.metadata.role?.toLowerCase().includes(keyword)
+    )
+  );
+
+  const consultants = members.filter(member =>
+    consultantKeywords.some(keyword =>
+      member.metadata.role?.toLowerCase().includes(keyword)
+    )
+  );
+
+  const insightsFellows = members.filter(member =>
+    insightsKeywords.some(keyword =>
+      member.metadata.role?.toLowerCase().includes(keyword)
+    )
+  );
+
+    console.log("All members:", members);
 
   return (
       <main>
@@ -98,5 +122,3 @@ export default function Members() {
       </main>
   );
 }
-
-
