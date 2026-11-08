@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 
 interface MemberCardProps {
@@ -16,18 +17,24 @@ interface MemberCardProps {
   };
 }
 
-export default function MemberCard({ id, slug, title, metadata }: MemberCardProps) {
+export default function MemberCard({
+  id,
+  slug,
+  title,
+  metadata,
+}: MemberCardProps) {
   const imageUrl = metadata.headshot?.imgix_url || metadata.headshot?.url;
 
   return (
-    <div className="group relative mx-auto w-full max-w-[250px] pt-5">
-      <div className="relative aspect-[3/3.5] overflow-hidden bg-[#737373]">
+    <div className="group relative mx-auto w-full max-w-[320px]">
+      {/* Member Headshot */}
+      <div className="relative aspect-[9/10] w-full overflow-hidden bg-[#737373] shadow-md">
         {imageUrl ? (
           <Image
             src={imageUrl}
             alt={"Photo of " + title}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 250px"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
@@ -37,16 +44,17 @@ export default function MemberCard({ id, slug, title, metadata }: MemberCardProp
         )}
       </div>
 
-      <div className="absolute bottom-2 right-2 z-0 ml-auto w-[70%] bg-[#D8D8D8] px-2 py-3 text-center shadow-sm">
-        <h3 className="text-sm font-bold text-black">
+      {/* Member Information */}
+      <div className="absolute bottom-2 right-2 z-10 w-[75%] bg-white px-3 py-2 text-center shadow-md">
+        <h3 className="text-sm font-bold leading-tight text-black">
           {title}
         </h3>
 
-        <p className="text-xs text-gray-800">
+        <p className="text-xs leading-tight text-gray-800">
           {metadata.role}
         </p>
 
-        <p className="text-xs text-gray-600">
+        <p className="text-[10px] italic leading-tight text-gray-500">
           {metadata.year ?? "Year unavailable"}
         </p>
       </div>

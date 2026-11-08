@@ -45,80 +45,82 @@ export default async function Members() {
     )
   );
 
-    console.log("All members:", members);
-
   return (
-      <main>
+    <main>
+      {/* Page Header */}
+      <PageHeader headerTitle="Our Members" />
 
-        {/* Title of page */}
-        <PageHeader headerTitle="Our Members"/>
+      {/* Section 1: Executive Board */}
+      <section className="px-6 py-12 sm:px-10 lg:px-16">
+        <h2 className="mb-2 text-center text-2xl font-semibold">
+          Executive Board
+        </h2>
 
-        {/* Section 1: Executive Board */}
-        <section className="mb-10 px-5 py-20">
-          <h2 className="mb-5 text-2xl font-semibold text-center">Executive Board</h2>
-          <div className="flex justify-center">
-            <AccentLine color="#000000"/>
-          </div>
+        <div className="mb-10 flex justify-center">
+          <AccentLine color="#112F65" />
+        </div>
 
-          {/* Grid of MemberCards for Executive Board */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
-            {executiveBoard.map(member => (
+        <div className="mx-auto grid max-w-5xl grid-cols-1 justify-items-center gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {executiveBoard.map(member => (
+            <div key={member.id} className="w-full">
               <MemberCard
-                key={member.id}
                 id={member.id}
                 slug={member.slug}
                 title={member.title}
                 metadata={member.metadata}
               />
-            ))}
-          </div>
-        </section>
+            </div>
+          ))}
+        </div>
+      </section>
 
+      {/* Section 2: Consultants */}
+      <section className="border-y border-gray-200 bg-gray-100 px-6 py-12 sm:px-10 lg:px-16">
+        <h2 className="mb-2 text-center text-2xl font-semibold">
+          Consultants
+        </h2>
 
-        {/* Section 2: Consultants */}
-        <section className="px-5 py-20 border-b border-gray-100 bg-gray-100">
-          <h2 className="mb-5 text-2xl font-semibold text-center">Consultants</h2>
-          <div className="flex justify-center">
-            <AccentLine color="#000000"/>
-          </div>
+        <div className="mb-10 flex justify-center">
+          <AccentLine color="#7D2949" />
+        </div>
 
-          {/* Grid of MemberCards for Consultants */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
-            {consultants.map(member => (
+        <div className="mx-auto grid max-w-5xl grid-cols-1 justify-items-center gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {consultants.map(member => (
+            <div key={member.id} className="w-full">
               <MemberCard
-                key={member.id}
                 id={member.id}
                 slug={member.slug}
                 title={member.title}
                 metadata={member.metadata}
               />
-            ))}
-          </div>
-        </section>
+            </div>
+          ))}
+        </div>
+      </section>
 
+      {/* Section 3: Insights Fellows */}
+      <section className="px-6 py-12 sm:px-10 lg:px-16">
+        <h2 className="mb-2 text-center text-2xl font-semibold">
+          Insights Fellows
+        </h2>
 
-        {/* Section 3: Insights Fellows */}
-        <section className="mb-10 px-5 py-20">
-          <h2 className="mb-5 text-2xl font-semibold text-center">Insights Fellows</h2>
-          <div className="flex justify-center">
-            <AccentLine color="#000000"/>
-          </div>
+        <div className="mb-10 flex justify-center">
+          <AccentLine color="#112F65" />
+        </div>
 
-          {/* Grid of MemberCards for Insights Fellows */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
-            
-            {insightsFellows.map(member => (
+        <div className="mx-auto grid max-w-5xl grid-cols-1 justify-items-center gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {insightsFellows.map(member => (
+            <div key={member.id} className="w-full">
               <MemberCard
-                key={member.id}
                 id={member.id}
                 slug={member.slug}
                 title={member.title}
                 metadata={member.metadata}
               />
-            ))}
-          </div>
-        </section>
-
-      </main>
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }
