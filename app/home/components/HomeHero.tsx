@@ -3,7 +3,7 @@ import { latoLightItalic } from "../fonts";
 
 export default function HomeHero() {
   return (
-    <section className="@container relative aspect-[1440/800] w-full overflow-hidden bg-[linear-gradient(240.95deg,#112f65,#3db2c1)]">
+    <section id="page-header" className="relative left-1/2 w-screen -ml-[50vw] h-150 bg-[linear-gradient(240.95deg,#112f65,#3db2c1)] overflow-hidden flex items-end justify-end px-16 py-6">
       <Image
         src="/home/hero-globe.png"
         alt=""
