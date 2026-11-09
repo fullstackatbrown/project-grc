@@ -1,89 +1,126 @@
 import MemberCard from "../components/MemberCard";
 import { getAllMembers } from "@/app/lib/members";
+import AccentLine from "../components/AccentLine";
+import PageHeader from "../components/PageHeader";
+
+interface Member {
+  id: string;
+  slug: string;
+  title: string;
+  metadata: {
+    role: string;
+    bio?: string | null;
+    year?: number | null;
+    headshot?: {
+      url: string;
+      imgix_url: string;
+    } | null;
+    linkedin?: string | null;
+  };
+}
 
 export default async function Members() {
-  const members = await getAllMembers();
+  const members: Member[] = await getAllMembers();
+
+  // Separate members into their respective categories
+  const executiveKeywords = ["vp", "president", "executive"];
+  const consultantKeywords = ["consultant", "consulting"];
+  const insightsKeywords = ["insights"];
+
+  const executiveBoard = members.filter(member =>
+    executiveKeywords.some(keyword =>
+      member.metadata.role?.toLowerCase().includes(keyword)
+    )
+  );
+
+  const consultants = members.filter(member =>
+    consultantKeywords.some(keyword =>
+      member.metadata.role?.toLowerCase().includes(keyword)
+    )
+  );
+
+  const insightsFellows = members.filter(member =>
+    insightsKeywords.some(keyword =>
+      member.metadata.role?.toLowerCase().includes(keyword)
+    )
+  );
 
   return (
-      <main className="p-8">
+    <main>
+      {/* Page Header */}
+      <PageHeader headerTitle="Our Members" />
 
-        {/* Title of page */}
-        <h1 className="mb-10 text-3xl font-bold text-black text-right">Our Members</h1>
+      {/* Section 1: Executive Board */}
+      <section className="px-6 py-12 sm:px-10 lg:px-16">
+        <h2 className="mb-2 text-center text-2xl font-semibold">
+          Executive Board
+        </h2>
 
-        {/* Section 1: Executive Board */}
-        <section className="mb-10 px-5 py-20">
-          <h2 className="mb-5 text-2xl font-semibold text-center border-b border-black">Executive Board</h2>
+        <div className="mb-10 flex justify-center">
+          <AccentLine color="#112F65" />
+        </div>
 
-          {/* Grid of MemberCards for Executive Board */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
-            {members.map((m) => (
+        <div className="mx-auto grid max-w-5xl grid-cols-1 justify-items-center gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {executiveBoard.map(member => (
+            <div key={member.id} className="w-full">
               <MemberCard
-                key={m.id}
-                name={m.title}
-                role={m.metadata.role}
-                classYear={m.metadata.year ? `Class Year: ${m.metadata.year}` : ""}
-                image={m.metadata.headshot?.imgix_url ?? ""}
+                id={member.id}
+                slug={member.slug}
+                title={member.title}
+                metadata={member.metadata}
               />
-            ))}
-          </div>
-        </section>
+            </div>
+          ))}
+        </div>
+      </section>
 
+      {/* Section 2: Consultants */}
+      <section className="border-y border-gray-200 bg-gray-100 px-6 py-12 sm:px-10 lg:px-16">
+        <h2 className="mb-2 text-center text-2xl font-semibold">
+          Consultants
+        </h2>
 
-        {/* Section 2: Consultants */}
-        <section className="px-5 py-20 border-b border-gray-100 bg-gray-100">
-          <h2 className="mb-5 text-2xl font-semibold text-center border-b border-black">Consultants</h2>
+        <div className="mb-10 flex justify-center">
+          <AccentLine color="#7D2949" />
+        </div>
 
-          {/* Grid of MemberCards for Consultants */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
-            <MemberCard
-              name="Name 1"
-              role="Role 1"
-              classYear="Class Year: 1"
-              image="put some image path here"
-            />
-            <MemberCard
-              name="Name 2"
-              role="Role 2"
-              classYear="Class Year: 2"
-              image="put some image path here"
-            />
-            <MemberCard
-              name="Name 3"
-              role="Role 3"
-              classYear="Class Year: 3"
-              image="put some image path here"
-            />
-          </div>
-        </section>
+        <div className="mx-auto grid max-w-5xl grid-cols-1 justify-items-center gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {consultants.map(member => (
+            <div key={member.id} className="w-full">
+              <MemberCard
+                id={member.id}
+                slug={member.slug}
+                title={member.title}
+                metadata={member.metadata}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
 
+      {/* Section 3: Insights Fellows */}
+      <section className="px-6 py-12 sm:px-10 lg:px-16">
+        <h2 className="mb-2 text-center text-2xl font-semibold">
+          Insights Fellows
+        </h2>
 
-        {/* Section 3: Insights Fellows */}
-        <section className="mb-10 px-5 py-20">
-          <h2 className="mb-5 text-2xl font-semibold text-center border-b border-black">Insights Fellows</h2>
+        <div className="mb-10 flex justify-center">
+          <AccentLine color="#112F65" />
+        </div>
 
-          {/* Grid of MemberCards for Insights Fellows */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
-            <MemberCard
-              name="Name 1"
-              role="Role 1"
-              classYear="Class Year: 1"
-              image="put some image path here"
-            />
-            <MemberCard
-              name="Name 2"
-              role="Role 2"
-              classYear="Class Year: 2"
-              image="put some image path here"
-            />
-            <MemberCard
-              name="Name 3"
-              role="Role 3"
-              classYear="Class Year: 3"
-              image="put some image path here"
-            />
-          </div>
-        </section>
-
-      </main>
+        <div className="mx-auto grid max-w-5xl grid-cols-1 justify-items-center gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {insightsFellows.map(member => (
+            <div key={member.id} className="w-full">
+              <MemberCard
+                id={member.id}
+                slug={member.slug}
+                title={member.title}
+                metadata={member.metadata}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }

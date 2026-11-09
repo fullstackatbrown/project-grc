@@ -8,7 +8,7 @@ export default function PageHeader({ headerTitle }: PageHeaderProps) {
     return (
         <section
             id="page-header"
-            className="relative w-full h-100 bg-linear-to-tl from-[#112F65]/60 -from-10% to-[#112F65]/30 to-80% overflow-hidden flex items-end justify-end px-16 py-6"
+            className="relative left-1/2 w-screen -ml-[50vw] h-100 bg-[linear-gradient(240.95deg,#112f65,#3db2c1)] overflow-hidden flex items-end justify-end px-16 py-6"
         >
             <Image
                 src="/GRC_globe.png"

@@ -37,7 +37,7 @@ export default function ContactPage() {
   }
 
   return (
-    <main>
+    <main className="cu-page">
       <PageHeader headerTitle="Contact Us" />
 
       <div className="cu-image-placeholder" aria-hidden="true" />
@@ -59,7 +59,6 @@ export default function ContactPage() {
               id="cu-name"
               className="cu-field-input"
               type="text"
-              placeholder="Input"
               value={form.name}
               onChange={(e) => handleChange("name", e.target.value)}
               required
@@ -74,7 +73,6 @@ export default function ContactPage() {
               id="cu-email"
               className="cu-field-input"
               type="email"
-              placeholder="Input"
               value={form.email}
               onChange={(e) => handleChange("email", e.target.value)}
               onBlur={() => setEmailTouched(true)}
@@ -95,7 +93,6 @@ export default function ContactPage() {
               id="cu-subject"
               className="cu-field-input"
               type="text"
-              placeholder="Input"
               value={form.subject}
               onChange={(e) => handleChange("subject", e.target.value)}
             />
@@ -108,7 +105,6 @@ export default function ContactPage() {
             <textarea
               id="cu-message"
               className="cu-field-textarea"
-              placeholder="Input"
               value={form.message}
               onChange={(e) => handleChange("message", e.target.value)}
               required
