@@ -64,15 +64,15 @@ const insights: Insight[] = [
 export default function InsightsPage() {
     return (
         <main className="min-h-screen">
-            <PageHeader headerTitle="Insight Papers" />
+            <PageHeader headerTitle="Insights Articles" />
             <section className="m-10 md:m-25">
                 <AccentLine color="#112F65" />
                 <h2 className="max-w-200">Research from emerging analysts</h2>
                 <p className="max-w-250">
-                    New analysts at Brown GRC are tasked with writing insight
-                    papers &mdash; compilations of ideas and informed
+                    New analysts at Brown GRC are tasked with writing insights
+                    articles &mdash; compilations of ideas and informed
                     perspectives from across all our target industry sectors.
-                    Insight papers are unique to GRC at Brown, providing a
+                    Insights articles are unique to GRC at Brown, providing a
                     structured springboard for our emerging talent to get a feel
                     for our research-based consulting process.
                 </p>

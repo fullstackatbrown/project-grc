@@ -16,17 +16,17 @@ export const ourPeople = {
   },
   roles: [
     {
-      title: "Executive board",
+      title: "Executive Board",
       description:
         "Duis quis nulla sed metus consequat viverra at vel dui. Etiam quis sagittis dolor, eros diam pulvinar vitae.",
     },
     {
-      title: "Consultants",
+      title: "Analysts",
       description:
         "Aliquam consectetur velit ac vehicula placerat. Aliquam egestas leo quis odio accumsan, at dapibus elit.",
     },
     {
-      title: "Insight analysts",
+      title: "Insights Analysts",
       description:
         "Ut feugiat tellus eu eleifend faucibus. Phasellus venenatis aliquam velit, quis faucibus elit tempor id fusce.",
     },
@@ -39,7 +39,7 @@ export const ourMission = {
   body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam ut finibus sem. Proin fringilla dolor vitae justo pulvinar, quis iaculis risus ultrices. Orci varius natoque penatibus et magnis dis parturient.",
   links: [
     { label: "Become a client", href: "/clients" },
-    { label: "Read our insight papers", href: "/insights" },
+    { label: "Read our insights articles", href: "/insights" },
   ] satisfies HomeLink[],
   caption: "Selected client engagements.",
 };

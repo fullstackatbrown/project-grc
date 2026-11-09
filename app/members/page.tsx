@@ -24,7 +24,7 @@ export default async function Members() {
 
   // Separate members into their respective categories
   const executiveKeywords = ["vp", "president", "executive"];
-  const consultantKeywords = ["consultant", "consulting"];
+  const analystKeywords = ["consultant", "consulting", "analyst"];
   const insightsKeywords = ["insights"];
 
   const executiveBoard = members.filter(member =>
@@ -33,8 +33,8 @@ export default async function Members() {
     )
   );
 
-  const consultants = members.filter(member =>
-    consultantKeywords.some(keyword =>
+  const analysts = members.filter(member =>
+    analystKeywords.some(keyword =>
       member.metadata.role?.toLowerCase().includes(keyword)
     )
   );
@@ -74,10 +74,10 @@ export default async function Members() {
         </div>
       </section>
 
-      {/* Section 2: Consultants */}
+      {/* Section 2: Analysts */}
       <section className="border-y border-gray-200 bg-gray-100 px-6 py-12 sm:px-10 lg:px-16">
         <h2 className="mb-2 text-center text-2xl font-semibold">
-          Consultants
+          Analysts
         </h2>
 
         <div className="mb-10 flex justify-center">
@@ -85,7 +85,7 @@ export default async function Members() {
         </div>
 
         <div className="mx-auto grid max-w-5xl grid-cols-1 justify-items-center gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {consultants.map(member => (
+          {analysts.map(member => (
             <div key={member.id} className="w-full">
               <MemberCard
                 id={member.id}
