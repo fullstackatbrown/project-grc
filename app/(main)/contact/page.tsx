@@ -44,7 +44,7 @@ export default function ContactPage() {
 
       <p className="cu-contact-email">
         Prefer email? Reach us directly at{" "}
-        <a href="mailto:fullstackclub@university.edu">fullstackclub@university.edu</a>
+        <a href="mailto:grcbrown@brown.edu">grcbrown@brown.edu</a>
       </p>
 
       <div className="cu-form-frame">
