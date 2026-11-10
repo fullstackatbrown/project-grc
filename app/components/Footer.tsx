@@ -1,20 +1,51 @@
-import Image from "next/image";
-
 export default function Footer() {
-    return (
-        <footer className="bg-linear-160 from-[#17396b] to-[#39b0bd] text-white p-10">
-            <section className="max-w-5xl mx-auto">
-                <h3>About GRC at Brown</h3>
-                <h3>Subscribe to our Newsletter</h3>
+    const date = new Date();
 
-                <div className="newsletter-signup">
+    return (
+        <footer className="bg-linear-160 from-[#17396b] via-[#165281] to-[#39b0bd] text-white p-10">
+            <div className="flex flex-col gap-5 max-w-5xl mx-auto">
+                <h3>About</h3>
+
+                <p className="text-[16px] leading-6">
+                    Founded in Fall of 2020, GRC Brown is an innovative,
+                    student-run consulting group and think tank at Brown
+                    University. We offer advisory and analytics solutions
+                    covering a wide range of disciplines, including business
+                    development, revenue enhancement, and new market expansion.
+                </p>
+
+                <h3>Contact us</h3>
+
+                <p className="text-[16px] leading-6 max-w-3xl">
+                    For inquiries, please email us at{" "}
+                    <a
+                        href="mailto:grcbrown@brown.edu"
+                        target="_blank"
+                        className="font-semibold"
+                    >
+                        grcbrown@brown.edu
+                    </a>
+                    . You can also find us on Instagram:{" "}
+                    <a
+                        href="https://www.instagram.com/grcbrownu"
+                        target="_blank"
+                        className="font-semibold"
+                    >
+                        @grcbrownu
+                    </a>
+                    .
+                </p>
+
+                {/* <h3>Subscribe to our newsletter</h3>
+
+                <div>
                     <input
                         id="newsletter-email"
                         name="email"
                         type="email"
                         autoComplete="email"
+                        className="bg-white"
                     />
-                    {/* Connect the newsletter service before enabling subscriptions. */}
                     <button
                         type="button"
                         disabled
@@ -22,54 +53,11 @@ export default function Footer() {
                     >
                         Subscribe
                     </button>
-                </div>
+                </div> */}
 
-                <p className="footer-contact">
-                    Have Questions?
-                    <br />
-                    Contact us:{" "}
-                    <a href="mailto:grcbrown@brown.edu">grcbrown@brown.edu</a>
-                </p>
+                <hr className="border-t border-white/30" />
 
-                <div
-                    className="footer-social-links"
-                    aria-label="Social media links"
-                >
-                    <a
-                        href="https://www.instagram.com/grcbrownu/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="GRC Brown on Instagram (opens in a new tab)"
-                    >
-                        <Image
-                            src="/brand/instagram.png"
-                            alt=""
-                            width={32}
-                            height={32}
-                        />
-                    </a>
-
-                    {/* Fix when client gives link. */}
-                    <button
-                        type="button"
-                        disabled
-                        aria-label="LinkedIn link not yet configured"
-                        title="LinkedIn link not yet configured"
-                    >
-                        <Image
-                            src="/brand/linkedin.png"
-                            alt=""
-                            width={32}
-                            height={32}
-                        />
-                    </button>
-                </div>
-
-                <address className="footer-address">
-                    69 Brown Street, Providence, RI 02912
-                </address>
-
-                <p className="text-sm max-w-4xl leading-6">
+                <p className="text-sm leading-6">
                     The content of UCS recognized student group websites is
                     generated independently from Brown University. The
                     statements, views, opinions, and information contained in
@@ -80,13 +68,17 @@ export default function Footer() {
                 </p>
 
                 <p className="text-sm">
-                    Developed by <a>Full Stack at Brown</a>.
+                    &copy; GRC Brown {date.getFullYear()}. All rights reserved. Developed by{" "}
+                    <a
+                        href="https://www.fullstackatbrown.com/"
+                        target="_blank"
+                        className="font-semibold"
+                    >
+                        Full Stack at Brown
+                    </a>
+                    .
                 </p>
-
-                <p className="text-sm">
-                    &copy; GRC Group 2026. All rights reserved.
-                </p>
-            </section>
+            </div>
         </footer>
     );
 }
