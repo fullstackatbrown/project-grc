@@ -2,8 +2,8 @@ export default function Footer() {
     const date = new Date();
 
     return (
-        <footer className="bg-linear-160 from-[#17396b] via-[#165281] to-[#39b0bd] text-white p-10">
-            <div className="flex flex-col gap-5 max-w-5xl mx-auto">
+        <footer className="bg-linear-160 from-[#17396b] via-[#165281] to-[#39b0bd] text-white">
+            <div className="flex flex-col gap-5 my-10 mx-10 md:mx-25 xl:max-w-5xl xl:mx-auto">
                 <h3>About</h3>
 
                 <p className="text-[16px] leading-6">
@@ -68,7 +68,8 @@ export default function Footer() {
                 </p>
 
                 <p className="text-sm">
-                    &copy; GRC Brown {date.getFullYear()}. All rights reserved. Developed by{" "}
+                    &copy; GRC Brown {date.getFullYear()}. All rights reserved.
+                    Developed by{" "}
                     <a
                         href="https://www.fullstackatbrown.com/"
                         target="_blank"

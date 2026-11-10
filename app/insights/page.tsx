@@ -1,5 +1,5 @@
 import AccentLine from "../components/AccentLine";
-import InsightCard from "../components/InsightCard";
+import InsightCard from "./components/InsightCard";
 import PageHeader from "../components/PageHeader";
 
 type Insight = {
@@ -65,10 +65,10 @@ export default function InsightsPage() {
     return (
         <main className="min-h-screen">
             <PageHeader headerTitle="Insights Articles" />
-            <section className="m-10 md:m-25">
+            <section className="my-10 mx-10 md:my-25 md:mx-25 xl:max-w-5xl xl:mx-auto">
                 <AccentLine color="#112F65" />
                 <h2 className="max-w-200">Research from emerging analysts</h2>
-                <p className="max-w-250">
+                <p className="max-w-4xl">
                     New analysts at Brown GRC are tasked with writing insights
                     articles &mdash; compilations of ideas and informed
                     perspectives from across all our target industry sectors.
