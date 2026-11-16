@@ -1,3 +1,5 @@
+import SpecularButton from "./reactbits/SpecularButton";
+
 export default function Footer() {
     const date = new Date();
 
@@ -16,7 +18,7 @@ export default function Footer() {
 
                 <h3>Contact us</h3>
 
-                <p className="text-[16px] leading-6 max-w-3xl">
+                <p className="text-[16px] leading-6">
                     For inquiries, please email us at{" "}
                     <a
                         href="mailto:grcbrown@brown.edu"
@@ -36,26 +38,41 @@ export default function Footer() {
                     .
                 </p>
 
-                {/* <h3>Subscribe to our newsletter</h3>
-
-                <div>
+                <h3>
+                    Subscribe to our newsletter
+                </h3>
+                <p className="text-[16px] leading-6">
+                    Get the latest insights articles, events, and news from
+                    GRC Brown delivered to your inbox.
+                </p>
+                <form className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <label htmlFor="newsletter-email" className="sr-only">
+                        Email address
+                    </label>
                     <input
                         id="newsletter-email"
                         name="email"
                         type="email"
                         autoComplete="email"
-                        className="bg-white"
+                        required
+                        placeholder="you@example.com"
+                        className="min-h-12 w-full flex-1 rounded-sm bg-white px-5 text-[16px] text-[#112F65] placeholder:text-[#687066] focus:outline-2 focus:outline-offset-2 focus:outline-white sm:max-w-md"
                     />
-                    <button
-                        type="button"
-                        disabled
+                    <SpecularButton
+                        type="submit"
+                        size="md"
+                        tint="#112F65"
+                        tintOpacity={0.9}
+                        textColor="#ffffff"
+                        lineColor="#ffffff"
+                        baseColor="#112F65"
                         title="Newsletter signup coming soon"
                     >
                         Subscribe
-                    </button>
-                </div> */}
+                    </SpecularButton>
+                </form>
 
-                <hr className="border-t border-white/30" />
+                <hr className="border-t border-white/30 mb-4" />
 
                 <p className="text-sm leading-6">
                     The content of UCS recognized student group websites is
