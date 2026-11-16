@@ -142,9 +142,8 @@ export default function ContactPage() {
             hover:bg-[#3185a0] hover:text-white">
               Submit
             </button>
-        
-
-            {submitted && (
+             <div className="mt-2 min-h-[48px] w-full text-center">
+              {submitted && (
               <p className="mt-2 text-center text-[12px] text-[#327894]">Thank you! We will get back to you shortly.</p>
             )}
             {error && (
@@ -152,6 +151,8 @@ export default function ContactPage() {
               Something went wrong. Please try again.
             </p>
           )}
+
+             </div>
           
           </div>
         </form> 
