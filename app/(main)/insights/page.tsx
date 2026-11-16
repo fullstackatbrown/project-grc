@@ -1,67 +1,11 @@
 import AccentLine from "../components/AccentLine";
 import InsightCard from "../components/InsightCard";
 import PageHeader from "../components/PageHeader";
+import { getAllNews } from "@/app/lib/news";
 
-type Insight = {
-    id: string;
-    date: string;
-    title: string;
-    description: string;
-    url: string;
-};
+export default async function InsightsPage() {
+    const news = await getAllNews();
 
-const insights: Insight[] = [
-    {
-        id: "market-analysis-2026",
-        title: "Student Housing Market Analysis",
-        date: "Fall 2026",
-        description:
-            "A discussion of recent trends in housing supply, demand, and affordability in Providence, and how that affects students.",
-        url: "/insights/student-housing",
-    },
-    {
-        id: "energy-transition",
-        title: "Energy Transition Outlook",
-        date: "Spring 2026",
-        description:
-            "We examine emerging trends in renewable energy investment, including changes in key renewable energy statistics.",
-        url: "/insights/energy-transition",
-    },
-    {
-        id: "retail-trends",
-        title: "The Future of Retail",
-        date: "Fall 2025",
-        description:
-            "A review of changing consumer behavior and the retail industry.",
-        url: "/insights/retail-trends",
-    },
-    {
-        id: "1",
-        title: "Student Housing Market Analysis",
-        date: "Fall 2026",
-        description:
-            "A discussion of recent trends in housing supply, demand, and affordability in Providence, and how that affects students.",
-        url: "/insights/student-housing",
-    },
-    {
-        id: "2",
-        title: "Energy Transition Outlook",
-        date: "Spring 2026",
-        description:
-            "We examine emerging trends in renewable energy investment, including changes in key renewable energy statistics.",
-        url: "/insights/energy-transition",
-    },
-    {
-        id: "3",
-        title: "The Future of Retail",
-        date: "Fall 2025",
-        description:
-            "A review of changing consumer behavior and the retail industry.",
-        url: "/insights/retail-trends",
-    },
-];
-
-export default function InsightsPage() {
     return (
         <main className="min-h-screen">
             <PageHeader headerTitle="Insights Articles" />
@@ -77,13 +21,13 @@ export default function InsightsPage() {
                     for our research-based consulting process.
                 </p>
                 <div className="my-16 grid grid-cols-1 gap-x-20 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-                    {insights.map((insight) => (
+                    {news.map((item) => (
                         <InsightCard
-                            key={insight.id}
-                            date={insight.date}
-                            title={insight.title}
-                            description={insight.description}
-                            href={insight.url}
+                            key={item.id}
+                            date={item.metadata.year ? String(item.metadata.year) : ""}
+                            title={item.title}
+                            description={item.metadata.summary ?? ""}
+                            href={item.metadata.file?.url ?? item.metadata.external_link ?? undefined}
                         />
                     ))}
                 </div>

@@ -4,7 +4,7 @@ type InsightCardProps = {
     date: string;
     title: string;
     description: string;
-    href: string;
+    href?: string;
 };
 
 export default function InsightCard({
@@ -13,15 +13,21 @@ export default function InsightCard({
     date,
     href,
 }: InsightCardProps) {
+    const article = (
+        <article>
+            <p className="text-[16px]">{date}</p>
+            <h3 className="mb-2 group-hover:text-[#3baec4] group-hover:underline">
+                {title}
+            </h3>
+            <p className="text-[18px] leading-7">{description}</p>
+        </article>
+    );
+
+    if (!href) return article;
+
     return (
         <Link href={href} className="group cursor-pointer">
-            <article>
-                <p className="text-[16px]">{date}</p>
-                <h3 className="mb-2 group-hover:text-[#3baec4] group-hover:underline">
-                    {title}
-                </h3>
-                <p className="text-[18px] leading-7">{description}</p>
-            </article>
+            {article}
         </Link>
     );
 }
