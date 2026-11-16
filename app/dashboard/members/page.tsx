@@ -45,7 +45,7 @@ export default function DashboardMembersPage() {
     .join(", ");
 
   return (
-    <main className="min-h-screen bg-gray-50 p-8">
+    <>
       <div className="mb-6 flex items-center gap-3">
         <h1 className="font-serif text-2xl text-[#1B3A6B]">Members</h1>
         <span className="rounded-full bg-[#2BB5C0] px-2 py-0.5 text-xs font-semibold text-white">
@@ -135,6 +135,6 @@ export default function DashboardMembersPage() {
           </ul>
         </div>
       </section>
-    </main>
+    </>
   );
 }
