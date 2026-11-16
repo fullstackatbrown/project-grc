@@ -51,98 +51,111 @@ export default function ContactPage() {
       setError(true);
     }
   }
+
   return (
-    <main className="cu-page">
+    <main className="min-h-screen">
       <PageHeader headerTitle="Contact Us" />
+      <section className="mx-auto grid  grid-cols-1 w-[min(100%-32px,1200px)] items-stretch gap-8 py-16 md:grid-cols-2 md:gap-12">
+        <div className="flex h-full flex-col items-start gap-6">
+          <div className="mx-auto w-full max-w-[554px] flex-1 bg-[#d9d9d9] mr-auto" aria-hidden="true" />
+              <p className="text-center w-full max-w-[554px] shrink-0 text-[15px] text-[var(--muted)]">
+                Prefer email? Reach us directly at{" "}
+                <a className="text-[var(--blue)] font-bold underline underline-offset-[3px]" href="mailto:grcbrown@brown.edu">
+                  grcbrown@brown.edu
+                </a>
+              </p>
+        </div>
+        
 
-      <div className="cu-image-placeholder" aria-hidden="true" />
-
-      <p className="cu-contact-email">
-        Prefer email? Reach us directly at{" "}
-        <a href="mailto:grcbrown@brown.edu">grcbrown@brown.edu</a>
-      </p>
-
-      <div className="cu-form-frame">
-        <h2 className="cu-form-title">Share your feedback:</h2>
-
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="cu-field cu-field-filled cu-field-name">
-            <label className="cu-field-label" htmlFor="cu-name">
+      <div className="mx-auto px-4 sm:px-6 md:px-8 lg:px-12 w-full h-full max-w-[554px] box-border rounded-2xl border border-[var(--line)] bg-white shadow-[0_1px_3px_rgba(16,16,16,0.06)]">
+        <form onSubmit={handleSubmit} noValidate className = "flex flex-col justif-center gap-4 ">  
+            <h2 className="m-0 w-full text-[32px] pt-6 text-center text-black">Share your feedback:</h2>
+            
+            <div className="w-full max-w-[417px] mt-6 min-h-[56px] mx-auto rounded-t-[4px] flex flex-col justify-center px-4 py-1 border-b border-[#49454f]">
+            <label className="text-[12px]" htmlFor="cu-name">
               Name
             </label>
             <input
               id="cu-name"
-              className="cu-field-input"
+              className="w-full, mt-2 focus:outline-none"
               type="text"
               value={form.name}
               onChange={(e) => handleChange("name", e.target.value)}
               required
             />
-          </div>
+            </div>
 
-          <div className="cu-field cu-field-filled cu-field-email">
-            <label className="cu-field-label" htmlFor="cu-email">
+            <div className="w-full max-w-[417px] mt-6 min-h-[56px] mx-auto rounded-t-[4px]">
+              <div className = "flex flex-col justify-center px-4 py-1 border-b border-[#49454f]">
+              <label className="text-[12px]" htmlFor="cu-email">
               Email Address
             </label>
             <input
               id="cu-email"
-              className="cu-field-input"
+              className="w-full, mt-2 focus:outline-none"
               type="email"
               value={form.email}
               onChange={(e) => handleChange("email", e.target.value)}
               onBlur={() => setEmailTouched(true)}
               required
             />
-          </div>
-          {emailTouched && !emailValid && (
-            <p className="cu-helper-text cu-helper-text--error show">
+            </div>
+
+            {emailTouched && !emailValid && (
+            <p className="text-[#327894] mt-2 text-[14px]">
               Please write a valid email address
             </p>
           )}
+            </div>
 
-          <div className="cu-field cu-field-filled cu-field-subject">
-            <label className="cu-field-label" htmlFor="cu-subject">
+  
+
+            <div className="w-full max-w-[417px] mt-6 min-h-[56px] mx-auto rounded-t-[4px] flex flex-col justify-center px-4 py-1 border-b border-[#49454f]">
+            <label className="text-[12px]" htmlFor="cu-subject">
               Subject
             </label>
             <input
               id="cu-subject"
-              className="cu-field-input"
+              className="w-full, mt-2 focus:outline-none"
               type="text"
               value={form.subject}
               onChange={(e) => handleChange("subject", e.target.value)}
             />
           </div>
 
-          <div className="cu-field-text">
-            <label className="cu-field-label" htmlFor="cu-message">
-              Text
+          <div className="w-full max-w-[417px] mt-6 min-h-[56px] mx-auto rounded-t-[4px] flex flex-col justify-center px-4 py-1 border-b border-[#49454f]">
+            <label className="text-[12px]" htmlFor="cu-message">
+              Message
             </label>
             <textarea
               id="cu-message"
-              className="cu-field-textarea"
+              className= "w-full resize-none overflow-y-auto max-h-[120px] mt-2 focus:outline-none"
               value={form.message}
               onChange={(e) => handleChange("message", e.target.value)}
               required
             />
-            <span className="cu-field-text-indicator" />
           </div>
-
-          <div className="cu-submit-row">
-            <button type="submit" className="cu-submit-btn">
+          
+          <div className="w-full max-w-[417px] mt-6 mx-auto rounded-t-[4px] flex flex-col gap-2 justify-center px-4 py-1">
+            <button type="submit" className="mx-auto box-border flex min-h-[40px] min-w-[150px] items-center justify-center rounded-full border border-[#cac4d0] bg-white 
+            cursor-pointer transition-[background,border-color] duration-150 ease-in font-medium text-[14px] leading-[20px] tracking-[0.1px] text-[#49454f]">
               Submit
             </button>
-          </div>
-        </form>
+        
 
-        {submitted && (
-          <p className="cu-confirm-text show">Thank you! We will get back to you shortly.</p>
-        )}
-        {error && (
-        <p className="cu-helper-text cu-helper-text--error show">
-          Something went wrong. Please try again.
-        </p>
-      )}
+            {submitted && (
+              <p className="mt-2 text-center text-[12px] text-[#327894]">Thank you! We will get back to you shortly.</p>
+            )}
+            {error && (
+            <p className="mt-2 text-center text-[12px] text-[#b3261e]">
+              Something went wrong. Please try again.
+            </p>
+          )}
+          
+          </div>
+        </form> 
       </div>
+      </section>
     </main>
   );
 }

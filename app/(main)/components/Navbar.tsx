@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-
-import { navigationLinks } from "../lib/navigation";
+import { navigationLinks } from "../../lib/navigation";
 import NavMenu from "./NavMenu";
 
 export default function Navbar() {

@@ -1,5 +1,5 @@
 import AccentLine from "../components/AccentLine";
-import InsightCard from "./components/InsightCard";
+import InsightCard from "../components/InsightCard";
 import PageHeader from "../components/PageHeader";
 
 type Insight = {

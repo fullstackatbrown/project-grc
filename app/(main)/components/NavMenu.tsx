@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { isActive, type NavLink } from "../lib/navigation";
+import { isActive, type NavLink } from "../../lib/navigation";
 
 const item =
     "relative whitespace-nowrap py-2 text-lg font-light tracking-[0.03em] md:py-0 md:text-xl " +
