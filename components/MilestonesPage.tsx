@@ -1,119 +1,268 @@
 'use client';
 
-import { useId, useRef, useState, type FormEvent } from 'react';
-import { milestoneStatuses, sampleMilestones, summarizeMilestones, type Milestone, type MilestoneStatus } from '../lib/milestones';
+import { useState, type FormEvent } from 'react';
+import {
+  milestoneStatuses,
+  sampleMilestones,
+  summarizeMilestones,
+  type Milestone,
+  type MilestoneStatus,
+} from '../lib/milestones';
 import styles from './MilestonesPage.module.css';
 
 interface Props {
-  /** Initial data only. Local changes reset when the page reloads. */
   initialMilestones?: Milestone[];
 }
 
 export default function MilestonesPage({ initialMilestones = sampleMilestones }: Props) {
-  const [milestones, setMilestones] = useState<Milestone[]>(() => initialMilestones.map(item => ({ ...item })));
+  const [milestones, setMilestones] = useState<Milestone[]>(initialMilestones);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [editing, setEditing] = useState<Milestone | null>(null);
-  const [announcement, setAnnouncement] = useState('');
-  const dialog = useRef<HTMLDialogElement>(null);
-  const form = useRef<HTMLFormElement>(null);
-  const prefix = useId();
-  const summary = summarizeMilestones(milestones);
-  const doneAngle = summary.total ? summary.done / summary.total * 360 : 0;
-  const activeAngle = summary.total ? (summary.done + summary.active) / summary.total * 360 : 0;
 
-  function openEditor(milestone: Milestone | null) {
-    setEditing(milestone);
-    // Uncontrolled fields are populated directly so reopening the same record resets edits.
-    const fields = form.current?.elements;
-    if (!fields) return;
-    (fields.namedItem('title') as HTMLInputElement).value = milestone?.title ?? '';
-    (fields.namedItem('date') as HTMLInputElement).value = milestone?.date ?? '';
-    (fields.namedItem('status') as HTMLSelectElement).value = milestone?.status ?? 'pending';
-    dialog.current?.showModal();
-    (fields.namedItem('title') as HTMLInputElement).focus();
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState('');
+  const [status, setStatus] = useState<MilestoneStatus>('pending');
+
+  const summary = summarizeMilestones(milestones);
+  const doneAngle = summary.total > 0 ? (summary.done / summary.total) * 360 : 0;
+  const activeAngle =
+    summary.total > 0 ? ((summary.done + summary.active) / summary.total) * 360 : 0;
+
+  function openAddModal() {
+    setEditing(null);
+    setTitle('');
+    setDate('');
+    setStatus('pending');
+    setIsModalOpen(true);
   }
 
-  function saveMilestone(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    const title = String(values.get('title') ?? '').trim();
-    const date = String(values.get('date') ?? '').trim();
-    const status = String(values.get('status')) as MilestoneStatus;
-    if (!title || !date || !milestoneStatuses.some(item => item.value === status)) return;
-    setMilestones(previous => {
-      const record: Milestone = { id: editing?.id ?? previous.reduce((max, item) => Math.max(max, item.id), 0) + 1, title, date, status };
-      return editing ? previous.map(item => item.id === editing.id ? record : item) : [...previous, record];
-    });
-    setAnnouncement(editing ? 'Milestone updated.' : 'Milestone added.');
-    dialog.current?.close();
+  function openEditModal(milestone: Milestone) {
+    setEditing(milestone);
+    setTitle(milestone.title);
+    setDate(milestone.date);
+    setStatus(milestone.status);
+    setIsModalOpen(true);
+  }
+
+  function handleSave(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!title.trim() || !date.trim()) return;
+
+    if (editing) {
+      const updated = milestones.map((m) =>
+        m.id === editing.id
+          ? { ...m, title: title.trim(), date: date.trim(), status }
+          : m
+      );
+      setMilestones(updated);
+    } else {
+      const newMilestone: Milestone = {
+        id: Date.now(),
+        title: title.trim(),
+        date: date.trim(),
+        status,
+      };
+      setMilestones([...milestones, newMilestone]);
+    }
+
+    setIsModalOpen(false);
   }
 
   function markDone(id: number) {
-    setMilestones(previous => previous.map(item => item.id === id ? { ...item, status: 'done' } : item));
-    setAnnouncement('Milestone marked completed.');
+    const updated = milestones.map((m) =>
+      m.id === id ? { ...m, status: 'done' as MilestoneStatus } : m
+    );
+    setMilestones(updated);
   }
 
   function removeMilestone(id: number) {
-    setMilestones(previous => previous.filter(item => item.id !== id));
-    setAnnouncement('Milestone removed.');
+    const filtered = milestones.filter((m) => m.id !== id);
+    setMilestones(filtered);
   }
 
   return (
-    <section className={styles.page} aria-labelledby={`${prefix}-heading`}>
-      <h1 id={`${prefix}-heading`} className={styles.heading}>Goals &amp; Milestones</h1>
+    <section className={styles.page}>
+      <h1 className={styles.heading}>Goals &amp; Milestones</h1>
+
       <div className={styles.summaryGrid}>
-        <section className={styles.card} aria-labelledby={`${prefix}-completion`}>
-          <div className={styles.cardHeader}><h2 id={`${prefix}-completion`}>Completion Ring</h2></div>
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <h2>Completion Ring</h2>
+          </div>
           <div className={styles.completion}>
-            <div className={styles.ring} role="img" aria-label={`${summary.percent}% complete: ${summary.done} completed, ${summary.active} in progress, ${summary.pending} pending.`}
-              style={{ background: `conic-gradient(var(--ms-teal) 0deg ${doneAngle}deg, var(--ms-navy) ${doneAngle}deg ${activeAngle}deg, var(--ms-border) ${activeAngle}deg 360deg)` }}>
-              <div className={styles.ringCenter}><strong>{summary.percent}%</strong><span>Complete</span></div>
+            <div
+              className={styles.ring}
+              style={{
+                background: `conic-gradient(#2ab4c0 0deg ${doneAngle}deg, #1a3a6b ${doneAngle}deg ${activeAngle}deg, #e2e6ef ${activeAngle}deg 360deg)`,
+              }}
+            >
+              <div className={styles.ringCenter}>
+                <strong>{summary.percent}%</strong>
+                <span>Complete</span>
+              </div>
             </div>
-            <ul className={styles.legend} aria-label="Milestone counts">
-              {milestoneStatuses.map(status => <li key={status.value}><span className={`${styles.dot} ${styles[status.value]}`} /><span>{status.label}</span><strong>{summary[status.value]}</strong></li>)}
+
+            <ul className={styles.legend}>
+              {milestoneStatuses.map((s) => (
+                <li key={s.value}>
+                  <span className={`${styles.dot} ${styles[s.value]}`} />
+                  <span>{s.label}</span>
+                  <strong>{summary[s.value]}</strong>
+                </li>
+              ))}
             </ul>
           </div>
-        </section>
-        <section className={styles.card} aria-labelledby={`${prefix}-status`}>
-          <div className={styles.cardHeader}><h2 id={`${prefix}-status`}>Status Breakdown</h2></div>
+        </div>
+
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <h2>Status Breakdown</h2>
+          </div>
           <div className={styles.statusBars}>
-            {milestoneStatuses.map(status => <div className={styles.statusRow} key={status.value}>
-              <div className={styles.barLabel}><span>{status.label}</span><span>{summary[status.value]} of {summary.total}</span></div>
-              <div className={styles.barTrack} role="progressbar" aria-label={status.label} aria-valuemin={0} aria-valuemax={summary.total || 1} aria-valuenow={summary[status.value]} aria-valuetext={`${summary[status.value]} of ${summary.total} milestones`}>
-                <div className={styles[status.value]} style={{ width: `${summary.total ? summary[status.value] / summary.total * 100 : 0}%` }} />
-              </div>
-            </div>)}
+            {milestoneStatuses.map((s) => {
+              const widthPercent =
+                summary.total > 0 ? (summary[s.value] / summary.total) * 100 : 0;
+
+              return (
+                <div className={styles.statusRow} key={s.value}>
+                  <div className={styles.barLabel}>
+                    <span>{s.label}</span>
+                    <span>
+                      {summary[s.value]} of {summary.total}
+                    </span>
+                  </div>
+                  <div className={styles.barTrack}>
+                    <div
+                      className={styles[s.value]}
+                      style={{ width: `${widthPercent}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </section>
+        </div>
       </div>
-      <section className={styles.card} aria-labelledby={`${prefix}-tracker`}>
-        <div className={styles.cardHeader}><h2 id={`${prefix}-tracker`}>Milestone Tracker</h2><button className={styles.primary} onClick={() => openEditor(null)}>+ Add Milestone</button></div>
-        {milestones.length ? <ul className={styles.milestoneList}>
-          {milestones.map(milestone => <li className={styles.milestone} key={milestone.id}>
-            <span className={`${styles.dot} ${styles[milestone.status]}`} aria-hidden="true" />
-            <button className={styles.editButton} onClick={() => openEditor(milestone)} aria-label={`Edit ${milestone.title}`}>
-              <span className={styles.title}>{milestone.title}</span>
-              <span className={styles.meta}>{milestone.date}<span aria-hidden="true"> · </span>{milestoneStatuses.find(status => status.value === milestone.status)?.label}</span>
-            </button>
-            <div className={styles.actions}>
-              {milestone.status !== 'done' && <button className={styles.markDone} onClick={() => markDone(milestone.id)} aria-label={`Mark ${milestone.title} done`}>Mark Done</button>}
-              <button className={styles.deleteButton} onClick={() => removeMilestone(milestone.id)} aria-label={`Delete ${milestone.title}`}>Delete</button>
-            </div>
-          </li>)}
-        </ul> : <div className={styles.empty}><h3>No milestones yet</h3><p>Add your first milestone to start tracking progress.</p></div>}
-      </section>
-      <p role="status" className={styles.srOnly}>{announcement}</p>
-      <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${prefix}-dialog-title`}>
-        <form ref={form} onSubmit={saveMilestone}>
-          <h2 id={`${prefix}-dialog-title`}>{editing ? 'Edit Milestone' : 'Add Milestone'}</h2>
-          <label htmlFor={`${prefix}-title`}>Milestone Title</label>
-          <input id={`${prefix}-title`} name="title" required pattern=".*\S.*" maxLength={160} placeholder="Reach 50 members" />
-          <div className={styles.formGrid}>
-            <div><label htmlFor={`${prefix}-date`}>Target Date</label><input id={`${prefix}-date`} name="date" required pattern=".*\S.*" maxLength={60} placeholder="e.g. Mar 2027" /></div>
-            <div><label htmlFor={`${prefix}-select`}>Status</label><select id={`${prefix}-select`} name="status" defaultValue="pending">{milestoneStatuses.map(status => <option key={status.value} value={status.value}>{status.label}</option>)}</select></div>
+
+      <div className={styles.card}>
+        <div className={styles.cardHeader}>
+          <h2>Milestone Tracker</h2>
+          <button type="button" className={styles.primary} onClick={openAddModal}>
+            + Add Milestone
+          </button>
+        </div>
+
+        {milestones.length > 0 ? (
+          <ul className={styles.milestoneList}>
+            {milestones.map((m) => {
+              const statusObj = milestoneStatuses.find((s) => s.value === m.status);
+
+              return (
+                <li className={styles.milestone} key={m.id}>
+                  <span className={`${styles.dot} ${styles[m.status]}`} />
+                  <button
+                    type="button"
+                    className={styles.editButton}
+                    onClick={() => openEditModal(m)}
+                  >
+                    <span className={styles.title}>{m.title}</span>
+                    <span className={styles.meta}>
+                      {m.date} · {statusObj?.label}
+                    </span>
+                  </button>
+
+                  <div className={styles.actions}>
+                    {m.status !== 'done' && (
+                      <button
+                        type="button"
+                        className={styles.markDone}
+                        onClick={() => markDone(m.id)}
+                      >
+                        Mark Done
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className={styles.deleteButton}
+                      onClick={() => removeMilestone(m.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className={styles.empty}>
+            <h3>No milestones yet</h3>
+            <p>Add your first milestone to start tracking progress.</p>
           </div>
-          <div className={styles.dialogActions}><button type="button" className={styles.secondary} onClick={() => dialog.current?.close()}>Cancel</button><button type="submit" className={styles.primary}>Save {editing ? 'Changes' : 'Milestone'}</button></div>
-        </form>
-      </dialog>
+        )}
+      </div>
+
+      {isModalOpen && (
+        <div className={styles.modalOverlay} onClick={() => setIsModalOpen(false)}>
+          <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
+            <form onSubmit={handleSave}>
+              <h2>{editing ? 'Edit Milestone' : 'Add Milestone'}</h2>
+
+              <label htmlFor="milestone-title">Milestone Title</label>
+              <input
+                id="milestone-title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+                maxLength={160}
+                placeholder="Reach 50 members"
+                autoFocus
+              />
+
+              <div className={styles.formGrid}>
+                <div>
+                  <label htmlFor="milestone-date">Target Date</label>
+                  <input
+                    id="milestone-date"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    required
+                    maxLength={60}
+                    placeholder="e.g. Mar 2027"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="milestone-status">Status</label>
+                  <select
+                    id="milestone-status"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as MilestoneStatus)}
+                  >
+                    {milestoneStatuses.map((s) => (
+                      <option key={s.value} value={s.value}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className={styles.dialogActions}>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={() => setIsModalOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className={styles.primary}>
+                  Save {editing ? 'Changes' : 'Milestone'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
