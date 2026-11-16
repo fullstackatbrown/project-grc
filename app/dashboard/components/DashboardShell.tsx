@@ -84,15 +84,6 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             open ? "max-md:visible max-md:translate-x-0" : "max-md:invisible max-md:-translate-x-full"
           }`}
         >
-          <div className="flex justify-center border-b border-grc-border px-6 pt-7 pb-6">
-            <div className="text-center">
-              <div className="text-2xl leading-tight font-bold tracking-wide text-grc-navy">GRC</div>
-              <div className="mt-1 text-[10px] tracking-[0.18em] text-grc-muted uppercase">
-                Brown University
-              </div>
-              <div className="mx-auto mt-2 h-0.5 w-8 rounded-sm bg-grc-teal" />
-            </div>
-          </div>
 
           {sections.map((section) => (
             <div key={section.title}>
