@@ -138,7 +138,8 @@ export default function ContactPage() {
           
           <div className="w-full max-w-[417px] mt-6 mx-auto rounded-t-[4px] flex flex-col gap-2 justify-center px-4 py-1">
             <button type="submit" className="mx-auto box-border flex min-h-[40px] min-w-[150px] items-center justify-center rounded-full border border-[#cac4d0] bg-white 
-            cursor-pointer transition-[background,border-color] duration-150 ease-in font-medium text-[14px] leading-[20px] tracking-[0.1px] text-[#49454f]">
+            cursor-pointer transition-[background,border-color] duration-150 ease-in font-medium text-[14px] leading-[20px] tracking-[0.1px] text-[#49454f] 
+            hover:bg-[#3185a0] hover:text-white">
               Submit
             </button>
         
