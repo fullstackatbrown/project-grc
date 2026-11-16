@@ -20,6 +20,7 @@ export default function ContactPage() {
   const [form, setForm] = useState<FormState>(initialState);
   const [emailTouched, setEmailTouched] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState(false);
 
   const emailValid = isValidEmail(form.email);
 
@@ -27,15 +28,29 @@ export default function ContactPage() {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setEmailTouched(true);
     if (!form.name || !form.email || !form.message || !isValidEmail(form.email)) {
       return;
     }
-    setSubmitted(true);
-  }
 
+    setError(false);
+    //above is same as before
+    //post request to api/contact route
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error();
+      setSubmitted(true);
+      setForm(initialState);
+    } catch {
+      setError(true);
+    }
+  }
   return (
     <main className="cu-page">
       <PageHeader headerTitle="Contact Us" />
@@ -44,7 +59,7 @@ export default function ContactPage() {
 
       <p className="cu-contact-email">
         Prefer email? Reach us directly at{" "}
-        <a href="mailto:fullstackclub@university.edu">fullstackclub@university.edu</a>
+        <a href="mailto:grcbrown@brown.edu">grcbrown@brown.edu</a>
       </p>
 
       <div className="cu-form-frame">
@@ -122,6 +137,11 @@ export default function ContactPage() {
         {submitted && (
           <p className="cu-confirm-text show">Thank you! We will get back to you shortly.</p>
         )}
+        {error && (
+        <p className="cu-helper-text cu-helper-text--error show">
+          Something went wrong. Please try again.
+        </p>
+      )}
       </div>
     </main>
   );

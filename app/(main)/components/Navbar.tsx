@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { navigationLinks } from "../lib/navigation";
+import { navigationLinks } from "../..//lib/navigation";
 
 function MembersDropdown({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
