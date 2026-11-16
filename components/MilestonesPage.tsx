@@ -16,72 +16,62 @@ interface Props {
 
 export default function MilestonesPage({ initialMilestones = sampleMilestones }: Props) {
   const [milestones, setMilestones] = useState<Milestone[]>(initialMilestones);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editing, setEditing] = useState<Milestone | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
   const [status, setStatus] = useState<MilestoneStatus>('pending');
 
   const summary = summarizeMilestones(milestones);
-  const doneAngle = summary.total > 0 ? (summary.done / summary.total) * 360 : 0;
-  const activeAngle =
-    summary.total > 0 ? ((summary.done + summary.active) / summary.total) * 360 : 0;
+  const doneDeg = summary.total ? (summary.done / summary.total) * 360 : 0;
+  const activeDeg = summary.total ? ((summary.done + summary.active) / summary.total) * 360 : 0;
 
-  function openAddModal() {
-    setEditing(null);
+  function handleOpenNew() {
+    setEditingId(null);
     setTitle('');
     setDate('');
     setStatus('pending');
-    setIsModalOpen(true);
+    setShowModal(true);
   }
 
-  function openEditModal(milestone: Milestone) {
-    setEditing(milestone);
-    setTitle(milestone.title);
-    setDate(milestone.date);
-    setStatus(milestone.status);
-    setIsModalOpen(true);
+  function handleOpenEdit(item: Milestone) {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setDate(item.date);
+    setStatus(item.status);
+    setShowModal(true);
   }
 
-  function handleSave(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!title.trim() || !date.trim()) return;
 
-    if (editing) {
-      const updated = milestones.map((m) =>
-        m.id === editing.id
-          ? { ...m, title: title.trim(), date: date.trim(), status }
-          : m
+    if (editingId !== null) {
+      setMilestones(
+        milestones.map((m) =>
+          m.id === editingId ? { ...m, title: title.trim(), date: date.trim(), status } : m
+        )
       );
-      setMilestones(updated);
     } else {
-      const newMilestone: Milestone = {
-        id: Date.now(),
-        title: title.trim(),
-        date: date.trim(),
-        status,
-      };
-      setMilestones([...milestones, newMilestone]);
+      setMilestones([
+        ...milestones,
+        { id: Date.now(), title: title.trim(), date: date.trim(), status },
+      ]);
     }
-
-    setIsModalOpen(false);
+    setShowModal(false);
   }
 
-  function markDone(id: number) {
-    const updated = milestones.map((m) =>
-      m.id === id ? { ...m, status: 'done' as MilestoneStatus } : m
-    );
-    setMilestones(updated);
+  function handleMarkDone(id: number) {
+    setMilestones(milestones.map((m) => (m.id === id ? { ...m, status: 'done' } : m)));
   }
 
-  function removeMilestone(id: number) {
-    const filtered = milestones.filter((m) => m.id !== id);
-    setMilestones(filtered);
+  function handleDelete(id: number) {
+    setMilestones(milestones.filter((m) => m.id !== id));
   }
 
   return (
-    <section className={styles.page}>
+    <div className={styles.page}>
       <h1 className={styles.heading}>Goals &amp; Milestones</h1>
 
       <div className={styles.summaryGrid}>
@@ -93,7 +83,7 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
             <div
               className={styles.ring}
               style={{
-                background: `conic-gradient(#2ab4c0 0deg ${doneAngle}deg, #1a3a6b ${doneAngle}deg ${activeAngle}deg, #e2e6ef ${activeAngle}deg 360deg)`,
+                background: `conic-gradient(#2ab4c0 0deg ${doneDeg}deg, #1a3a6b ${doneDeg}deg ${activeDeg}deg, #e2e6ef ${activeDeg}deg 360deg)`,
               }}
             >
               <div className={styles.ringCenter}>
@@ -114,15 +104,14 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
           </div>
         </div>
 
+        {/* Status Bars Card */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h2>Status Breakdown</h2>
           </div>
           <div className={styles.statusBars}>
             {milestoneStatuses.map((s) => {
-              const widthPercent =
-                summary.total > 0 ? (summary[s.value] / summary.total) * 100 : 0;
-
+              const pct = summary.total ? (summary[s.value] / summary.total) * 100 : 0;
               return (
                 <div className={styles.statusRow} key={s.value}>
                   <div className={styles.barLabel}>
@@ -132,10 +121,7 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
                     </span>
                   </div>
                   <div className={styles.barTrack}>
-                    <div
-                      className={styles[s.value]}
-                      style={{ width: `${widthPercent}%` }}
-                    />
+                    <div className={styles[s.value]} style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -144,97 +130,76 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
         </div>
       </div>
 
+      {/* Main List Card */}
       <div className={styles.card}>
         <div className={styles.cardHeader}>
           <h2>Milestone Tracker</h2>
-          <button type="button" className={styles.primary} onClick={openAddModal}>
+          <button className={styles.primary} onClick={handleOpenNew}>
             + Add Milestone
           </button>
         </div>
 
-        {milestones.length > 0 ? (
-          <ul className={styles.milestoneList}>
-            {milestones.map((m) => {
-              const statusObj = milestoneStatuses.find((s) => s.value === m.status);
-
-              return (
-                <li className={styles.milestone} key={m.id}>
-                  <span className={`${styles.dot} ${styles[m.status]}`} />
-                  <button
-                    type="button"
-                    className={styles.editButton}
-                    onClick={() => openEditModal(m)}
-                  >
-                    <span className={styles.title}>{m.title}</span>
-                    <span className={styles.meta}>
-                      {m.date} · {statusObj?.label}
-                    </span>
-                  </button>
-
-                  <div className={styles.actions}>
-                    {m.status !== 'done' && (
-                      <button
-                        type="button"
-                        className={styles.markDone}
-                        onClick={() => markDone(m.id)}
-                      >
-                        Mark Done
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className={styles.deleteButton}
-                      onClick={() => removeMilestone(m.id)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
+        {milestones.length === 0 ? (
           <div className={styles.empty}>
             <h3>No milestones yet</h3>
             <p>Add your first milestone to start tracking progress.</p>
           </div>
+        ) : (
+          <ul className={styles.milestoneList}>
+            {milestones.map((m) => (
+              <li className={styles.milestone} key={m.id}>
+                <span className={`${styles.dot} ${styles[m.status]}`} />
+                <button className={styles.editButton} onClick={() => handleOpenEdit(m)}>
+                  <span className={styles.title}>{m.title}</span>
+                  <span className={styles.meta}>
+                    {m.date} · {milestoneStatuses.find((s) => s.value === m.status)?.label}
+                  </span>
+                </button>
+
+                <div className={styles.actions}>
+                  {m.status !== 'done' && (
+                    <button className={styles.markDone} onClick={() => handleMarkDone(m.id)}>
+                      Mark Done
+                    </button>
+                  )}
+                  <button className={styles.deleteButton} onClick={() => handleDelete(m.id)}>
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
-      {isModalOpen && (
-        <div className={styles.modalOverlay} onClick={() => setIsModalOpen(false)}>
+      {/* Add / Edit Modal */}
+      {showModal && (
+        <div className={styles.modalOverlay} onClick={() => setShowModal(false)}>
           <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
-            <form onSubmit={handleSave}>
-              <h2>{editing ? 'Edit Milestone' : 'Add Milestone'}</h2>
+            <form onSubmit={handleSubmit}>
+              <h2>{editingId !== null ? 'Edit Milestone' : 'Add Milestone'}</h2>
 
-              <label htmlFor="milestone-title">Milestone Title</label>
+              <label>Milestone Title</label>
               <input
-                id="milestone-title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
-                maxLength={160}
                 placeholder="Reach 50 members"
-                autoFocus
               />
 
               <div className={styles.formGrid}>
                 <div>
-                  <label htmlFor="milestone-date">Target Date</label>
+                  <label>Target Date</label>
                   <input
-                    id="milestone-date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     required
-                    maxLength={60}
                     placeholder="e.g. Mar 2027"
                   />
                 </div>
-
                 <div>
-                  <label htmlFor="milestone-status">Status</label>
+                  <label>Status</label>
                   <select
-                    id="milestone-status"
                     value={status}
                     onChange={(e) => setStatus(e.target.value as MilestoneStatus)}
                   >
@@ -251,18 +216,18 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
                 <button
                   type="button"
                   className={styles.secondary}
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => setShowModal(false)}
                 >
                   Cancel
                 </button>
                 <button type="submit" className={styles.primary}>
-                  Save {editing ? 'Changes' : 'Milestone'}
+                  Save {editingId !== null ? 'Changes' : 'Milestone'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }
