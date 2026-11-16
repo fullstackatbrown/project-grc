@@ -18,6 +18,20 @@
   --color-brand-tint: #eef7f9;
 }
 
+@theme {
+  --color-grc-navy: #1a3a6b;
+  --color-grc-teal: #2ab4c0;
+  --color-grc-teal-dark: #239eaa;
+  --color-grc-red: #c0392b;
+  --color-grc-bg: #f0f2f5;
+  --color-grc-surface: #f5f7fa;
+  --color-grc-border: #e2e6ef;
+  --color-grc-text: #0f1623;
+  --color-grc-muted: #7a8499;
+  --color-grc-hover: #f0f4fb;
+  --color-grc-active: #eaf0fa;
+}
+
 /* @media (prefers-color-scheme: dark) {
     :root {
         --background: #0a0a0a;
