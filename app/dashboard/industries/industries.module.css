@@ -1,0 +1,97 @@
+.page {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 36px 44px;
+  background: #f0f2f5;
+  color: #0f1623;
+  font-family: var(--industries-body), sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.heading {
+  margin: 0 0 20px;
+  color: #1a3a6b;
+  font-family: var(--industries-display), serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+
+.panel {
+  overflow: hidden;
+  border: 1px solid #e2e6ef;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 6%), 0 1px 2px rgb(0 0 0 / 4%);
+}
+
+.panelHeader {
+  padding: 16px 22px;
+  border-bottom: 1px solid #e2e6ef;
+}
+
+.panelTitle {
+  margin: 0;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: inherit;
+  letter-spacing: 0.01em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 20px;
+  list-style: none;
+}
+
+.card {
+  padding: 18px 14px;
+  border: 1px solid #e2e6ef;
+  border-radius: 6px;
+  background: #f5f7fa;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.icon {
+  display: block;
+}
+
+.name {
+  margin: 0 0 4px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: inherit;
+}
+
+.count {
+  margin: 0;
+  color: #657189;
+  font-family: var(--industries-mono), monospace;
+  font-size: 11px;
+  line-height: inherit;
+}
+
+.empty {
+  margin: 0;
+  padding: 40px 20px;
+  color: #657189;
+  font-family: var(--industries-mono), monospace;
+  font-size: 13px;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 600px) {
+  .page { padding: 24px 16px; }
+  .heading { font-size: 22px; }
+  .grid { padding: 16px; }
+}

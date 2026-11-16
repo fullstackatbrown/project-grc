@@ -10,6 +10,14 @@ Navigation order and routes live in `app/lib/navigation.ts`: Homepage (`/`), Cli
 
 ## Getting Started
 
+### Industries dashboard preview
+
+Visit `/dashboard/industries` to view the frontend skeleton, based on the Industries panel in the [GRC dashboard reference](https://brownugrc.com/). It shows sector icons and client counts using three local sample records. There are no API calls or saved changes. The shared dashboard navigation is outside this page's scope.
+
+`IndustriesPanel` takes a `clients` prop. `app/lib/industries.ts` groups their `industry` values and counts all clients, including completed projects. Blank tags are skipped; unfamiliar sectors use a globe icon. An empty list shows the reference's empty message. Replace the sample records in `app/dashboard/industries/page.tsx` when client data is available.
+
+Integration note: the reference's Add Entry → Client form has name, industry, contact, project, progress, and status; stored records also have an id. Industries is derived from those clients, with no separate entry form. The existing public-site `types/client.ts` only models logo metadata, so agree on the dashboard client fields with the API owner before connecting it.
+
 First, run the development server:
 
 ```bash
