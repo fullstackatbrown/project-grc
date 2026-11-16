@@ -16,7 +16,8 @@ export async function POST(request: Request) {
       metadata: { email, subject: subject ?? "", message },
     });
     return NextResponse.json({ success: true });
-  } catch {
-    return NextResponse.json({ error: "Could not save submission" }, { status: 500 });
+  } catch (err) {
+  console.error(err);
+  return NextResponse.json({ error: "Could not save submission" }, { status: 500 });
   }
 }
