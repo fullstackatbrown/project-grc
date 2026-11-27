@@ -80,9 +80,8 @@ export default function DashboardShell({ children }: { children: React.ReactNode
       <div className="min-h-[calc(100vh-4.5rem)] md:flex">
         <aside
           id="dashboard-sidebar"
-          className={`flex w-60 shrink-0 flex-col border-r border-grc-border bg-white max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:overflow-y-auto max-md:shadow-xl max-md:transition max-md:duration-200 ${
-            open ? "max-md:visible max-md:translate-x-0" : "max-md:invisible max-md:-translate-x-full"
-          }`}
+          className={`flex w-60 shrink-0 flex-col border-r border-grc-border bg-white max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:overflow-y-auto max-md:shadow-xl max-md:transition max-md:duration-200 ${open ? "max-md:visible max-md:translate-x-0" : "max-md:invisible max-md:-translate-x-full"
+            }`}
         >
 
           {sections.map((section) => (
@@ -99,11 +98,10 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                       href={link.href}
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center border-l-2 px-7 py-2.5 transition-colors ${
-                        active
+                      className={`flex items-center border-l-2 px-7 py-2.5 transition-colors ${active
                           ? "border-grc-navy bg-grc-active font-semibold text-grc-navy"
                           : "border-transparent text-grc-muted hover:border-grc-teal hover:bg-grc-hover hover:text-grc-navy"
-                      }`}
+                        }`}
                     >
                       {link.label}
                     </Link>
