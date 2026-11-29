@@ -132,7 +132,7 @@ export default function Timeline({steps, title, color}: TimelineProps) {
       section.style.height = "";
       track.style.transform = "";
     };
-  }, [pinned, semester]);
+  }, [pinned]);
 
   if (!pinned) {
     return (

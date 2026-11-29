@@ -64,15 +64,14 @@ export default function ApplyPage(){
             </section>
 
             <section>
-                <div>
-                    <div>
+                    <div className = "py-16 lg:py-25">
                         <Timeline steps = {{
                             fall: [
                                 { month: "September 10", title: "Students Activity Fair", subtitle: "Find us there!" },
                                 { month: "September 12 - 14", title: "Information Sessions", subtitle: "Learn more about GRC" },
                                 { month: "September 11th-18th", title: "Written Application", subtitle: "Google Form Available On Website" },
                                 { month: "September 14th-18th", title: "Volunteer Events", subtitle: "Highly encouraged"},
-                                { month: "Late September", title: "Interviews", subtitle: "Business Atire Recommended" },
+                                { month: "Late September", title: "Interviews", subtitle: "Business Attire Recommended" },
                                 { month: "Late September", title: "Final Decisions Sent Out", subtitle: "" },
                             ],
                             spring: [
@@ -86,13 +85,12 @@ export default function ApplyPage(){
                         }} title = "Recruitment Timeline" color = "#4E3629" />
                             
                     </div>
-                </div>
 
             </section>
 
 
             <section className = "bg-[#F5F5F5]">
-                <div className = "px-6 py-16 sm:px-10 md:px-16 lg:px-24 lg:py-16">
+                <div className = "px-6 py-16 sm:px-10 md:px-16 lg:px-24 lg:py-25">
                     <div>
                         <AccentLine color = "#112F65"/>
                         <h2> Application Information </h2>

@@ -1,0 +1,150 @@
+import {
+  MEMBER_ROLES,
+  ROLE_GROUP,
+  ROLE_GROUPS,
+  assertNever,
+  dateParts,
+  isoDateFromParts,
+  percentOf,
+  subtractCents,
+  sumCents,
+  type ActiveEngagement,
+  type Cents,
+  type Client,
+  type ClubEvent,
+  type Engagement,
+  type EventStatus,
+  type Expense,
+  type ISODate,
+  type Income,
+  type Industry,
+  type Member,
+  type MemberId,
+  type MemberRole,
+  type Milestone,
+  type Percent,
+  type RoleGroup,
+  type Transaction,
+} from "@/types/dashboard";
+
+export type DateRange = { readonly from: ISODate; readonly to: ISODate };
+
+const inRange = (date: ISODate, range?: DateRange) => !range || (date >= range.from && date <= range.to);
+
+export function eventStatus(event: ClubEvent, today: ISODate): EventStatus {
+  if (event.cancelled) return "cancelled";
+  return event.date < today ? "completed" : "upcoming";
+}
+
+export const attendanceCount = (event: ClubEvent): number => event.attendeeIds.length;
+
+export function memberEventCounts(
+  members: readonly Member[],
+  events: readonly ClubEvent[],
+): ReadonlyMap<MemberId, number> {
+  const counts = new Map<MemberId, number>(members.map((m) => [m.id, 0]));
+  for (const event of events) {
+    if (event.cancelled) continue;
+    for (const id of event.attendeeIds) {
+      const current = counts.get(id);
+      if (current !== undefined) counts.set(id, current + 1);
+    }
+  }
+  return counts;
+}
+
+export type Count<K> = { readonly key: K; readonly count: number };
+
+function countBy<K>(keys: readonly K[], items: readonly K[]): Count<K>[] {
+  const counts = new Map<K, number>(keys.map((k) => [k, 0]));
+  for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
+  return [...counts]
+    .filter(([, count]) => count > 0)
+    .map(([key, count]) => ({ key, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
+export const roleBreakdown = (members: readonly Member[]): Count<MemberRole>[] =>
+  countBy(MEMBER_ROLES, members.map((m) => m.role));
+
+export const roleGroupBreakdown = (members: readonly Member[]): Count<RoleGroup>[] =>
+  countBy(ROLE_GROUPS, members.map((m) => ROLE_GROUP[m.role]));
+
+export function industryMix(
+  clients: readonly Client[],
+  industries: readonly Industry[],
+): { readonly industry: Industry; readonly count: number }[] {
+  return industries
+    .map((industry) => ({ industry, count: clients.filter((c) => c.industryId === industry.id).length }))
+    .sort((a, b) => b.count - a.count || a.industry.name.localeCompare(b.industry.name));
+}
+
+export const isActiveEngagement = (engagement: Engagement): engagement is ActiveEngagement =>
+  engagement.status.kind === "active";
+
+export const activeEngagements = (engagements: readonly Engagement[]): ActiveEngagement[] =>
+  engagements.filter(isActiveEngagement);
+
+export function transactionDate(transaction: Transaction): ISODate {
+  switch (transaction.kind) {
+    case "income":
+      return transaction.receivedOn;
+    case "expense":
+      return transaction.spentOn;
+    default:
+      return assertNever(transaction);
+  }
+}
+
+export function ledger(incomes: readonly Income[], expenses: readonly Expense[]): Transaction[] {
+  return [...incomes, ...expenses].sort((a, b) => transactionDate(b).localeCompare(transactionDate(a)));
+}
+
+export type BudgetSummary = { readonly income: Cents; readonly expenses: Cents; readonly net: Cents };
+
+export function budgetSummary(
+  incomes: readonly Income[],
+  expenses: readonly Expense[],
+  range?: DateRange,
+): BudgetSummary {
+  const income = sumCents(incomes.filter((i) => inRange(i.receivedOn, range)).map((i) => i.amount));
+  const spent = sumCents(expenses.filter((e) => inRange(e.spentOn, range)).map((e) => e.amount));
+  return { income, expenses: spent, net: subtractCents(income, spent) };
+}
+
+export function academicYearOf(date: ISODate): number {
+  const { year, month } = dateParts(date);
+  return month >= 7 ? year : year - 1;
+}
+
+export function academicYearRange(startYear: number): DateRange {
+  return { from: isoDateFromParts(startYear, 7, 1), to: isoDateFromParts(startYear + 1, 6, 30) };
+}
+
+export type MilestoneCompletion = {
+  readonly total: number;
+  readonly pending: number;
+  readonly inProgress: number;
+  readonly completed: number;
+  readonly percentComplete: Percent;
+};
+
+export function milestoneCompletion(milestones: readonly Milestone[]): MilestoneCompletion {
+  const tally = { pending: 0, inProgress: 0, completed: 0 };
+  for (const { status } of milestones) {
+    switch (status.kind) {
+      case "pending":
+        tally.pending++;
+        break;
+      case "in_progress":
+        tally.inProgress++;
+        break;
+      case "completed":
+        tally.completed++;
+        break;
+      default:
+        assertNever(status);
+    }
+  }
+  return { total: milestones.length, ...tally, percentComplete: percentOf(tally.completed, milestones.length) };
+}
