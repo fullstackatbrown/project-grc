@@ -1,5 +1,9 @@
-export const metadata = { title: "Industries" };
+import type { Metadata } from "next";
+import { fixtureClients, fixtureIndustries } from "@/app/lib/dashboard/fixtures";
+import IndustriesPanel from "./IndustriesPanel";
 
-export default function DashboardIndustriesPage() {
-  return <h1 className="font-serif text-2xl text-[#1B3A6B]">Industries</h1>;
+export const metadata: Metadata = { title: "Industries" };
+
+export default function IndustriesPage() {
+  return <IndustriesPanel clients={fixtureClients} industries={fixtureIndustries} />;
 }
