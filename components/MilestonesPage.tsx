@@ -8,7 +8,12 @@ import {
   type Milestone,
   type MilestoneStatus,
 } from '../lib/milestones';
-import styles from './MilestonesPage.module.css';
+
+const statusColors: Record<MilestoneStatus, string> = {
+  done: 'bg-[#2ab4c0]',
+  active: 'bg-[#1a3a6b]',
+  pending: 'bg-[#e2e6ef]',
+};
 
 interface Props {
   initialMilestones?: Milestone[];
@@ -71,33 +76,34 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
   }
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.heading}>Goals &amp; Milestones</h1>
+    <div>
+      <h1 className="mb-5 font-serif text-[26px] leading-tight font-semibold tracking-normal text-[#1a3a6b]">Goals &amp; Milestones</h1>
 
-      <div className={styles.summaryGrid}>
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>
-            <h2>Completion Ring</h2>
+      <div className="mb-5 grid gap-5 lg:grid-cols-2">
+        {/* Completion Ring Card */}
+        <div className="min-w-0 rounded-lg border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+            <h2 className="m-0 text-sm leading-normal font-semibold tracking-normal text-slate-800">Completion Ring</h2>
           </div>
-          <div className={styles.completion}>
+          <div className="flex flex-wrap items-center justify-center gap-6 p-6">
             <div
-              className={styles.ring}
+              className="grid size-32 shrink-0 place-items-center rounded-full p-3.5"
               style={{
                 background: `conic-gradient(#2ab4c0 0deg ${doneDeg}deg, #1a3a6b ${doneDeg}deg ${activeDeg}deg, #e2e6ef ${activeDeg}deg 360deg)`,
               }}
             >
-              <div className={styles.ringCenter}>
-                <strong>{summary.percent}%</strong>
-                <span>Complete</span>
+              <div className="flex size-full flex-col items-center justify-center rounded-full bg-white">
+                <strong className="font-serif text-[26px] leading-tight text-[#1a3a6b]">{summary.percent}%</strong>
+                <span className="font-mono text-[9px] text-slate-500 uppercase">Complete</span>
               </div>
             </div>
 
-            <ul className={styles.legend}>
+            <ul className="min-w-[145px] space-y-2 text-[13px]">
               {milestoneStatuses.map((s) => (
-                <li key={s.value}>
-                  <span className={`${styles.dot} ${styles[s.value]}`} />
+                <li key={s.value} className="flex items-center gap-2">
+                  <span className={`size-2.5 shrink-0 rounded-full ${statusColors[s.value]}`} />
                   <span>{s.label}</span>
-                  <strong>{summary[s.value]}</strong>
+                  <strong className="ml-auto font-mono text-xs text-slate-500">{summary[s.value]}</strong>
                 </li>
               ))}
             </ul>
@@ -105,23 +111,23 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
         </div>
 
         {/* Status Bars Card */}
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>
-            <h2>Status Breakdown</h2>
+        <div className="min-w-0 rounded-lg border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+            <h2 className="m-0 text-sm leading-normal font-semibold tracking-normal text-slate-800">Status Breakdown</h2>
           </div>
-          <div className={styles.statusBars}>
+          <div className="space-y-3.5 p-5">
             {milestoneStatuses.map((s) => {
               const pct = summary.total ? (summary[s.value] / summary.total) * 100 : 0;
               return (
-                <div className={styles.statusRow} key={s.value}>
-                  <div className={styles.barLabel}>
+                <div className="space-y-1" key={s.value}>
+                  <div className="flex items-center justify-between gap-3 text-[13px]">
                     <span>{s.label}</span>
-                    <span>
+                    <span className="font-mono text-[11px] text-slate-500">
                       {summary[s.value]} of {summary.total}
                     </span>
                   </div>
-                  <div className={styles.barTrack}>
-                    <div className={styles[s.value]} style={{ width: `${pct}%` }} />
+                  <div className="h-2 overflow-hidden rounded bg-slate-100">
+                    <div className={`h-full rounded ${statusColors[s.value]}`} style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -131,38 +137,38 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
       </div>
 
       {/* Main List Card */}
-      <div className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h2>Milestone Tracker</h2>
-          <button className={styles.primary} onClick={handleOpenNew}>
+      <div className="min-w-0 rounded-lg border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+          <h2 className="m-0 text-sm leading-normal font-semibold tracking-normal text-slate-800">Milestone Tracker</h2>
+          <button className="cursor-pointer rounded bg-[#2ab4c0] px-4 py-2 text-sm font-medium text-[#0f3540] hover:bg-[#239eaa]" onClick={handleOpenNew}>
             + Add Milestone
           </button>
         </div>
 
         {milestones.length === 0 ? (
-          <div className={styles.empty}>
-            <h3>No milestones yet</h3>
-            <p>Add your first milestone to start tracking progress.</p>
+          <div className="px-5 py-10 text-center text-slate-500">
+            <h3 className="text-sm leading-normal font-semibold tracking-normal">No milestones yet</h3>
+            <p className="mt-1 text-sm leading-normal tracking-normal">Add your first milestone to start tracking progress.</p>
           </div>
         ) : (
-          <ul className={styles.milestoneList}>
+          <ul className="divide-y divide-slate-200">
             {milestones.map((m) => (
-              <li className={styles.milestone} key={m.id}>
-                <span className={`${styles.dot} ${styles[m.status]}`} />
-                <button className={styles.editButton} onClick={() => handleOpenEdit(m)}>
-                  <span className={styles.title}>{m.title}</span>
-                  <span className={styles.meta}>
+              <li className="flex flex-wrap items-center gap-3 px-5 py-4 hover:bg-slate-50" key={m.id}>
+                <span className={`size-2.5 shrink-0 rounded-full ${statusColors[m.status]}`} />
+                <button className="group min-w-0 flex-1 cursor-pointer text-left [overflow-wrap:anywhere]" onClick={() => handleOpenEdit(m)}>
+                  <span className="block text-sm font-medium text-slate-900 group-hover:underline">{m.title}</span>
+                  <span className="mt-0.5 block font-mono text-[11px] text-slate-500">
                     {m.date} · {milestoneStatuses.find((s) => s.value === m.status)?.label}
                   </span>
                 </button>
 
-                <div className={styles.actions}>
+                <div className="flex shrink-0 gap-1.5">
                   {m.status !== 'done' && (
-                    <button className={styles.markDone} onClick={() => handleMarkDone(m.id)}>
+                    <button className="cursor-pointer rounded bg-[#2ab4c0] px-2.5 py-1.5 text-xs text-[#0f3540] hover:bg-[#239eaa]" onClick={() => handleMarkDone(m.id)}>
                       Mark Done
                     </button>
                   )}
-                  <button className={styles.deleteButton} onClick={() => handleDelete(m.id)}>
+                  <button className="cursor-pointer rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-700 hover:bg-red-700 hover:text-white" onClick={() => handleDelete(m.id)}>
                     Delete
                   </button>
                 </div>
@@ -174,23 +180,29 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
 
       {/* Add / Edit Modal */}
       {showModal && (
-        <div className={styles.modalOverlay} onClick={() => setShowModal(false)}>
-          <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={() => setShowModal(false)}>
+          <div className="max-h-full w-full max-w-[460px] overflow-y-auto rounded-xl bg-white p-6 shadow-lg sm:p-7" onClick={(e) => e.stopPropagation()}>
             <form onSubmit={handleSubmit}>
-              <h2>{editingId !== null ? 'Edit Milestone' : 'Add Milestone'}</h2>
+              <h2 className="mb-5 font-serif text-2xl leading-tight tracking-normal text-[#1a3a6b]">
+                {editingId !== null ? 'Edit Milestone' : 'Add Milestone'}
+              </h2>
 
-              <label>Milestone Title</label>
+              <label htmlFor="milestone-title" className="mb-1.5 block font-mono text-[11px] text-slate-500 uppercase">Milestone Title</label>
               <input
+                id="milestone-title"
+                className="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
                 placeholder="Reach 50 members"
               />
 
-              <div className={styles.formGrid}>
+              <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label>Target Date</label>
+                  <label htmlFor="milestone-date" className="mb-1.5 block font-mono text-[11px] text-slate-500 uppercase">Target Date</label>
                   <input
+                    id="milestone-date"
+                    className="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     required
@@ -198,8 +210,10 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
                   />
                 </div>
                 <div>
-                  <label>Status</label>
+                  <label htmlFor="milestone-status" className="mb-1.5 block font-mono text-[11px] text-slate-500 uppercase">Status</label>
                   <select
+                    id="milestone-status"
+                    className="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
                     value={status}
                     onChange={(e) => setStatus(e.target.value as MilestoneStatus)}
                   >
@@ -212,15 +226,15 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
                 </div>
               </div>
 
-              <div className={styles.dialogActions}>
+              <div className="mt-5 flex flex-wrap justify-end gap-2.5">
                 <button
                   type="button"
-                  className={styles.secondary}
+                  className="cursor-pointer rounded border border-slate-200 bg-slate-100 px-4 py-2 text-sm text-slate-700 hover:bg-slate-200"
                   onClick={() => setShowModal(false)}
                 >
                   Cancel
                 </button>
-                <button type="submit" className={styles.primary}>
+                <button type="submit" className="cursor-pointer rounded bg-[#2ab4c0] px-4 py-2 text-sm font-medium text-[#0f3540] hover:bg-[#239eaa]">
                   Save {editingId !== null ? 'Changes' : 'Milestone'}
                 </button>
               </div>
