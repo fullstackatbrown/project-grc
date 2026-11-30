@@ -198,8 +198,10 @@ export default function DashboardEventsPage() {
 
         {/* Attendance by event */}
         <section className="min-h-[326px] overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#E5E9EF] px-6 py-5">
-            <h2 className="text-sm font-semibold text-gray-800">Attendance by Event</h2>
+          <div className="flex items-center justify-between border-b border-[#E5E9EF] px-5.5 py-4">
+            <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-gray-800">
+              Attendance by Event
+            </h2>
             <span className="text-xs font-mono text-[#8994AA]">click a bar to view attendees</span>
           </div>
 
@@ -209,7 +211,7 @@ export default function DashboardEventsPage() {
               No completed events yet.
             </p>
           ) : (
-            <div className="flex h-[260px] items-end gap-2 px-6 pb-16 pt-8">
+            <div className="flex h-[260px] items-end gap-2 px-5.5 pb-16 pt-8">
               {completed.map((event) => {
                 const attendance = attendanceCount(event);
                 const height = (attendance / maxAttendance) * 114;
@@ -240,12 +242,14 @@ export default function DashboardEventsPage() {
 
         {/* Attendees Details */}
         <section className="min-h-[326px] overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
-          <div className="border-b border-[#E5E9EF] px-6 py-5">
-            <h2 className="text-sm font-semibold text-gray-800">Attendee Detail</h2>
+          <div className="flex items-center border-b border-[#E5E9EF] px-5.5 py-4">
+            <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-gray-800">
+              Attendee Detail
+            </h2>
           </div>
 
           {/* Details abt selected event */}
-          <div className="px-6 py-5">
+          <div className="px-5.5 py-4">
             {selectedEvent ? (
               <>
                 <h3 className="font-serif text-xl text-[#1B3A6B]">{selectedEvent.name}</h3>
@@ -295,8 +299,10 @@ export default function DashboardEventsPage() {
 
       {/* Table for All Events */}
       <section className="mt-6 overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-[#E5E9EF] px-6 py-5">
-          <h2 className="text-sm font-semibold text-gray-800">All Events</h2>
+        <div className="flex items-center justify-between border-b border-[#E5E9EF] px-5.5 py-4">
+          <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-gray-800">
+            All Events
+          </h2>
 
           <button
             onClick={handleAddEvent}
@@ -311,13 +317,13 @@ export default function DashboardEventsPage() {
           <table className="w-full min-w-[850px] text-left text-sm">
             <thead className="bg-[#F4F6F9] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8290A8]">
               <tr>
-                <th className="px-6 py-4">Event Name</th>
-                <th className="px-6 py-4">Date</th>
-                <th className="px-6 py-4">Type</th>
-                <th className="px-6 py-4">Attendance</th>
-                <th className="px-6 py-4">Attendees</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 text-center text-[#C0392B]">Delete</th>
+                <th className="px-5.5 py-4">Event Name</th>
+                <th className="px-5.5 py-4">Date</th>
+                <th className="px-5.5 py-4">Type</th>
+                <th className="px-5.5 py-4">Attendance</th>
+                <th className="px-5.5 py-4">Attendees</th>
+                <th className="px-5.5 py-4">Status</th>
+                <th className="px-5.5 py-4 text-center text-[#C0392B]">Delete</th>
               </tr>
             </thead>
 

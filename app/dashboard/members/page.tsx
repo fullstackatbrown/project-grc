@@ -32,12 +32,14 @@ export default function DashboardMembersPage() {
         </span>
       </div>
 
-      <section className="mb-6 rounded-md bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-          <h2 className="text-sm font-semibold text-gray-800">Member Roster</h2>
+      <section className="mb-6 overflow-hidden rounded-xl border border-grc-border bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-gray-100 px-5.5 py-4">
+          <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-gray-800">
+            Member Roster
+          </h2>
           <button
             type="button"
-            className="rounded bg-[#2BB5C0] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+            className="rounded bg-[#2BB5C0] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
           >
             + Add Member
           </button>
@@ -47,12 +49,12 @@ export default function DashboardMembersPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="text-[10px] uppercase tracking-wider text-gray-400">
-                <th className="px-6 py-3 font-medium">Name</th>
-                <th className="px-6 py-3 font-medium">Role / Team</th>
-                <th className="px-6 py-3 font-medium">Email</th>
-                <th className="px-6 py-3 font-medium">Year</th>
-                <th className="px-6 py-3 font-medium">Events</th>
-                <th className="px-6 py-3 font-medium text-red-400 text-right">Delete</th>
+                <th className="px-5.5 py-3 font-medium">Name</th>
+                <th className="px-5.5 py-3 font-medium">Role / Team</th>
+                <th className="px-5.5 py-3 font-medium">Email</th>
+                <th className="px-5.5 py-3 font-medium">Year</th>
+                <th className="px-5.5 py-3 font-medium">Events</th>
+                <th className="px-5.5 py-3 font-medium text-red-400 text-right">Delete</th>
               </tr>
             </thead>
             <tbody>
@@ -60,15 +62,15 @@ export default function DashboardMembersPage() {
                 const events = eventCounts.get(m.id) ?? 0;
                 return (
                 <tr key={m.id} className="border-t border-gray-100">
-                  <td className="px-6 py-3 text-gray-800">{m.name}</td>
-                  <td className="px-6 py-3">
+                  <td className="px-5.5 py-3 text-gray-800">{m.name}</td>
+                  <td className="px-5.5 py-3">
                     <span className="rounded bg-[#2BB5C0]/10 px-2 py-1 text-xs text-[#1f8f98]">
                       {MEMBER_ROLE_LABELS[m.role]}
                     </span>
                   </td>
-                  <td className="px-6 py-3 text-gray-500">{m.email}</td>
-                  <td className="px-6 py-3 text-gray-400">{m.classYear}</td>
-                  <td className="px-6 py-3">
+                  <td className="px-5.5 py-3 text-gray-500">{m.email}</td>
+                  <td className="px-5.5 py-3 text-gray-400">{m.classYear}</td>
+                  <td className="px-5.5 py-3">
                     <span
                       className={`grid size-5 place-items-center rounded-full text-[10px] ${
                         events > 0 ? "bg-[#2BB5C0] text-white" : "bg-gray-100 text-gray-400"
@@ -77,7 +79,7 @@ export default function DashboardMembersPage() {
                       {events}
                     </span>
                   </td>
-                  <td className="px-6 py-3 text-right">
+                  <td className="px-5.5 py-3 text-right">
                     <button
                       type="button"
                       className="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-xs text-red-500 hover:bg-red-100"
@@ -93,10 +95,14 @@ export default function DashboardMembersPage() {
         </div>
       </section>
 
-      <section className="rounded-md bg-white p-6 shadow-sm">
-        <h2 className="mb-6 text-sm font-semibold text-gray-800">Role Breakdown</h2>
+      <section className="overflow-hidden rounded-xl border border-grc-border bg-white shadow-sm">
+        <div className="flex items-center border-b border-gray-100 px-5.5 py-4">
+          <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-gray-800">
+            Role Breakdown
+          </h2>
+        </div>
 
-        <div className="flex flex-col items-center gap-8 sm:flex-row sm:justify-center">
+        <div className="flex flex-col items-center gap-8 p-5.5 sm:flex-row sm:justify-center">
           <div
             className="grid size-32 place-items-center rounded-full"
             style={{ background: `conic-gradient(${gradient})` }}

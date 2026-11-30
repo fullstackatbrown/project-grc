@@ -15,10 +15,12 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
     const { totalSpent, remaining, utilizationPct, isOverBudget } = summarizeBudget(budget);
 
     return (
-        <section className="rounded-md border border-grc-border/70 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-grc-border/60 px-5 py-3.5">
+        <section className="rounded-xl border border-grc-border/70 bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-grc-border/60 px-5.5 py-4">
                 <div className="flex items-center gap-2">
-                    <h2 className="text-sm font-semibold text-grc-navy">Budget Snapshot</h2>
+                    <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-grc-navy">
+                        Budget Snapshot
+                    </h2>
                     <span className="rounded bg-grc-teal/10 px-2 py-0.5 text-[11px] text-[#1f8f98]">
                         {budget.fiscalTerm}
                     </span>
