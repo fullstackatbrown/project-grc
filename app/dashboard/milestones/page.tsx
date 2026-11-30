@@ -1,5 +1,5 @@
-export const metadata = { title: "Milestones" };
+import MilestonesPage from "@/components/MilestonesPage";
 
-export default function DashboardMilestonesPage() {
-  return <h1 className="font-serif text-2xl text-[#1B3A6B]">Milestones</h1>;
+export default function Page() {
+  return <MilestonesPage />;
 }
