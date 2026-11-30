@@ -1,6 +1,7 @@
+
 "use client";
 
-//Imports
+// Imports
 import { useState } from "react";
 
 import type {
@@ -29,7 +30,7 @@ import {
   fixtureMembers,
 } from "@/app/lib/dashboard/fixtures";
 
-//Main Function to render Events page on Internal Dashboard
+// Main Function to render Events page on Internal Dashboard
 export default function DashboardEventsPage() {
 
   // STATE
@@ -44,9 +45,7 @@ export default function DashboardEventsPage() {
 
   const [showEventModal, setShowEventModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<ClubEvent | null>(null);
-
-  const [attendanceEventId, setAttendanceEventId] =
-    useState<EventId | null>(null);
+  const [attendanceEventId, setAttendanceEventId] = useState<EventId | null>(null);
 
   const [eventName, setEventName] = useState("");
   const [eventDate, setEventDate] = useState("");
@@ -54,12 +53,8 @@ export default function DashboardEventsPage() {
   const [eventCancelled, setEventCancelled] = useState(false);
 
   // DERIVED DATA
-
-  const selectedEvent =
-    events.find((event) => event.id === selectedEventId) ?? null;
-
-  const attendanceEvent =
-    events.find((event) => event.id === attendanceEventId) ?? null;
+  const selectedEvent = events.find((event) => event.id === selectedEventId) ?? null;
+  const attendanceEvent = events.find((event) => event.id === attendanceEventId) ?? null;
 
   const eventCounts = memberEventCounts(members, events);
 
@@ -134,9 +129,7 @@ export default function DashboardEventsPage() {
       return;
     }
 
-    setEvents((currentEvents) =>
-      currentEvents.filter((event) => event.id !== eventId)
-    );
+    setEvents((currentEvents) => currentEvents.filter((event) => event.id !== eventId));
 
     if (selectedEventId === eventId) {
       setSelectedEventId(null);
@@ -173,10 +166,8 @@ export default function DashboardEventsPage() {
     switch (status) {
       case "upcoming":
         return "bg-[#F0F1F4] text-[#8994A8]";
-
       case "completed":
         return "bg-[#EDF0F5] text-[#385987]";
-
       case "cancelled":
         return "bg-[#FCEDEC] text-[#C0392B]";
     }
@@ -196,29 +187,20 @@ export default function DashboardEventsPage() {
     <div className="min-h-full space-y-8 bg-[#F1F3F6]">
 
       <div className="flex items-center gap-4">
-        <h1 className="font-serif text-3xl text-[#1B3A6B]">
-          Events
-        </h1>
-
+        <h1 className="font-serif text-3xl text-[#1B3A6B]">Events</h1>
         <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-[#29B5C1] px-3 text-sm font-semibold text-white">
           {events.length}
         </span>
       </div>
 
-
       {/* Attendance chart and details abt attendees */}
-
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
         {/* Attendance by event */}
         <section className="min-h-[326px] overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-[#E5E9EF] px-6 py-5">
-            <h2 className="text-base font-semibold text-[#202938]">
-              Attendance by Event
-            </h2>
-            <span className="text-xs font-mono text-[#8994AA]">
-              click a bar to view attendees
-            </span>
+            <h2 className="text-base font-semibold text-[#202938]">Attendance by Event</h2>
+            <span className="text-xs font-mono text-[#8994AA]">click a bar to view attendees</span>
           </div>
 
           {/* Chart */}
@@ -228,7 +210,6 @@ export default function DashboardEventsPage() {
             </p>
           ) : (
             <div className="flex h-[260px] items-end gap-2 px-6 pb-16 pt-8">
-
               {completed.map((event) => {
                 const attendance = attendanceCount(event);
                 const height = (attendance / maxAttendance) * 114;
@@ -240,15 +221,11 @@ export default function DashboardEventsPage() {
                     className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-3"
                     title={`${event.name}: ${attendance} attendees`}
                   >
-                    <span className="text-xs text-[#8994AA]">
-                      {attendance}
-                    </span>
+                    <span className="text-xs text-[#8994AA]">{attendance}</span>
 
                     <div
                       className="w-full max-w-[232px] rounded-t-[4px] bg-[#61BEC7] transition hover:bg-[#36AEBB]"
-                      style={{
-                        height: `${Math.max(height, 4)}px`,
-                      }}
+                      style={{ height: `${Math.max(height, 4)}px` }}
                     />
 
                     <span className="w-full max-w-[120px] truncate text-center font-mono text-[11px] text-[#8994AA]">
@@ -257,29 +234,21 @@ export default function DashboardEventsPage() {
                   </button>
                 );
               })}
-
             </div>
           )}
         </section>
 
-
         {/* Attendees Details */}
-
         <section className="min-h-[326px] overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
           <div className="border-b border-[#E5E9EF] px-6 py-5">
-            <h2 className="text-base font-semibold text-[#202938]">
-              Attendee Detail
-            </h2>
+            <h2 className="text-base font-semibold text-[#202938]">Attendee Detail</h2>
           </div>
 
           {/* Details abt selected event */}
           <div className="px-6 py-5">
-
             {selectedEvent ? (
               <>
-                <h3 className="font-serif text-xl text-[#1B3A6B]">
-                  {selectedEvent.name}
-                </h3>
+                <h3 className="font-serif text-xl text-[#1B3A6B]">{selectedEvent.name}</h3>
 
                 <p className="mt-2 font-mono text-xs text-[#8994AA]">
                   {selectedEvent.date}
@@ -288,45 +257,30 @@ export default function DashboardEventsPage() {
                 </p>
 
                 {/* List of Attendees */}
-
                 {selectedAttendees.length === 0 ? (
                   <p className="py-10 text-center text-sm text-[#8994AA]">
                     No attendees recorded for this event.
                   </p>
                 ) : (
                   <div className="mt-5 max-h-[170px] divide-y divide-[#E8EBF0] overflow-y-auto">
-
                     {selectedAttendees.map((member) => (
-                      <div
-                        key={member.id}
-                        className="flex items-center justify-between py-3"
-                      >
-
+                      <div key={member.id} className="flex items-center justify-between py-3">
                         <div className="flex items-center gap-3">
-
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#29B5C1] text-xs font-semibold text-white">
                             {initials(member.name)}
                           </div>
 
                           <div>
-                            <p className="text-sm font-medium text-[#202938]">
-                              {member.name}
-                            </p>
-
-                            <p className="mt-0.5 text-xs text-[#8994AA]">
-                              {member.role}
-                            </p>
+                            <p className="text-sm font-medium text-[#202938]">{member.name}</p>
+                            <p className="mt-0.5 text-xs text-[#8994AA]">{member.role}</p>
                           </div>
-
                         </div>
 
                         <span className="flex h-7 min-w-8 items-center justify-center rounded-full bg-[#29B5C1] px-2 text-xs font-semibold text-white">
                           {eventCounts.get(member.id) ?? 0}
                         </span>
-
                       </div>
                     ))}
-
                   </div>
                 )}
               </>
@@ -335,21 +289,14 @@ export default function DashboardEventsPage() {
                 Select an event from the chart to view its attendees.
               </p>
             )}
-
           </div>
         </section>
-
       </div>
 
-
       {/* Table for All Events */}
-
       <section className="overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-[#E5E9EF] px-6 py-5">
-
-          <h2 className="text-base font-semibold text-[#202938]">
-            All Events
-          </h2>
+          <h2 className="text-base font-semibold text-[#202938]">All Events</h2>
 
           <button
             onClick={handleAddEvent}
@@ -357,15 +304,11 @@ export default function DashboardEventsPage() {
           >
             + Add Event
           </button>
-
         </div>
-
 
         {/* Table */}
         <div className="overflow-x-auto">
-
           <table className="w-full min-w-[850px] text-left text-sm">
-
             <thead className="bg-[#F4F6F9] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8290A8]">
               <tr>
                 <th className="px-6 py-4">Event Name</th>
@@ -374,15 +317,11 @@ export default function DashboardEventsPage() {
                 <th className="px-6 py-4">Attendance</th>
                 <th className="px-6 py-4">Attendees</th>
                 <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 text-center text-[#C0392B]">
-                  Delete
-                </th>
+                <th className="px-6 py-4 text-center text-[#C0392B]">Delete</th>
               </tr>
             </thead>
 
-
             <tbody className="divide-y divide-[#E8EBF0]">
-
               {[...events].reverse().map((event) => {
                 const status = eventStatus(event, today);
                 const attendance = attendanceCount(event);
@@ -396,22 +335,24 @@ export default function DashboardEventsPage() {
                     <td className="whitespace-nowrap px-6 py-5 font-semibold text-[#202938]">
                       {event.name}
                     </td>
+
                     <td className="whitespace-nowrap px-6 py-5 font-mono text-sm text-[#8994AA]">
                       {event.date}
                     </td>
+
                     <td className="px-6 py-5">
                       <span className="rounded border border-[#C8E9ED] bg-[#E8F6F7] px-2.5 py-1 font-mono text-xs text-[#3198A5]">
                         {formatEventType(event.type)}
                       </span>
                     </td>
+
                     <td className="px-6 py-5 text-[#303B4B]">
                       {attendance === 0 ? "—" : attendance}
                     </td>
+
                     <td className="px-6 py-5">
                       {status === "upcoming" ? (
-                        <span className="text-sm text-[#8994AA]">
-                          upcoming
-                        </span>
+                        <span className="text-sm text-[#8994AA]">upcoming</span>
                       ) : (
                         <button
                           onClick={(e) => {
@@ -423,13 +364,10 @@ export default function DashboardEventsPage() {
                           {attendance} tracked →
                         </button>
                       )}
-
                     </td>
 
                     <td className="px-6 py-5">
-                      <span
-                        className={`rounded px-3 py-1.5 font-mono text-xs font-semibold ${statusStyle(status)}`}
-                      >
+                      <span className={`rounded px-3 py-1.5 font-mono text-xs font-semibold ${statusStyle(status)}`}>
                         {status}
                       </span>
                     </td>
@@ -445,36 +383,26 @@ export default function DashboardEventsPage() {
                         Delete
                       </button>
                     </td>
-
                   </tr>
                 );
               })}
 
               {events.length === 0 && (
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="px-6 py-12 text-center text-sm text-[#8994AA]"
-                  >
+                  <td colSpan={7} className="px-6 py-12 text-center text-sm text-[#8994AA]">
                     No events have been added yet.
                   </td>
                 </tr>
               )}
-
             </tbody>
           </table>
-
         </div>
       </section>
 
-
       {/* Add/edit events */}
-
       {showEventModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-
             <div className="mb-6 flex items-center justify-between">
               <h2 className="font-serif text-2xl text-[#1B3A6B]">
                 {editingEvent ? "Edit Event" : "Add Event"}
@@ -489,9 +417,7 @@ export default function DashboardEventsPage() {
               </button>
             </div>
 
-
             <form onSubmit={handleSaveEvent} className="space-y-4">
-
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
                   Event Name
@@ -507,7 +433,6 @@ export default function DashboardEventsPage() {
                 />
               </div>
 
-
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
                   Date
@@ -522,7 +447,6 @@ export default function DashboardEventsPage() {
                 />
               </div>
 
-
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
                   Event Type
@@ -530,9 +454,7 @@ export default function DashboardEventsPage() {
 
                 <select
                   value={eventType}
-                  onChange={(e) =>
-                    setEventType(e.target.value as EventType)
-                  }
+                  onChange={(e) => setEventType(e.target.value as EventType)}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-[#29B5C1] focus:ring-1 focus:ring-[#29B5C1]"
                 >
                   {EVENT_TYPES.map((type) => (
@@ -543,7 +465,6 @@ export default function DashboardEventsPage() {
                 </select>
               </div>
 
-
               <label className="flex items-center gap-2 text-sm text-gray-700">
                 <input
                   type="checkbox"
@@ -553,7 +474,6 @@ export default function DashboardEventsPage() {
                 />
                 Mark event as cancelled
               </label>
-
 
               <div className="flex justify-end gap-3 pt-4">
                 <button
@@ -571,20 +491,15 @@ export default function DashboardEventsPage() {
                   {editingEvent ? "Save Changes" : "Add Event"}
                 </button>
               </div>
-
             </form>
           </div>
         </div>
       )}
 
-
       {/* Attendance management */}
-
       {attendanceEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-
             <div className="mb-2 flex items-center justify-between">
               <h2 className="font-serif text-2xl text-[#1B3A6B]">
                 Manage Attendance
@@ -599,7 +514,6 @@ export default function DashboardEventsPage() {
               </button>
             </div>
 
-
             <p className="mb-5 text-sm text-gray-500">
               Select the members who attended{" "}
               <span className="font-medium text-gray-700">
@@ -607,12 +521,9 @@ export default function DashboardEventsPage() {
               </span>.
             </p>
 
-
             <div className="max-h-80 space-y-2 overflow-y-auto">
-
               {members.map((member) => {
-                const isAttending =
-                  attendanceEvent.attendeeIds.includes(member.id);
+                const isAttending = attendanceEvent.attendeeIds.includes(member.id);
 
                 return (
                   <label
@@ -620,32 +531,22 @@ export default function DashboardEventsPage() {
                     className="flex cursor-pointer items-center justify-between rounded-lg border border-gray-100 px-3 py-3 hover:bg-gray-50"
                   >
                     <div>
-                      <p className="text-sm font-medium text-gray-800">
-                        {member.name}
-                      </p>
-
-                      <p className="text-xs text-gray-500">
-                        {member.role}
-                      </p>
+                      <p className="text-sm font-medium text-gray-800">{member.name}</p>
+                      <p className="text-xs text-gray-500">{member.role}</p>
                     </div>
 
                     <input
                       type="checkbox"
                       checked={isAttending}
-                      onChange={(e) =>
-                        handleToggleAttendee(member.id, e.target.checked)
-                      }
+                      onChange={(e) => handleToggleAttendee(member.id, e.target.checked)}
                       className="h-4 w-4 accent-[#29B5C1]"
                     />
                   </label>
                 );
               })}
-
             </div>
 
-
             <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
-
               <span className="text-sm text-gray-500">
                 {attendanceCount(attendanceEvent)} members attending
               </span>
@@ -656,12 +557,10 @@ export default function DashboardEventsPage() {
               >
                 Done
               </button>
-
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }
