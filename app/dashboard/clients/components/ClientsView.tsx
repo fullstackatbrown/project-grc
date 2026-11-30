@@ -35,8 +35,8 @@ export default function ClientsView() {
 
   return (
     <>
-      <div className="mb-5 flex items-center gap-3">
-        <h1 className="m-0 font-serif text-[26px] leading-tight font-semibold tracking-[0.01em] text-grc-navy">
+      <div className="mb-6 flex items-center gap-3">
+        <h1 className="font-serif text-2xl text-[#1B3A6B]">
           Clients
         </h1>
         <span
