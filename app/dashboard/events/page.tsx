@@ -184,11 +184,11 @@ export default function DashboardEventsPage() {
 
   // PAGE FORMATTING
   return (
-    <div className="min-h-full space-y-8 bg-[#F1F3F6]">
+    <>
 
-      <div className="flex items-center gap-4">
-        <h1 className="font-serif text-3xl text-[#1B3A6B]">Events</h1>
-        <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-[#29B5C1] px-3 text-sm font-semibold text-white">
+      <div className="mb-6 flex items-center gap-3">
+        <h1 className="font-serif text-2xl text-[#1B3A6B]">Events</h1>
+        <span className="rounded-full bg-[#2BB5C0] px-2 py-0.5 text-xs font-semibold text-white">
           {events.length}
         </span>
       </div>
@@ -199,7 +199,7 @@ export default function DashboardEventsPage() {
         {/* Attendance by event */}
         <section className="min-h-[326px] overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-[#E5E9EF] px-6 py-5">
-            <h2 className="text-base font-semibold text-[#202938]">Attendance by Event</h2>
+            <h2 className="text-sm font-semibold text-gray-800">Attendance by Event</h2>
             <span className="text-xs font-mono text-[#8994AA]">click a bar to view attendees</span>
           </div>
 
@@ -241,7 +241,7 @@ export default function DashboardEventsPage() {
         {/* Attendees Details */}
         <section className="min-h-[326px] overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
           <div className="border-b border-[#E5E9EF] px-6 py-5">
-            <h2 className="text-base font-semibold text-[#202938]">Attendee Detail</h2>
+            <h2 className="text-sm font-semibold text-gray-800">Attendee Detail</h2>
           </div>
 
           {/* Details abt selected event */}
@@ -294,9 +294,9 @@ export default function DashboardEventsPage() {
       </div>
 
       {/* Table for All Events */}
-      <section className="overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
+      <section className="mt-6 overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-[#E5E9EF] px-6 py-5">
-          <h2 className="text-base font-semibold text-[#202938]">All Events</h2>
+          <h2 className="text-sm font-semibold text-gray-800">All Events</h2>
 
           <button
             onClick={handleAddEvent}
@@ -561,6 +561,6 @@ export default function DashboardEventsPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
