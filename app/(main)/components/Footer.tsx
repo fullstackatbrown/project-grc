@@ -1,7 +1,46 @@
+"use client";
 import SpecularButton from "./reactbits/SpecularButton";
+import { useState, type SubmitEvent } from "react";
 
 export default function Footer() {
     const date = new Date();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [message, setMessage] = useState("");
+
+    async function handleNewsletterSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (isSubmitting) return;
+
+        const form = event.currentTarget;
+        const email = new FormData(form).get("email");
+
+        setIsSubmitting(true);
+        setMessage("");
+
+        try {
+            const response = await fetch("/api/newsletter", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email }),
+        });
+
+        if (!response.ok) {
+            setMessage(
+                response.status === 400
+                ? "Enter a valid email address."
+                : "Signup is unavailable right now. Please try again later.",
+            );
+        return;
+        } 
+
+        form.reset();
+        setMessage("Thanks! If confirmation is needed, check your inbox for an email.");
+            } catch {
+        setMessage("Could not send your signup. Please try again.");
+            } finally {
+        setIsSubmitting(false);
+        }
+    }
 
     return (
         <footer className="bg-linear-160 from-[#17396b] via-[#165281] to-[#39b0bd] text-white">
@@ -45,9 +84,9 @@ export default function Footer() {
                     Get the latest insights articles, events, and news from
                     GRC Brown delivered to your inbox.
                 </p>
-                <form className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <form className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center" onSubmit={handleNewsletterSubmit}>
                     <label htmlFor="newsletter-email" className="sr-only">
-                        Email address
+                    Email address
                     </label>
                     <input
                         id="newsletter-email"
@@ -55,6 +94,8 @@ export default function Footer() {
                         type="email"
                         autoComplete="email"
                         required
+                        maxLength={254}
+                        disabled={isSubmitting}
                         placeholder="you@example.com"
                         className="min-h-12 w-full flex-1 rounded-sm bg-white px-5 text-[16px] text-[#112F65] placeholder:text-[#687066] focus:outline-2 focus:outline-offset-2 focus:outline-white sm:max-w-md"
                     />
@@ -66,11 +107,15 @@ export default function Footer() {
                         textColor="#ffffff"
                         lineColor="#ffffff"
                         baseColor="#112F65"
-                        title="Newsletter signup coming soon"
+                        disabled={isSubmitting}
                     >
-                        Subscribe
+                        {isSubmitting ? "Submitting…" : "Subscribe"}
                     </SpecularButton>
                 </form>
+
+                <div className={message ? "mb-4 text-sm" : "sr-only"} role="status">
+                    {message}
+                </div>
 
                 <hr className="border-t border-white/30 mb-4" />
 
