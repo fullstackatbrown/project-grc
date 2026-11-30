@@ -16,7 +16,7 @@ export function KpiGrid({ metrics }: KpiGridProps) {
                 <Link
                     key={metric.id}
                     href={metric.href}
-                    className={`group block rounded-md border border-grc-border/70 border-t-[3px] bg-white px-4 py-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-grc-teal hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grc-teal ${getKpiAccentClass(
+                    className={`group block rounded-xl border border-grc-border/70 border-t-[3px] bg-white px-5.5 py-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-grc-teal hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grc-teal ${getKpiAccentClass(
                         metric.accent,
                     )}`}
                 >
