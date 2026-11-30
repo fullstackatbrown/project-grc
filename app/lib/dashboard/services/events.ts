@@ -111,14 +111,14 @@ export function createEventService({ repo }: ServiceContext, members: MemberServ
       return attendeesOf(orNotFound(await repo.events.setAttendees(event.id, memberIds), "Event", id));
     },
 
-    /** Marks one member as attending. Doing it twice changes nothing. */
+    /** Marks one member as attending (idempotent operation). */
     async addAttendee(id: string, memberId: string): Promise<MemberView[]> {
       const event = await findOpenEvent(id);
       const member = await findOrThrow(repo.members, memberId, "Member");
       return attendeesOf(orNotFound(await repo.events.addAttendee(event.id, member.id), "Event", id));
     },
 
-    /** Removes one member from the attendees. Doing it twice changes nothing. */
+    /** Removes one member from the attendees (idempotent operation). */
     async removeAttendee(id: string, memberId: string): Promise<MemberView[]> {
       const event = await findOpenEvent(id);
       const member = await findOrThrow(repo.members, memberId, "Member");

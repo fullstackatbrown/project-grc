@@ -133,9 +133,9 @@ export type MilestoneFilter = {
 export interface EventCollection extends Collection<ClubEvent, EventFilter> {
   /** Replaces the whole attendee list. */
   setAttendees(id: EventId, memberIds: readonly MemberId[]): Promise<ClubEvent | null>;
-  /** Adds one attendee. Adding someone already there changes nothing. */
+  /** Adds one attendee. Adding someone already there changes nothing (idempotent). */
   addAttendee(id: EventId, memberId: MemberId): Promise<ClubEvent | null>;
-  /** Removes one attendee. Removing someone not there changes nothing. */
+  /** Removes one attendee. Removing someone not there changes nothing (idempotent). */
   removeAttendee(id: EventId, memberId: MemberId): Promise<ClubEvent | null>;
 }
 
