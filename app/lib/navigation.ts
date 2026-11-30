@@ -1,8 +1,26 @@
-// Shared by the navbar and the temporary route previews.
-export const navigationLinks = [
-  { label: "Homepage", href: "/" },
-  { label: "Clients", href: "/clients" },
-  { label: "News", href: "/insights" },
-  { label: "Members", href: "/members" },
-  { label: "Contact Us", href: "/contact" },
+export type NavLink = {
+  label: string;
+  href: string;
+  children?: { label: string; href: string }[];
+};
+
+export const navigationLinks: NavLink[] = [
+  {label: 'Home', href: '/'},
+  {label: 'Clients', href: '/clients'},
+  {
+    label: 'Members',
+    href: '/members',
+    children: [
+      {label: 'Current Members', href: '/members'},
+      {label: 'Apply', href: '/apply'},
+    ],
+  },
+  {label: 'Insights', href: '/insights'},
+  {label: 'Contact Us', href: '/contact'},
 ];
+
+export function isActive(pathname: string, href: string) {
+  return href === "/"
+    ? pathname === "/"
+    : pathname === href || pathname.startsWith(`${href}/`);
+}

@@ -1,46 +1,25 @@
-type Member = {
-  id: number;
-  name: string;
-  role: string;
-  email: string;
-  year: number;
-  events: number;
-};
+import { MEMBER_ROLE_LABELS } from "@/types/dashboard";
+import { memberEventCounts, roleBreakdown } from "@/app/lib/dashboard/derive";
+import { fixtureEvents, fixtureMembers } from "@/app/lib/dashboard/fixtures";
 
-// placeholder data until we hook it up to something real
-const members: Member[] = [
-  { id: 1, name: "Member One", role: "President", email: "member1@brown.edu", year: 2026, events: 2 },
-  { id: 2, name: "Member Two", role: "Executive VP", email: "member2@brown.edu", year: 2026, events: 1 },
-  { id: 3, name: "Member Three", role: "Consulting VP", email: "member3@brown.edu", year: 2027, events: 0 },
-  { id: 4, name: "Member Four", role: "Project Lead", email: "member4@brown.edu", year: 2028, events: 0 },
-  { id: 5, name: "Member Five", role: "Project Lead", email: "member5@brown.edu", year: 2028, events: 3 },
-  { id: 6, name: "Member Six", role: "Consulting Analyst", email: "member6@brown.edu", year: 2029, events: 0 },
-  { id: 7, name: "Member Seven", role: "Consulting Analyst", email: "member7@brown.edu", year: 2029, events: 0 },
-  { id: 8, name: "Member Eight", role: "Insights Fellow", email: "member8@brown.edu", year: 2029, events: 1 },
-];
+const members = fixtureMembers;
+const eventCounts = memberEventCounts(members, fixtureEvents);
 
 const colors = ["#1B3A6B", "#2BB5C0", "#5B7DB1", "#C0392B", "#8E9AAF", "#7FB3D5", "#1F2937"];
 
-function getRoleBreakdown(list: Member[]) {
-  const counts = new Map<string, number>();
-  for (const m of list) counts.set(m.role, (counts.get(m.role) ?? 0) + 1);
-  return [...counts.entries()].map(([role, count], i) => ({
-    role,
+export default function DashboardMembersPage() {
+  const breakdown = roleBreakdown(members).map(({ key, count }, i) => ({
+    role: MEMBER_ROLE_LABELS[key],
     count,
     color: colors[i % colors.length],
   }));
-}
 
-export default function DashboardMembersPage() {
-  const breakdown = getRoleBreakdown(members);
-
-  let start = 0;
   const gradient = breakdown
-    .map(({ count, color }) => {
-      const end = start + (count / members.length) * 360;
-      const stop = `${color} ${start}deg ${end}deg`;
-      start = end;
-      return stop;
+    .map(({ count, color }, i) => {
+      const before = breakdown.slice(0, i).reduce((sum, b) => sum + b.count, 0);
+      const start = (before / members.length) * 360;
+      const end = ((before + count) / members.length) * 360;
+      return `${color} ${start}deg ${end}deg`;
     })
     .join(", ");
 
@@ -77,23 +56,25 @@ export default function DashboardMembersPage() {
               </tr>
             </thead>
             <tbody>
-              {members.map((m) => (
+              {members.map((m) => {
+                const events = eventCounts.get(m.id) ?? 0;
+                return (
                 <tr key={m.id} className="border-t border-gray-100">
                   <td className="px-6 py-3 text-gray-800">{m.name}</td>
                   <td className="px-6 py-3">
                     <span className="rounded bg-[#2BB5C0]/10 px-2 py-1 text-xs text-[#1f8f98]">
-                      {m.role}
+                      {MEMBER_ROLE_LABELS[m.role]}
                     </span>
                   </td>
                   <td className="px-6 py-3 text-gray-500">{m.email}</td>
-                  <td className="px-6 py-3 text-gray-400">{m.year}</td>
+                  <td className="px-6 py-3 text-gray-400">{m.classYear}</td>
                   <td className="px-6 py-3">
                     <span
                       className={`grid size-5 place-items-center rounded-full text-[10px] ${
-                        m.events > 0 ? "bg-[#2BB5C0] text-white" : "bg-gray-100 text-gray-400"
+                        events > 0 ? "bg-[#2BB5C0] text-white" : "bg-gray-100 text-gray-400"
                       }`}
                     >
-                      {m.events}
+                      {events}
                     </span>
                   </td>
                   <td className="px-6 py-3 text-right">
@@ -105,7 +86,8 @@ export default function DashboardMembersPage() {
                     </button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

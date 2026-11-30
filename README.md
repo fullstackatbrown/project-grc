@@ -10,6 +10,12 @@ Navigation order and routes live in `app/lib/navigation.ts`: Homepage (`/`), Cli
 
 ## Getting Started
 
+### Industries dashboard preview
+
+Visit `/dashboard/industries` to view the frontend skeleton, based on the Industries panel in the [GRC dashboard reference](https://brownugrc.com/). It uses Tailwind utilities and the shared dashboard layout, with the same title styling as Members. Sector icons and client counts come from the shared local fixtures; there are no API calls or saved changes.
+
+`IndustriesPanel` accepts the shared dashboard `Client` and `Industry` types through props. It uses `industryMix` from `app/lib/dashboard/derive.ts` to count clients by `industryId` and shows sectors with at least one client. Missing icons use a globe; an empty result shows the reference's empty message. Replace the fixtures passed in `app/dashboard/industries/page.tsx` when the dashboard API is ready.
+
 First, run the development server:
 
 ```bash
