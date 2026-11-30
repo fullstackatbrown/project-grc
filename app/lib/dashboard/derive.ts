@@ -148,3 +148,29 @@ export function milestoneCompletion(milestones: readonly Milestone[]): Milestone
   }
   return { total: milestones.length, ...tally, percentComplete: percentOf(tally.completed, milestones.length) };
 }
+
+
+export function getTodayDate(): ISODate {
+  const today = new Date();
+
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}` as ISODate;
+}
+
+export function getCompletedEvents(
+  events: readonly ClubEvent[],
+  today: ISODate,
+): ClubEvent[] {
+  return events.filter(
+    (event) => eventStatus(event, today) === "completed",
+  );
+}
+
+export function maxEventAttendance(
+  events: readonly ClubEvent[],
+): number {
+  return Math.max(1, ...events.map(attendanceCount));
+}
