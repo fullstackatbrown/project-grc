@@ -1,7 +1,10 @@
 import {
+  ENGAGEMENT_STATUS_KINDS,
   MEMBER_ROLES,
   ROLE_GROUP,
   ROLE_GROUPS,
+  ZERO_CENTS,
+  addCents,
   assertNever,
   dateParts,
   isoDateFromParts,
@@ -13,10 +16,14 @@ import {
   type Client,
   type ClubEvent,
   type Engagement,
+  type EngagementStatusKind,
+  type EventId,
   type EventStatus,
   type Expense,
+  type ExpenseCategory,
   type ISODate,
   type Income,
+  type IncomeSource,
   type Industry,
   type Member,
   type MemberId,
@@ -110,6 +117,64 @@ export function budgetSummary(
   const income = sumCents(incomes.filter((i) => inRange(i.receivedOn, range)).map((i) => i.amount));
   const spent = sumCents(expenses.filter((e) => inRange(e.spentOn, range)).map((e) => e.amount));
   return { income, expenses: spent, net: subtractCents(income, spent) };
+}
+
+export type Amount<K> = { readonly key: K; readonly amount: Cents };
+
+/**
+ * Totals amounts per key: adds up every item's `amount` under its `key` and
+ * returns one entry per key, largest total first. Only keys that appear in
+ * `items` are returned, so a key with no items is left out (not listed as 0).
+ */
+function sumBy<K>(items: readonly { key: K; amount: Cents }[]): Amount<K>[] {
+  const totals = new Map<K, Cents>();
+  for (const { key, amount } of items) totals.set(key, addCents(totals.get(key) ?? ZERO_CENTS, amount));
+  return [...totals].map(([key, amount]) => ({ key, amount })).sort((a, b) => b.amount - a.amount);
+}
+
+/** Spending per category, largest first; categories with nothing spent are left out. */
+export const expensesByCategory = (expenses: readonly Expense[], range?: DateRange): Amount<ExpenseCategory>[] =>
+  sumBy(expenses.filter((e) => inRange(e.spentOn, range)).map((e) => ({ key: e.category, amount: e.amount })));
+
+/** Income per source, largest first; sources with nothing received are left out. */
+export const incomeBySource = (incomes: readonly Income[], range?: DateRange): Amount<IncomeSource>[] =>
+  sumBy(incomes.filter((i) => inRange(i.receivedOn, range)).map((i) => ({ key: i.source, amount: i.amount })));
+
+export type EventAttendance = {
+  readonly id: EventId;
+  readonly name: string;
+  readonly date: ISODate;
+  readonly attendance: number;
+};
+
+/** Completed events, oldest first, with their attendance: the data for the attendance chart. */
+export function attendanceByEvent(events: readonly ClubEvent[], today: ISODate): EventAttendance[] {
+  return events
+    .filter((event) => eventStatus(event, today) === "completed")
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((event) => ({ id: event.id, name: event.name, date: event.date, attendance: attendanceCount(event) }));
+}
+
+export type PortfolioHealth = {
+  /** Engagements per status; every status is present, 0 when none. */
+  readonly byStatus: Readonly<Record<EngagementStatusKind, number>>;
+  /** Mean progress of active engagements; null when none are active. */
+  readonly averageProgress: Percent | null;
+  /** Distinct clients with at least one active engagement. */
+  readonly activeClients: number;
+};
+
+export function portfolioHealth(engagements: readonly Engagement[]): PortfolioHealth {
+  const byStatus = Object.fromEntries(ENGAGEMENT_STATUS_KINDS.map((kind) => [kind, 0])) as Record<
+    EngagementStatusKind,
+    number
+  >;
+  for (const engagement of engagements) byStatus[engagement.status.kind]++;
+  const active = activeEngagements(engagements);
+  const averageProgress = active.length
+    ? (Math.round(active.reduce((sum, e) => sum + e.status.progress, 0) / active.length) as Percent)
+    : null;
+  return { byStatus, averageProgress, activeClients: new Set(active.map((e) => e.clientId)).size };
 }
 
 export function academicYearOf(date: ISODate): number {
