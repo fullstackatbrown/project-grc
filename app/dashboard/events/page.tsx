@@ -1,34 +1,26 @@
-
 "use client";
 
 // Imports
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import type {
-  ClubEvent,
-  EventStatus,
-  EventType,
-  EventId,
-  ISODate,
-  MemberId,
-  Member,
-} from "@/types/dashboard";
+import type { EventStatus, EventType, EventId, MemberId } from "@/types/dashboard";
 
 import { EVENT_TYPES } from "@/types/dashboard/event";
 
 import {
   eventStatus,
   attendanceCount,
-  memberEventCounts,
   getTodayDate,
   getCompletedEvents,
   maxEventAttendance,
 } from "@/app/lib/dashboard/derive";
 
-import {
-  fixtureEvents,
-  fixtureMembers,
-} from "@/app/lib/dashboard/fixtures";
+import { dashboardApi, DashboardApiError } from "@/app/lib/api/client";
+import type { EventView, MemberView } from "@/app/lib/api/contract";
+
+function errorMessage(err: unknown) {
+  return err instanceof DashboardApiError ? err.message : "Something went wrong, try again.";
+}
 
 // Main Function to render Events page on Internal Dashboard
 export default function DashboardEventsPage() {
@@ -36,15 +28,15 @@ export default function DashboardEventsPage() {
   // STATE
   const today = getTodayDate();
 
-  const [events, setEvents] = useState<ClubEvent[]>([...fixtureEvents]);
-  const members = fixtureMembers;
+  const [events, setEvents] = useState<EventView[]>([]);
+  const [members, setMembers] = useState<MemberView[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const [selectedEventId, setSelectedEventId] = useState<EventId | null>(
-    () => getCompletedEvents(fixtureEvents, today)[0]?.id ?? fixtureEvents[0]?.id ?? null
-  );
+  const [selectedEventId, setSelectedEventId] = useState<EventId | null>(null);
 
   const [showEventModal, setShowEventModal] = useState(false);
-  const [editingEvent, setEditingEvent] = useState<ClubEvent | null>(null);
+  const [editingEvent, setEditingEvent] = useState<EventView | null>(null);
   const [attendanceEventId, setAttendanceEventId] = useState<EventId | null>(null);
 
   const [eventName, setEventName] = useState("");
@@ -52,11 +44,30 @@ export default function DashboardEventsPage() {
   const [eventType, setEventType] = useState<EventType>("general");
   const [eventCancelled, setEventCancelled] = useState(false);
 
+  // DATA LOADING
+  const refresh = useCallback(async () => {
+    const [eventList, memberList] = await Promise.all([
+      dashboardApi.events.list(),
+      dashboardApi.members.list(),
+    ]);
+    setEvents(eventList);
+    setMembers(memberList);
+    return eventList;
+  }, []);
+
+  useEffect(() => {
+    refresh()
+      .then((eventList) => {
+        const firstCompleted = getCompletedEvents(eventList, getTodayDate())[0];
+        setSelectedEventId((current) => current ?? firstCompleted?.id ?? eventList[0]?.id ?? null);
+      })
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setLoading(false));
+  }, [refresh]);
+
   // DERIVED DATA
   const selectedEvent = events.find((event) => event.id === selectedEventId) ?? null;
   const attendanceEvent = events.find((event) => event.id === attendanceEventId) ?? null;
-
-  const eventCounts = memberEventCounts(members, events);
 
   const completed = getCompletedEvents(events, today);
   const maxAttendance = maxEventAttendance(completed);
@@ -64,7 +75,7 @@ export default function DashboardEventsPage() {
   const selectedAttendees = selectedEvent
     ? selectedEvent.attendeeIds
         .map((id) => members.find((member) => member.id === id))
-        .filter((member): member is Member => member !== undefined)
+        .filter((member): member is MemberView => member !== undefined)
         .sort((a, b) => a.name.localeCompare(b.name))
     : [];
 
@@ -78,7 +89,7 @@ export default function DashboardEventsPage() {
     setShowEventModal(true);
   }
 
-  function handleEditEvent(event: ClubEvent) {
+  function handleEditEvent(event: EventView) {
     setEditingEvent(event);
     setEventName(event.name);
     setEventDate(event.date);
@@ -87,74 +98,71 @@ export default function DashboardEventsPage() {
     setShowEventModal(true);
   }
 
-  function handleSaveEvent(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSaveEvent(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!eventName.trim() || !eventDate) return;
 
-    if (editingEvent) {
-      setEvents((currentEvents) =>
-        currentEvents.map((event) =>
-          event.id === editingEvent.id
-            ? {
-                ...event,
-                name: eventName.trim(),
-                date: eventDate as ISODate,
-                type: eventType,
-                cancelled: eventCancelled,
-              }
-            : event
-        )
-      );
-    } else {
-      const newEvent: ClubEvent = {
-        id: crypto.randomUUID() as EventId,
-        name: eventName.trim(),
-        date: eventDate as ISODate,
-        type: eventType,
-        attendeeIds: [],
-        engagementId: null,
-        cancelled: eventCancelled,
-      };
+    const fields = {
+      name: eventName.trim(),
+      date: eventDate,
+      type: eventType,
+      cancelled: eventCancelled,
+    };
 
-      setEvents((currentEvents) => [...currentEvents, newEvent]);
-      setSelectedEventId(newEvent.id);
+    try {
+      setError(null);
+      if (editingEvent) {
+        await dashboardApi.events.update(editingEvent.id, fields);
+      } else {
+        const created = await dashboardApi.events.create(fields);
+        setSelectedEventId(created.id);
+      }
+      await refresh();
+      setShowEventModal(false);
+    } catch (err) {
+      setError(errorMessage(err));
     }
-
-    setShowEventModal(false);
   }
 
-  function handleDeleteEvent(eventId: EventId) {
+  async function handleDeleteEvent(eventId: EventId) {
     if (!window.confirm("Are you sure you want to delete this event?")) {
       return;
     }
 
-    setEvents((currentEvents) => currentEvents.filter((event) => event.id !== eventId));
+    try {
+      setError(null);
+      await dashboardApi.events.remove(eventId);
 
-    if (selectedEventId === eventId) {
-      setSelectedEventId(null);
-    }
+      if (selectedEventId === eventId) {
+        setSelectedEventId(null);
+      }
 
-    if (attendanceEventId === eventId) {
-      setAttendanceEventId(null);
+      if (attendanceEventId === eventId) {
+        setAttendanceEventId(null);
+      }
+
+      await refresh();
+    } catch (err) {
+      setError(errorMessage(err));
     }
   }
 
   // ATTENDANCE HANDLER
-  function handleToggleAttendee(memberId: MemberId, checked: boolean) {
+  async function handleToggleAttendee(memberId: MemberId, checked: boolean) {
     if (!attendanceEventId) return;
 
-    setEvents((currentEvents) =>
-      currentEvents.map((event) => {
-        if (event.id !== attendanceEventId) return event;
-
-        const attendeeIds = checked
-          ? [...event.attendeeIds, memberId]
-          : event.attendeeIds.filter((id) => id !== memberId);
-
-        return { ...event, attendeeIds };
-      })
-    );
+    try {
+      setError(null);
+      if (checked) {
+        await dashboardApi.events.addAttendee(attendanceEventId, memberId);
+      } else {
+        await dashboardApi.events.removeAttendee(attendanceEventId, memberId);
+      }
+      await refresh();
+    } catch (err) {
+      setError(errorMessage(err));
+    }
   }
 
   // DISPLAY HELPER FUNCTIONS
@@ -182,6 +190,10 @@ export default function DashboardEventsPage() {
       .toUpperCase();
   }
 
+  if (loading) {
+    return <p className="py-20 text-center text-sm text-[#8994AA]">Loading events...</p>;
+  }
+
   // PAGE FORMATTING
   return (
     <>
@@ -192,6 +204,15 @@ export default function DashboardEventsPage() {
           {events.length}
         </span>
       </div>
+
+      {error && (
+        <div className="mb-6 flex items-center justify-between rounded-lg border border-[#F2C2BE] bg-[#FDF1F0] px-4 py-3 text-sm text-[#D94336]">
+          <span>{error}</span>
+          <button onClick={() => setError(null)} aria-label="Dismiss error" className="text-lg leading-none">
+            &times;
+          </button>
+        </div>
+      )}
 
       {/* Attendance chart and details abt attendees */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -281,7 +302,7 @@ export default function DashboardEventsPage() {
                         </div>
 
                         <span className="flex h-7 min-w-8 items-center justify-center rounded-full bg-[#29B5C1] px-2 text-xs font-semibold text-white">
-                          {eventCounts.get(member.id) ?? 0}
+                          {member.eventsAttended}
                         </span>
                       </div>
                     ))}
@@ -328,7 +349,7 @@ export default function DashboardEventsPage() {
             </thead>
 
             <tbody className="divide-y divide-[#E8EBF0]">
-              {[...events].reverse().map((event) => {
+              {events.map((event) => {
                 const status = eventStatus(event, today);
                 const attendance = attendanceCount(event);
 
