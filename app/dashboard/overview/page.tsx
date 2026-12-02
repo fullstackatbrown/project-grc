@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { clubToday } from "@/app/lib/dashboard/clock";
+import { getServices } from "@/app/lib/dashboard/services";
 import PageHeader from "../components/PageHeader";
 import { ActiveClientsCard } from "../components/overview/ActiveClientsCard";
 import { BudgetSnapshotCard } from "../components/overview/BudgetSnapshotCard";
@@ -10,10 +11,7 @@ import {
   activeClients,
   budgetSnapshot,
   FISCAL_TERM,
-  INDUSTRY_COUNT,
   recentEvents,
-  TOTAL_MEMBERS,
-  TREASURY_BALANCE,
   upcomingMilestones,
 } from "../components/overview/data";
 import { buildKpiMetrics } from "../components/overview/utils";
@@ -24,15 +22,7 @@ export default async function DashboardOverviewPage() {
   await connection();
   const today = clubToday();
 
-  const kpiMetrics = buildKpiMetrics({
-    memberCount: TOTAL_MEMBERS,
-    events: recentEvents,
-    clients: activeClients,
-    treasuryBalance: TREASURY_BALANCE,
-    industryCount: INDUSTRY_COUNT,
-    milestones: upcomingMilestones,
-    fiscalTerm: FISCAL_TERM,
-  });
+  const kpiMetrics = buildKpiMetrics(await getServices().summary.get());
 
   return (
     <>

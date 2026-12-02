@@ -1,10 +1,9 @@
+import type { DashboardSummary } from "@/app/lib/dashboard/services";
 import type { BadgeTone } from "../Badge";
 import type {
     BudgetSummary,
-    ClientEngagement,
     KpiMetric,
     Milestone,
-    RecentEvent,
 } from "./types";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
@@ -69,62 +68,42 @@ export function summarizeBudget(budget: BudgetSummary) {
     };
 }
 
-export function buildKpiMetrics(params: {
-    memberCount: number;
-    events: RecentEvent[];
-    clients: ClientEngagement[];
-    treasuryBalance: number;
-    industryCount: number;
-    milestones: Milestone[];
-    fiscalTerm: string;
-}): KpiMetric[] {
-    const {
-        memberCount,
-        events,
-        clients,
-        treasuryBalance,
-        industryCount,
-        milestones,
-        fiscalTerm,
-    } = params;
-
-    const activeClientsCount = clients.filter((c) => c.status === "Active").length;
-
+export function buildKpiMetrics(summary: DashboardSummary): KpiMetric[] {
     return [
         {
             id: "members",
             label: "Members",
-            value: String(memberCount),
+            value: String(summary.members.active),
             href: "/dashboard/members",
         },
         {
             id: "events",
             label: "Events",
-            value: String(events.length),
+            value: String(summary.events.total),
             href: "/dashboard/events",
         },
         {
             id: "clients",
             label: "Active clients",
-            value: String(activeClientsCount),
+            value: String(summary.portfolio.activeClients),
             href: "/dashboard/clients",
         },
         {
             id: "balance",
             label: "Balance",
-            value: formatCompactCurrency(treasuryBalance),
+            value: formatCompactCurrency(summary.finances.balance / 100),
             href: "/dashboard/finances",
         },
         {
             id: "industries",
             label: "Sectors served",
-            value: String(industryCount),
+            value: String(summary.industries.represented),
             href: "/dashboard/industries",
         },
         {
             id: "milestones",
             label: "Milestones",
-            value: String(milestones.length),
+            value: String(summary.milestones.total),
             href: "/dashboard/milestones",
         },
     ];

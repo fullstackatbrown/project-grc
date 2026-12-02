@@ -2,9 +2,6 @@ import type { BudgetSummary, ClientEngagement, Milestone, RecentEvent } from "./
 
 // Placeholder data until connected to your backend/database
 export const FISCAL_TERM = "Spring 2026";
-export const TOTAL_MEMBERS = 80;
-export const TREASURY_BALANCE = 14200;
-export const INDUSTRY_COUNT = 5;
 
 export const recentEvents: RecentEvent[] = [
     { id: 1, title: "Case Interview Prep Session", date: "2026-04-18", attended: 7},
