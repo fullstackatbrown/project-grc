@@ -70,9 +70,7 @@ export default function ApplyPage() {
                 </div>
             </Section>
 
-            <div className="py-16 lg:py-24">
-                <Timeline steps={RECRUITMENT_STEPS} title="Recruitment timeline" accent="brown" />
-            </div>
+            <Timeline steps={RECRUITMENT_STEPS} title="Recruitment timeline" accent="brown" />
 
             <Section tone="surface">
                 <SectionHeading accent="navy">Application information</SectionHeading>

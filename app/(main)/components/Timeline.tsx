@@ -135,7 +135,7 @@ export default function Timeline({ steps, title, accent, fadeEdges = false }: Ti
 
   if (!pinned) {
     return (
-      <section>
+      <section className="py-16 lg:py-24">
         <Header semester={semester} onChange={setSemester} title={title} accent={accent} />
         <ol className="mx-auto mt-16 w-[min(100%-32px,1200px)] border-l-2 border-grc-navy pl-8">
           {steps[semester]?.map((step) => (
@@ -157,8 +157,8 @@ export default function Timeline({ steps, title, accent, fadeEdges = false }: Ti
     <section ref={sectionRef}>
       <div
         ref={stickyRef}
-        className="sticky flex flex-col justify-center overflow-hidden"
-        style={{ top: NAVBAR_HEIGHT, height: `calc(100vh - ${NAVBAR_HEIGHT}px)` }}
+        className="sticky overflow-hidden py-16 lg:py-24"
+        style={{ top: NAVBAR_HEIGHT }}
       >
         <Header semester={semester} onChange={setSemester} title={title} accent={accent} />
         <div
