@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const sections = [
@@ -31,7 +31,21 @@ function isActive(pathname: string, href: string) {
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
+
+  async function signOut() {
+    setSignOutError("");
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Sign out failed");
+      router.replace("/login");
+      router.refresh();
+    } catch {
+      setSignOutError("Unable to sign out. Please try again.");
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -52,7 +66,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         />
       )}
 
-      <header className="sticky top-0 z-30 flex h-18 items-center bg-grc-navy px-4 shadow-md md:px-10">
+      <header className="sticky top-0 z-30 flex h-18 items-center justify-between bg-grc-navy px-4 shadow-md md:px-10">
         <div className="flex items-center">
           <button
             type="button"
@@ -75,9 +89,21 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             />
           </Link>
         </div>
+        <button
+          type="button"
+          onClick={signOut}
+          className="rounded border border-white/50 px-3 py-2 text-white transition-colors hover:bg-white/10"
+        >
+          Sign out
+        </button>
       </header>
 
       <div className="min-h-[calc(100vh-4.5rem)] md:flex">
+        {signOutError && (
+          <p role="alert" className="fixed right-4 top-20 z-50 rounded bg-white p-3 text-grc-red shadow">
+            {signOutError}
+          </p>
+        )}
         <aside
           id="dashboard-sidebar"
           className={`flex w-60 shrink-0 flex-col border-r border-grc-border bg-white max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:overflow-y-auto max-md:shadow-xl max-md:transition max-md:duration-200 ${open ? "max-md:visible max-md:translate-x-0" : "max-md:invisible max-md:-translate-x-full"
