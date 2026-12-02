@@ -104,7 +104,13 @@ export default function Timeline({ steps, title, accent }: TimelineProps) {
       const scrollable = section.offsetHeight - sticky.offsetHeight;
       const progress =
         scrollable > 0
-          ? Math.min(1, Math.max(0, -section.getBoundingClientRect().top / scrollable))
+          ? Math.min(
+              1,
+              Math.max(
+                0,
+                (NAVBAR_HEIGHT - section.getBoundingClientRect().top) / scrollable,
+              ),
+            )
           : 0;
       track.style.transform = `translateX(${-progress * maxShift}px)`;
     };
