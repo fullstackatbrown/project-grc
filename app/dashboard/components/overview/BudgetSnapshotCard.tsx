@@ -1,109 +1,85 @@
+import { formatCents, type Cents } from "@/types/dashboard";
 import Card from "../Card";
 import CardLink from "../CardLink";
-import { CHART_COLORS } from "../chartColors";
-import type { BudgetSummary } from "./types";
-import {
-    calculatePercentage,
-    clampPercentage,
-    formatCurrency,
-    summarizeBudget,
-} from "./utils";
+import EmptyState from "../EmptyState";
+import type { BudgetSnapshot } from "./types";
+import { calculatePercentage, clampPercentage } from "./utils";
 
 interface BudgetSnapshotCardProps {
-    budget: BudgetSummary;
+    budget: BudgetSnapshot;
 }
 
 export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
-    const { totalSpent, remaining, utilizationPct, isOverBudget } = summarizeBudget(budget);
+    const money = (amount: number) => formatCents(amount as Cents);
+    const spentPct = calculatePercentage(budget.expenses, budget.income);
+    const overspent = budget.net < 0;
+
+    const totals = [
+        { label: `${budget.period} income`, value: money(budget.income), className: "text-grc-navy" },
+        { label: `${budget.period} spent`, value: money(budget.expenses), className: "text-grc-navy" },
+        { label: "Remaining", value: money(budget.net), className: overspent ? "text-grc-red" : "text-grc-teal-ink" },
+    ];
 
     return (
-        <Card
-            title="Budget snapshot"
-            action={<CardLink href="/dashboard/finances">View all</CardLink>}
-        >
-
+        <Card title="Budget snapshot" action={<CardLink href="/dashboard/finances">View all</CardLink>}>
             <div className="p-5">
                 <div className="mb-4 grid grid-cols-3 gap-4 border-b border-grc-border pb-4">
-                    <div>
-                        <p className="text-xs font-bold text-grc-muted">
-                            Total income
-                        </p>
-                        <p className="mt-1 text-lg font-bold tabular-nums text-grc-navy">
-                            {formatCurrency(budget.totalAllocated)}
-                        </p>
-                    </div>
-                    <div>
-                        <p className="text-xs font-bold text-grc-muted">
-                            Spent
-                        </p>
-                        <p className="mt-1 text-lg font-bold tabular-nums text-grc-navy">
-                            {formatCurrency(totalSpent)}
-                        </p>
-                    </div>
-                    <div>
-                        <p className="text-xs font-bold text-grc-muted">
-                            Remaining
-                        </p>
-                        <p
-                            className={`mt-1 text-lg font-bold tabular-nums ${isOverBudget ? "text-grc-red" : "text-grc-teal-ink"
-                                }`}
-                        >
-                            {formatCurrency(remaining)}
-                        </p>
-                    </div>
+                    {totals.map((total) => (
+                        <div key={total.label}>
+                            <p className="text-xs font-bold text-grc-muted">{total.label}</p>
+                            <p className={`mt-1 text-lg font-bold tabular-nums ${total.className}`}>{total.value}</p>
+                        </div>
+                    ))}
                 </div>
 
                 <div className="mb-5">
                     <div className="mb-1.5 flex items-center justify-between text-xs">
-                        <span className="text-grc-text">Overall utilization</span>
-                        <span className="font-bold text-grc-navy tabular-nums">{utilizationPct}%</span>
+                        <span className="text-grc-text">Share of income spent</span>
+                        <span className="font-bold text-grc-navy tabular-nums">{spentPct}%</span>
                     </div>
                     <div
                         role="progressbar"
-                        aria-label="Overall budget utilization"
-                        aria-valuenow={utilizationPct}
+                        aria-label="Share of income spent"
+                        aria-valuenow={spentPct}
                         aria-valuemin={0}
                         aria-valuemax={100}
                         className="h-2 w-full overflow-hidden rounded-full bg-grc-bg"
                     >
                         <div
-                            className={`h-full rounded-full ${isOverBudget ? "bg-grc-red" : "bg-grc-teal"}`}
-                            style={{ width: `${clampPercentage(utilizationPct)}%` }}
+                            className={`h-full rounded-full ${overspent ? "bg-grc-red" : "bg-grc-teal"}`}
+                            style={{ width: `${clampPercentage(spentPct)}%` }}
                         />
                     </div>
                 </div>
 
-                <ul className="space-y-2.5 text-xs">
-                    {budget.categories.map((category, i) => {
-                        const color = CHART_COLORS[i % CHART_COLORS.length];
-                        const pct = calculatePercentage(category.spent, category.allocated);
-                        return (
-                            <li key={category.id}>
+                {budget.categories.length === 0 ? (
+                    <EmptyState>No spending recorded this academic year.</EmptyState>
+                ) : (
+                    <ul className="space-y-2.5 text-xs">
+                        {budget.categories.map((category) => (
+                            <li key={category.key}>
                                 <div className="mb-1 flex items-center justify-between">
                                     <span className="flex items-center gap-2 text-grc-text">
-                                        <span
-                                            className="size-2.5 rounded-sm"
-                                            style={{ backgroundColor: color }}
-                                        />
+                                        <span className="size-2.5 rounded-sm" style={{ backgroundColor: category.color }} />
                                         {category.label}
                                     </span>
                                     <span className="text-grc-muted tabular-nums">
-                                        {formatCurrency(category.spent)} / {formatCurrency(category.allocated)}
+                                        {money(category.amount)}, {calculatePercentage(category.amount, budget.expenses)}%
                                     </span>
                                 </div>
                                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-grc-bg">
                                     <div
                                         className="h-full rounded-full"
                                         style={{
-                                            width: `${clampPercentage(pct)}%`,
-                                            backgroundColor: color,
+                                            width: `${calculatePercentage(category.amount, budget.expenses)}%`,
+                                            backgroundColor: category.color,
                                         }}
                                     />
                                 </div>
                             </li>
-                        );
-                    })}
-                </ul>
+                        ))}
+                    </ul>
+                )}
             </div>
         </Card>
     );

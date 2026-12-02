@@ -2,10 +2,10 @@ import Card from "../Card";
 import CardLink from "../CardLink";
 import EmptyState from "../EmptyState";
 import { Td, Th } from "../Table";
-import type { ClientEngagement } from "./types";
+import type { ActiveClient } from "./types";
 
 interface ActiveClientsCardProps {
-    clients: ClientEngagement[];
+    clients: ActiveClient[];
 }
 
 export function ActiveClientsCard({ clients }: ActiveClientsCardProps) {

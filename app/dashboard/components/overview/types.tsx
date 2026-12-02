@@ -1,7 +1,3 @@
-export type ClientStatus = "Active" | "In Review" | "Onboarding" | "Paused";
-
-export type MilestoneStatus = "Open" | "Completed";
-
 export interface KpiMetric {
     id: string;
     label: string;
@@ -10,35 +6,36 @@ export interface KpiMetric {
 }
 
 export interface RecentEvent {
-    id: number;
+    id: string;
     title: string;
-    date: string; // ISO YYYY-MM-DD
+    date: string;
     attended: number;
 }
 
-export interface ClientEngagement {
-    id: number;
+export interface ActiveClient {
+    id: string;
     name: string;
     industry: string;
-    status: ClientStatus;
 }
 
-export interface Milestone {
-    id: number;
+export interface UpcomingMilestone {
+    id: string;
     title: string;
-    owner: string;
-    dueDate: string; // ISO YYYY-MM-DD
-    status: MilestoneStatus;
+    target: string;
+    dueDate: string;
 }
 
 export interface BudgetCategory {
-    id: string;
+    key: string;
     label: string;
-    spent: number;
-    allocated: number;
+    amount: number;
+    color: string;
 }
 
-export interface BudgetSummary {
-    totalAllocated: number;
+export interface BudgetSnapshot {
+    period: string;
+    income: number;
+    expenses: number;
+    net: number;
     categories: BudgetCategory[];
 }

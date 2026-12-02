@@ -2,11 +2,11 @@ import Badge from "../Badge";
 import Card from "../Card";
 import CardLink from "../CardLink";
 import EmptyState from "../EmptyState";
-import type { Milestone } from "./types";
-import { describeMilestone, formatDisplayDate } from "./utils";
+import type { UpcomingMilestone } from "./types";
+import { describeDueDate, formatYearMonth } from "./utils";
 
 interface UpcomingMilestonesCardProps {
-    milestones: Milestone[];
+    milestones: UpcomingMilestone[];
     today: string;
 }
 
@@ -18,7 +18,7 @@ export function UpcomingMilestonesCard({ milestones, today }: UpcomingMilestones
             ) : (
                 <ul className="divide-y divide-grc-border">
                     {milestones.map((milestone) => {
-                        const due = describeMilestone(milestone, today);
+                        const due = describeDueDate(milestone.dueDate, today);
                         return (
                         <li
                             key={milestone.id}
@@ -27,8 +27,7 @@ export function UpcomingMilestonesCard({ milestones, today }: UpcomingMilestones
                             <div>
                                 <p className="text-grc-text">{milestone.title}</p>
                                 <p className="mt-0.5 text-xs text-grc-muted">
-                                    {milestone.owner}, due{" "}
-                                    <time dateTime={milestone.dueDate}>{formatDisplayDate(milestone.dueDate)}</time>
+                                    Due <time dateTime={milestone.target}>{formatYearMonth(milestone.target)}</time>
                                 </p>
                             </div>
                             <Badge tone={due.tone}>{due.label}</Badge>

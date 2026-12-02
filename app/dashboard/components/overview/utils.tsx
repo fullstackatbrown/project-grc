@@ -1,10 +1,6 @@
 import type { DashboardSummary } from "@/app/lib/dashboard/services";
 import type { BadgeTone } from "../Badge";
-import type {
-    BudgetSummary,
-    KpiMetric,
-    Milestone,
-} from "./types";
+import type { KpiMetric } from "./types";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -55,17 +51,18 @@ export function clampPercentage(pct: number): number {
     return Math.min(100, Math.max(0, pct));
 }
 
-export function summarizeBudget(budget: BudgetSummary) {
-    const totalSpent = budget.categories.reduce((sum, item) => sum + item.spent, 0);
-    const remaining = budget.totalAllocated - totalSpent;
-    const utilizationPct = calculatePercentage(totalSpent, budget.totalAllocated);
+const monthFormatter = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
-    return {
-        totalSpent,
-        remaining,
-        utilizationPct,
-        isOverBudget: remaining < 0,
-    };
+export function formatYearMonth(yearMonth: string): string {
+    const [year, month] = yearMonth.split("-").map(Number);
+    return monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
+const termLabels = { fall: "Fall", spring: "Spring" } as const;
+
+export function termLabel(today: string): string {
+    const [year, month] = today.split("-").map(Number);
+    return `${month >= 7 ? termLabels.fall : termLabels.spring} ${year}`;
 }
 
 export function buildKpiMetrics(summary: DashboardSummary): KpiMetric[] {
@@ -138,9 +135,4 @@ export function describeDueDate(dueDate: string, today: string): { label: string
     if (daysAway <= daysLeftThisWeek + 7) return { label: `Next ${weekday}`, tone: "teal" };
     if (daysAway < 30) return { label: `In ${plural(Math.round(daysAway / 7), "week")}`, tone: "muted" };
     return { label: `In ${plural(Math.round(daysAway / 30), "month")}`, tone: "muted" };
-}
-
-export function describeMilestone(milestone: Milestone, today: string): { label: string; tone: BadgeTone } {
-    if (milestone.status === "Completed") return { label: "Completed", tone: "muted" };
-    return describeDueDate(milestone.dueDate, today);
 }
