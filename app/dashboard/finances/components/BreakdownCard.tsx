@@ -1,4 +1,3 @@
-import { formatCents, type Cents } from "@/types/dashboard";
 import Badge from "../../components/Badge";
 import Card from "../../components/Card";
 import EmptyState from "../../components/EmptyState";
@@ -17,7 +16,7 @@ export default function BreakdownCard({ title, badge, slices, emptyText }: Break
       {slices.length === 0 ? (
         <EmptyState>{emptyText}</EmptyState>
       ) : (
-        <PieChart slices={slices} formatValue={(cents) => formatCents(cents as Cents)} ariaLabel={title} />
+        <PieChart slices={slices} valueFormat="cents" ariaLabel={title} />
       )}
     </Card>
   );

@@ -2,6 +2,7 @@ import { formatCents, type Cents } from "@/types/dashboard";
 import Card from "../Card";
 import CardLink from "../CardLink";
 import EmptyState from "../EmptyState";
+import PieChart from "../PieChart";
 import type { BudgetSnapshot } from "./types";
 import { calculatePercentage, clampPercentage } from "./utils";
 
@@ -23,7 +24,7 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
     return (
         <Card title="Budget snapshot" action={<CardLink href="/dashboard/finances">View all</CardLink>}>
             <div className="p-5">
-                <div className="mb-4 grid grid-cols-3 gap-4 border-b border-grc-border pb-4">
+                <div className="mb-4 grid grid-cols-3 gap-4">
                     {totals.map((total) => (
                         <div key={total.label}>
                             <p className="text-xs font-bold text-grc-muted">{total.label}</p>
@@ -32,7 +33,7 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
                     ))}
                 </div>
 
-                <div className="mb-5">
+                <div>
                     <div className="mb-1.5 flex items-center justify-between text-xs">
                         <span className="text-grc-text">Share of income spent</span>
                         <span className="font-bold text-grc-navy tabular-nums">{spentPct}%</span>
@@ -51,34 +52,16 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
                         />
                     </div>
                 </div>
-
+            </div>
+            <div className="border-t border-grc-border">
                 {budget.categories.length === 0 ? (
                     <EmptyState>No spending recorded this academic year.</EmptyState>
                 ) : (
-                    <ul className="space-y-2.5 text-xs">
-                        {budget.categories.map((category) => (
-                            <li key={category.key}>
-                                <div className="mb-1 flex items-center justify-between">
-                                    <span className="flex items-center gap-2 text-grc-text">
-                                        <span className="size-2.5 rounded-sm" style={{ backgroundColor: category.color }} />
-                                        {category.label}
-                                    </span>
-                                    <span className="text-grc-muted tabular-nums">
-                                        {money(category.amount)}, {calculatePercentage(category.amount, budget.expenses)}%
-                                    </span>
-                                </div>
-                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-grc-bg">
-                                    <div
-                                        className="h-full rounded-full"
-                                        style={{
-                                            width: `${calculatePercentage(category.amount, budget.expenses)}%`,
-                                            backgroundColor: category.color,
-                                        }}
-                                    />
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
+                    <PieChart
+                        slices={budget.categories.map(({ key, label, amount, color }) => ({ key, label, value: amount, color }))}
+                        valueFormat="cents"
+                        ariaLabel={`${budget.period} spending by category`}
+                    />
                 )}
             </div>
         </Card>

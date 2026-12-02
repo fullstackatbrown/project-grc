@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatCents, type Cents } from "@/types/dashboard";
 
 export type PieSlice = {
   key: string;
@@ -11,7 +12,7 @@ export type PieSlice = {
 
 type PieChartProps = {
   slices: PieSlice[];
-  formatValue?: (value: number) => string;
+  valueFormat?: "count" | "cents";
   ariaLabel: string;
   showShare?: boolean;
 };
@@ -30,7 +31,8 @@ function slicePath(start: number, end: number) {
   return `M ${RADIUS} ${RADIUS} L ${x1} ${y1} A ${RADIUS} ${RADIUS} 0 ${largeArc} 1 ${x2} ${y2} Z`;
 }
 
-export default function PieChart({ slices, formatValue = String, ariaLabel, showShare = true }: PieChartProps) {
+export default function PieChart({ slices, valueFormat = "count", ariaLabel, showShare = true }: PieChartProps) {
+  const formatValue = (value: number) => (valueFormat === "cents" ? formatCents(value as Cents) : String(value));
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
   const share = (value: number) => `${Math.round((value / total) * 100)}%`;
