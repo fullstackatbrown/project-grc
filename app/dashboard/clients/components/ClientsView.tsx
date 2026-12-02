@@ -4,7 +4,7 @@ import { useState } from "react";
 import Button from "../../components/Button";
 import Card from "../../components/Card";
 import PageHeader from "../../components/PageHeader";
-import { EMPTY_CLIENT, initialClients, type Client, type ClientDraft } from "../data";
+import { EMPTY_CLIENT, type Client, type ClientDraft } from "../data";
 import ClientModal from "./ClientModal";
 import ClientTable from "./ClientTable";
 import IndustryMix from "./IndustryMix";
@@ -12,7 +12,12 @@ import PortfolioHealth from "./PortfolioHealth";
 
 type ModalState = { mode: "add" } | { mode: "edit"; client: Client } | null;
 
-export default function ClientsView() {
+type ClientsViewProps = {
+  initialClients: Client[];
+  industries: string[];
+};
+
+export default function ClientsView({ initialClients, industries }: ClientsViewProps) {
   const [clients, setClients] = useState<Client[]>(initialClients);
   const [modal, setModal] = useState<ModalState>(null);
 
@@ -21,10 +26,7 @@ export default function ClientsView() {
       const { id } = modal.client;
       setClients((current) => current.map((c) => (c.id === id ? { ...draft, id } : c)));
     } else {
-      setClients((current) => [
-        ...current,
-        { ...draft, id: Math.max(0, ...current.map((c) => c.id)) + 1 },
-      ]);
+      setClients((current) => [...current, { ...draft, id: crypto.randomUUID() }]);
     }
     setModal(null);
   }
@@ -61,6 +63,7 @@ export default function ClientsView() {
           key={modal.mode === "edit" ? modal.client.id : "new"}
           mode={modal.mode}
           initial={modal.mode === "edit" ? modal.client : EMPTY_CLIENT}
+          industries={industries}
           onSave={handleSave}
           onCancel={() => setModal(null)}
         />

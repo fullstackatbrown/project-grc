@@ -6,21 +6,20 @@ import Field, { Input, Select } from "../../components/Field";
 import Modal from "../../components/Modal";
 import {
   CLIENT_STATUSES,
-  INDUSTRIES,
   type ClientDraft,
   type ClientStatus,
-  type Industry,
 } from "../data";
 
 type ClientModalProps = {
   mode: "add" | "edit";
   initial: ClientDraft;
+  industries: string[];
   onSave: (draft: ClientDraft) => void;
   onCancel: () => void;
 };
 
-export default function ClientModal({ mode, initial, onSave, onCancel }: ClientModalProps) {
-  const [draft, setDraft] = useState<ClientDraft>(initial);
+export default function ClientModal({ mode, initial, industries, onSave, onCancel }: ClientModalProps) {
+  const [draft, setDraft] = useState<ClientDraft>({ ...initial, industry: initial.industry || industries[0] || "" });
   const [error, setError] = useState("");
   const id = useId();
 
@@ -68,9 +67,9 @@ export default function ClientModal({ mode, initial, onSave, onCancel }: ClientM
             <Select
               id={`${id}-industry`}
               value={draft.industry}
-              onChange={(e) => update("industry", e.target.value as Industry)}
+              onChange={(e) => update("industry", e.target.value)}
             >
-              {INDUSTRIES.map((industry) => (
+              {industries.map((industry) => (
                 <option key={industry}>{industry}</option>
               ))}
             </Select>
