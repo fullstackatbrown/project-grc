@@ -10,7 +10,7 @@ export default function WorkWithGrc() {
   const router = useRouter();
 
   return (
-    <Section tone="surface" className="grid gap-12 md:grid-cols-2 md:gap-16">
+    <Section className="grid gap-12 md:grid-cols-2 md:gap-16">
       <div className="aspect-[4/3] bg-grc-placeholder" aria-hidden="true" />
       <div>
         <SectionHeading accent="navy">{workWithGrc.heading}</SectionHeading>

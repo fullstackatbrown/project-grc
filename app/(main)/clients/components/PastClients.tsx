@@ -52,7 +52,7 @@ export default function PastClients({ clients }: { clients: Client[] }) {
   const logos = clients.length > 0 ? clients.map(toLogoItem) : placeholderLogos;
 
   return (
-    <section className="overflow-hidden py-16 lg:py-24">
+    <section className="overflow-hidden bg-grc-surface py-16 lg:py-24">
       <div className={CONTAINER}>
         <SectionHeading accent="navy" align="center">Past clients</SectionHeading>
       </div>
@@ -63,7 +63,7 @@ export default function PastClients({ clients }: { clients: Client[] }) {
         gap={32}
         pauseOnHover
         fadeOut
-        fadeOutColor="#ffffff"
+        fadeOutColor="var(--color-grc-surface)"
         scaleOnHover
         ariaLabel="Past clients"
       />
