@@ -27,10 +27,10 @@ export const processSteps: { fall: Step[]; spring: Step[] } = {
   ],
   spring: [
     { month: "February", title: "Introductory meeting", subtitle: "With project lead and team" },
-    { month: "February", title: "Project scoping", subtitle: "Aligning on deliverables" },
-    { month: "March", title: "Fieldwork", subtitle: "Research and synthesis" },
+    { month: "February", title: "Research kickoff", subtitle: "Scoping and literature review" },
+    { month: "March", title: "Data collection", subtitle: "Interviews and analysis" },
     { month: "March", title: "Midterm check-in", subtitle: "With client" },
-    { month: "April", title: "Report writing", subtitle: "Peer review" },
+    { month: "April", title: "Drafting recommendations", subtitle: "Internal review" },
     { month: "May", title: "Final presentation of recommendations", subtitle: "To client" },
   ],
 };
