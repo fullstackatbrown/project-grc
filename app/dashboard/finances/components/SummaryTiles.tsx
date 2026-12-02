@@ -1,15 +1,18 @@
 import { formatCents } from "@/types/dashboard";
 import StatTile from "../../components/StatTile";
+import { shortPeriodLabel, type Period } from "./period";
 import type { FinanceTotals } from "./types";
 
-export default function SummaryTiles({ totals }: { totals: FinanceTotals }) {
+export default function SummaryTiles({ totals, period }: { totals: FinanceTotals; period: Period }) {
   const negative = (amount: number) => amount < 0;
+  const prefix = shortPeriodLabel(period);
+  const total = period === "all" ? " total" : "";
 
   const tiles = [
-    { label: "Total income", value: formatCents(totals.income), valueColor: "text-grc-navy" },
-    { label: "Total expenses", value: formatCents(totals.expenses), valueColor: "text-grc-navy" },
+    { label: `${prefix}${total} income`, value: formatCents(totals.income), valueColor: "text-grc-navy" },
+    { label: `${prefix}${total} expenses`, value: formatCents(totals.expenses), valueColor: "text-grc-navy" },
     {
-      label: "Net",
+      label: `${prefix} net`,
       value: formatCents(totals.net),
       valueColor: negative(totals.net) ? "text-grc-red" : "text-grc-teal-ink",
     },
