@@ -1,6 +1,5 @@
 "use client";
 
-// Imports
 import { useCallback, useEffect, useState } from "react";
 
 import type { EventStatus, EventType, EventId, MemberId } from "@/types/dashboard";
@@ -17,15 +16,23 @@ import {
 
 import { dashboardApi, DashboardApiError } from "@/app/lib/api/client";
 import type { EventView, MemberView } from "@/app/lib/api/contract";
+import Alert from "../components/Alert";
+import Badge, { type BadgeTone } from "../components/Badge";
+import Button from "../components/Button";
+import Card from "../components/Card";
+import CountBadge from "../components/CountBadge";
+import EmptyState from "../components/EmptyState";
+import Field, { Input, Select } from "../components/Field";
+import Modal from "../components/Modal";
+import PageHeader from "../components/PageHeader";
+import { Td, Th } from "../components/Table";
 
 function errorMessage(err: unknown) {
   return err instanceof DashboardApiError ? err.message : "Something went wrong, try again.";
 }
 
-// Main Function to render Events page on Internal Dashboard
 export default function DashboardEventsPage() {
 
-  // STATE
   const today = getTodayDate();
 
   const [events, setEvents] = useState<EventView[]>([]);
@@ -44,7 +51,6 @@ export default function DashboardEventsPage() {
   const [eventType, setEventType] = useState<EventType>("general");
   const [eventCancelled, setEventCancelled] = useState(false);
 
-  // DATA LOADING
   const refresh = useCallback(async () => {
     const [eventList, memberList] = await Promise.all([
       dashboardApi.events.list(),
@@ -65,7 +71,6 @@ export default function DashboardEventsPage() {
       .finally(() => setLoading(false));
   }, [refresh]);
 
-  // DERIVED DATA
   const selectedEvent = events.find((event) => event.id === selectedEventId) ?? null;
   const attendanceEvent = events.find((event) => event.id === attendanceEventId) ?? null;
 
@@ -79,7 +84,6 @@ export default function DashboardEventsPage() {
         .sort((a, b) => a.name.localeCompare(b.name))
     : [];
 
-  // EVENT HANDLERS
   function handleAddEvent() {
     setEditingEvent(null);
     setEventName("");
@@ -148,7 +152,6 @@ export default function DashboardEventsPage() {
     }
   }
 
-  // ATTENDANCE HANDLER
   async function handleToggleAttendee(memberId: MemberId, checked: boolean) {
     if (!attendanceEventId) return;
 
@@ -165,19 +168,18 @@ export default function DashboardEventsPage() {
     }
   }
 
-  // DISPLAY HELPER FUNCTIONS
-  function formatEventType(type: EventType) {
-    return type.charAt(0).toUpperCase() + type.slice(1);
+  function capitalize(text: string) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
-  function statusStyle(status: EventStatus) {
+  function statusTone(status: EventStatus): BadgeTone {
     switch (status) {
       case "upcoming":
-        return "bg-[#F0F1F4] text-[#8994A8]";
+        return "muted";
       case "completed":
-        return "bg-[#EDF0F5] text-[#385987]";
+        return "navy";
       case "cancelled":
-        return "bg-[#FCEDEC] text-[#C0392B]";
+        return "red";
     }
   }
 
@@ -191,67 +193,56 @@ export default function DashboardEventsPage() {
   }
 
   if (loading) {
-    return <p className="py-20 text-center text-sm text-[#8994AA]">Loading events...</p>;
+    return <EmptyState>Loading events…</EmptyState>;
   }
 
-  // PAGE FORMATTING
   return (
     <>
-
-      <div className="mb-6 flex items-center gap-3">
-        <h1 className="font-serif text-2xl text-[#1B3A6B]">Events</h1>
-        <span className="rounded-full bg-[#2BB5C0] px-2 py-0.5 text-xs font-semibold text-white">
-          {events.length}
-        </span>
-      </div>
+      <PageHeader title="Events" count={events.length} countLabel={`${events.length} events`} />
 
       {error && (
-        <div className="mb-6 flex items-center justify-between rounded-lg border border-[#F2C2BE] bg-[#FDF1F0] px-4 py-3 text-sm text-[#D94336]">
-          <span>{error}</span>
-          <button onClick={() => setError(null)} aria-label="Dismiss error" className="text-lg leading-none">
-            &times;
-          </button>
-        </div>
+        <Alert
+          action={
+            <Button variant="danger" size="sm" onClick={() => setError(null)}>
+              Dismiss
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
       )}
 
-      {/* Attendance chart and details abt attendees */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-
-        {/* Attendance by event */}
-        <section className="min-h-[326px] overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#E5E9EF] px-5.5 py-4">
-            <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-gray-800">
-              Attendance by Event
-            </h2>
-            <span className="text-xs font-mono text-[#8994AA]">click a bar to view attendees</span>
-          </div>
-
-          {/* Chart */}
+        <Card
+          title="Attendance by event"
+          className="min-h-[326px]"
+          action={<span className="text-xs text-grc-muted">Select a bar to see attendees</span>}
+        >
           {completed.length === 0 ? (
-            <p className="py-20 text-center text-sm text-[#8994AA]">
-              No completed events yet.
-            </p>
+            <EmptyState>No completed events yet.</EmptyState>
           ) : (
-            <div className="flex h-[260px] items-end gap-2 px-5.5 pb-16 pt-8">
+            <div className="flex h-[260px] items-end gap-2 px-5.5 pt-8 pb-16">
               {completed.map((event) => {
                 const attendance = attendanceCount(event);
                 const height = (attendance / maxAttendance) * 114;
+                const selected = event.id === selectedEventId;
 
                 return (
                   <button
                     key={event.id}
                     onClick={() => setSelectedEventId(event.id)}
-                    className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-3"
+                    aria-pressed={selected}
+                    className="group flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grc-teal-dark"
                     title={`${event.name}: ${attendance} attendees`}
                   >
-                    <span className="text-xs text-[#8994AA]">{attendance}</span>
-
+                    <span className="text-xs text-grc-muted tabular-nums">{attendance}</span>
                     <div
-                      className="w-full max-w-[232px] rounded-t-[4px] bg-[#61BEC7] transition hover:bg-[#36AEBB]"
+                      className={`w-full max-w-[232px] rounded-t transition-colors ${
+                        selected ? "bg-grc-navy" : "bg-grc-teal group-hover:bg-grc-teal-dark"
+                      }`}
                       style={{ height: `${Math.max(height, 4)}px` }}
                     />
-
-                    <span className="w-full max-w-[120px] truncate text-center font-mono text-[11px] text-[#8994AA]">
+                    <span className="w-full max-w-[120px] truncate text-center text-xs text-grc-muted">
                       {event.name}
                     </span>
                   </button>
@@ -259,334 +250,215 @@ export default function DashboardEventsPage() {
               })}
             </div>
           )}
-        </section>
+        </Card>
 
-        {/* Attendees Details */}
-        <section className="min-h-[326px] overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
-          <div className="flex items-center border-b border-[#E5E9EF] px-5.5 py-4">
-            <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-gray-800">
-              Attendee Detail
-            </h2>
-          </div>
-
-          {/* Details abt selected event */}
-          <div className="px-5.5 py-4">
-            {selectedEvent ? (
-              <>
-                <h3 className="font-serif text-xl text-[#1B3A6B]">{selectedEvent.name}</h3>
-
-                <p className="mt-2 font-mono text-xs text-[#8994AA]">
-                  {selectedEvent.date}
-                  <span className="mx-3">·</span>
-                  {selectedAttendees.length} members tracked
-                </p>
-
-                {/* List of Attendees */}
-                {selectedAttendees.length === 0 ? (
-                  <p className="py-10 text-center text-sm text-[#8994AA]">
-                    No attendees recorded for this event.
-                  </p>
-                ) : (
-                  <div className="mt-5 max-h-[170px] divide-y divide-[#E8EBF0] overflow-y-auto">
-                    {selectedAttendees.map((member) => (
-                      <div key={member.id} className="flex items-center justify-between py-3">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#29B5C1] text-xs font-semibold text-white">
-                            {initials(member.name)}
-                          </div>
-
-                          <div>
-                            <p className="text-sm font-medium text-[#202938]">{member.name}</p>
-                            <p className="mt-0.5 text-xs text-[#8994AA]">{member.role}</p>
-                          </div>
-                        </div>
-
-                        <span className="flex h-7 min-w-8 items-center justify-center rounded-full bg-[#29B5C1] px-2 text-xs font-semibold text-white">
-                          {member.eventsAttended}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <p className="py-16 text-center text-sm text-[#8994AA]">
-                Select an event from the chart to view its attendees.
+        <Card title="Attendee detail" className="min-h-[326px]">
+          {selectedEvent ? (
+            <div className="px-5.5 py-4">
+              <h3 className="text-xl font-bold text-grc-navy">{selectedEvent.name}</h3>
+              <p className="mt-1 text-xs text-grc-muted tabular-nums">
+                {selectedEvent.date}, {selectedAttendees.length} members tracked
               </p>
-            )}
-          </div>
-        </section>
+
+              {selectedAttendees.length === 0 ? (
+                <EmptyState>No attendees recorded for this event.</EmptyState>
+              ) : (
+                <ul className="mt-5 max-h-[170px] divide-y divide-grc-border overflow-y-auto">
+                  {selectedAttendees.map((member) => (
+                    <li key={member.id} className="flex items-center justify-between py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-grc-navy text-xs font-bold text-white">
+                          {initials(member.name)}
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold">{member.name}</p>
+                          <p className="mt-0.5 text-xs text-grc-muted">{member.role}</p>
+                        </div>
+                      </div>
+                      <span aria-label={`${member.eventsAttended} events attended`}>
+                        <CountBadge count={member.eventsAttended} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <EmptyState>Select an event from the chart to see its attendees.</EmptyState>
+          )}
+        </Card>
       </div>
 
-      {/* Table for All Events */}
-      <section className="mt-6 overflow-hidden rounded-xl border border-[#E1E5EC] bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-[#E5E9EF] px-5.5 py-4">
-          <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-gray-800">
-            All Events
-          </h2>
+      <Card title="All events" className="mt-6" action={<Button onClick={handleAddEvent}>Add event</Button>}>
+        {events.length === 0 ? (
+          <EmptyState>No events yet. Add one to get started.</EmptyState>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[850px] border-collapse text-sm">
+              <thead>
+                <tr>
+                  <Th>Event name</Th>
+                  <Th>Date</Th>
+                  <Th>Type</Th>
+                  <Th>Attendance</Th>
+                  <Th>Attendees</Th>
+                  <Th>Status</Th>
+                  <Th>
+                    <span className="sr-only">Actions</span>
+                  </Th>
+                </tr>
+              </thead>
+              <tbody>
+                {events.map((event) => {
+                  const status = eventStatus(event, today);
+                  const attendance = attendanceCount(event);
 
-          <button
-            onClick={handleAddEvent}
-            className="rounded-md bg-[#29B5C1] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#20A5B1]"
-          >
-            + Add Event
-          </button>
-        </div>
-
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[850px] text-left text-sm">
-            <thead className="bg-[#F4F6F9] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8290A8]">
-              <tr>
-                <th className="px-5.5 py-4">Event Name</th>
-                <th className="px-5.5 py-4">Date</th>
-                <th className="px-5.5 py-4">Type</th>
-                <th className="px-5.5 py-4">Attendance</th>
-                <th className="px-5.5 py-4">Attendees</th>
-                <th className="px-5.5 py-4">Status</th>
-                <th className="px-5.5 py-4 text-center text-[#C0392B]">Delete</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-[#E8EBF0]">
-              {events.map((event) => {
-                const status = eventStatus(event, today);
-                const attendance = attendanceCount(event);
-
-                return (
-                  <tr
-                    key={event.id}
-                    onClick={() => handleEditEvent(event)}
-                    className="cursor-pointer transition hover:bg-[#F8F9FB]"
-                  >
-                    <td className="whitespace-nowrap px-6 py-5 font-semibold text-[#202938]">
-                      {event.name}
-                    </td>
-
-                    <td className="whitespace-nowrap px-6 py-5 font-mono text-sm text-[#8994AA]">
-                      {event.date}
-                    </td>
-
-                    <td className="px-6 py-5">
-                      <span className="rounded border border-[#C8E9ED] bg-[#E8F6F7] px-2.5 py-1 font-mono text-xs text-[#3198A5]">
-                        {formatEventType(event.type)}
-                      </span>
-                    </td>
-
-                    <td className="px-6 py-5 text-[#303B4B]">
-                      {attendance === 0 ? "—" : attendance}
-                    </td>
-
-                    <td className="px-6 py-5">
-                      {status === "upcoming" ? (
-                        <span className="text-sm text-[#8994AA]">upcoming</span>
-                      ) : (
-                        <button
+                  return (
+                    <tr
+                      key={event.id}
+                      onClick={() => handleEditEvent(event)}
+                      className="cursor-pointer border-b border-grc-border last:border-b-0 hover:bg-grc-hover"
+                    >
+                      <Td className="font-bold whitespace-nowrap">{event.name}</Td>
+                      <Td className="text-xs whitespace-nowrap text-grc-muted tabular-nums">{event.date}</Td>
+                      <Td>
+                        <Badge tone="teal">{capitalize(event.type)}</Badge>
+                      </Td>
+                      <Td className="tabular-nums">{attendance === 0 ? "—" : attendance}</Td>
+                      <Td>
+                        {status === "upcoming" ? (
+                          <span className="text-xs text-grc-muted">Not held yet</span>
+                        ) : (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setAttendanceEventId(event.id);
+                            }}
+                          >
+                            Manage attendance
+                          </Button>
+                        )}
+                      </Td>
+                      <Td>
+                        <Badge tone={statusTone(status)}>{capitalize(status)}</Badge>
+                      </Td>
+                      <Td className="text-right">
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          aria-label={`Delete ${event.name}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setAttendanceEventId(event.id);
+                            handleDeleteEvent(event.id);
                           }}
-                          className="rounded border border-[#D6DCE5] bg-[#F7F8FA] px-2 py-1 text-sm text-[#303B4B] transition hover:bg-[#E9EDF3]"
                         >
-                          {attendance} tracked →
-                        </button>
-                      )}
-                    </td>
+                          Delete
+                        </Button>
+                      </Td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
 
-                    <td className="px-6 py-5">
-                      <span className={`rounded px-3 py-1.5 font-mono text-xs font-semibold ${statusStyle(status)}`}>
-                        {status}
-                      </span>
-                    </td>
-
-                    <td className="px-6 py-5 text-center">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteEvent(event.id);
-                        }}
-                        className="rounded-md border border-[#F2C2BE] bg-[#FDF1F0] px-3 py-1 text-sm font-semibold text-[#D94336] transition hover:bg-[#FBE2DF]"
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-
-              {events.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-sm text-[#8994AA]">
-                    No events have been added yet.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* Add/edit events */}
       {showEventModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="font-serif text-2xl text-[#1B3A6B]">
-                {editingEvent ? "Edit Event" : "Add Event"}
-              </h2>
+        <Modal title={editingEvent ? "Edit event" : "Add event"} onClose={() => setShowEventModal(false)}>
+          <form onSubmit={handleSaveEvent} className="space-y-3.5">
+            <Field label="Event name" htmlFor="event-name">
+              <Input
+                id="event-name"
+                type="text"
+                value={eventName}
+                onChange={(e) => setEventName(e.target.value)}
+                required
+                placeholder="Fall kickoff"
+                autoFocus
+              />
+            </Field>
 
-              <button
-                onClick={() => setShowEventModal(false)}
-                className="text-2xl text-gray-400 hover:text-gray-700"
-                aria-label="Close modal"
-              >
-                &times;
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveEvent} className="space-y-4">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  Event Name
-                </label>
-
-                <input
-                  type="text"
-                  value={eventName}
-                  onChange={(e) => setEventName(e.target.value)}
-                  required
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-[#29B5C1] focus:ring-1 focus:ring-[#29B5C1]"
-                  placeholder="Enter event name"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  Date
-                </label>
-
-                <input
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Date" htmlFor="event-date">
+                <Input
+                  id="event-date"
                   type="date"
                   value={eventDate}
                   onChange={(e) => setEventDate(e.target.value)}
                   required
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-[#29B5C1] focus:ring-1 focus:ring-[#29B5C1]"
                 />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  Event Type
-                </label>
-
-                <select
+              </Field>
+              <Field label="Event type" htmlFor="event-type">
+                <Select
+                  id="event-type"
                   value={eventType}
                   onChange={(e) => setEventType(e.target.value as EventType)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-[#29B5C1] focus:ring-1 focus:ring-[#29B5C1]"
                 >
                   {EVENT_TYPES.map((type) => (
                     <option key={type} value={type}>
-                      {formatEventType(type)}
+                      {capitalize(type)}
                     </option>
                   ))}
-                </select>
-              </div>
+                </Select>
+              </Field>
+            </div>
 
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input
-                  type="checkbox"
-                  checked={eventCancelled}
-                  onChange={(e) => setEventCancelled(e.target.checked)}
-                  className="h-4 w-4 accent-[#29B5C1]"
-                />
-                Mark event as cancelled
-              </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={eventCancelled}
+                onChange={(e) => setEventCancelled(e.target.checked)}
+                className="size-4 accent-grc-navy"
+              />
+              Mark event as cancelled
+            </label>
 
-              <div className="flex justify-end gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowEventModal(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="rounded-lg bg-[#29B5C1] px-5 py-2 text-sm font-medium text-white hover:bg-[#20A5B1]"
-                >
-                  {editingEvent ? "Save Changes" : "Add Event"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="flex justify-end gap-2.5 pt-2">
+              <Button variant="secondary" onClick={() => setShowEventModal(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">{editingEvent ? "Save changes" : "Add event"}</Button>
+            </div>
+          </form>
+        </Modal>
       )}
 
-      {/* Attendance management */}
       {attendanceEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="font-serif text-2xl text-[#1B3A6B]">
-                Manage Attendance
-              </h2>
+        <Modal title="Manage attendance" onClose={() => setAttendanceEventId(null)}>
+          <p className="-mt-3 mb-5 text-sm text-grc-muted">
+            Select the members who attended <span className="font-bold text-grc-text">{attendanceEvent.name}</span>.
+          </p>
 
-              <button
-                onClick={() => setAttendanceEventId(null)}
-                className="text-2xl text-gray-400 hover:text-gray-700"
-                aria-label="Close modal"
+          <div className="max-h-80 space-y-2 overflow-y-auto">
+            {members.map((member) => (
+              <label
+                key={member.id}
+                className="flex cursor-pointer items-center justify-between rounded-md border border-grc-border px-3 py-3 hover:bg-grc-hover"
               >
-                &times;
-              </button>
-            </div>
-
-            <p className="mb-5 text-sm text-gray-500">
-              Select the members who attended{" "}
-              <span className="font-medium text-gray-700">
-                {attendanceEvent.name}
-              </span>.
-            </p>
-
-            <div className="max-h-80 space-y-2 overflow-y-auto">
-              {members.map((member) => {
-                const isAttending = attendanceEvent.attendeeIds.includes(member.id);
-
-                return (
-                  <label
-                    key={member.id}
-                    className="flex cursor-pointer items-center justify-between rounded-lg border border-gray-100 px-3 py-3 hover:bg-gray-50"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-gray-800">{member.name}</p>
-                      <p className="text-xs text-gray-500">{member.role}</p>
-                    </div>
-
-                    <input
-                      type="checkbox"
-                      checked={isAttending}
-                      onChange={(e) => handleToggleAttendee(member.id, e.target.checked)}
-                      className="h-4 w-4 accent-[#29B5C1]"
-                    />
-                  </label>
-                );
-              })}
-            </div>
-
-            <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
-              <span className="text-sm text-gray-500">
-                {attendanceCount(attendanceEvent)} members attending
-              </span>
-
-              <button
-                onClick={() => setAttendanceEventId(null)}
-                className="rounded-lg bg-[#29B5C1] px-5 py-2 text-sm font-medium text-white hover:bg-[#20A5B1]"
-              >
-                Done
-              </button>
-            </div>
+                <div>
+                  <p className="text-sm font-bold">{member.name}</p>
+                  <p className="text-xs text-grc-muted">{member.role}</p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={attendanceEvent.attendeeIds.includes(member.id)}
+                  onChange={(e) => handleToggleAttendee(member.id, e.target.checked)}
+                  className="size-4 accent-grc-navy"
+                />
+              </label>
+            ))}
           </div>
-        </div>
+
+          <div className="mt-6 flex items-center justify-between border-t border-grc-border pt-4">
+            <span className="text-sm text-grc-muted tabular-nums">
+              {attendanceCount(attendanceEvent)} members attending
+            </span>
+            <Button onClick={() => setAttendanceEventId(null)}>Done</Button>
+          </div>
+        </Modal>
       )}
     </>
   );

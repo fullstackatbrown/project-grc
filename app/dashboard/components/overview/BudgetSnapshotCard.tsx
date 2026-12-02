@@ -1,4 +1,7 @@
-import Link from "next/link";
+import Badge from "../Badge";
+import Card from "../Card";
+import CardLink from "../CardLink";
+import { CHART_COLORS } from "../chartColors";
 import type { BudgetSummary } from "./types";
 import {
     calculatePercentage,
@@ -15,48 +18,40 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
     const { totalSpent, remaining, utilizationPct, isOverBudget } = summarizeBudget(budget);
 
     return (
-        <section className="rounded-xl border border-grc-border/70 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-grc-border/60 px-5.5 py-4">
-                <div className="flex items-center gap-2">
-                    <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-grc-navy">
-                        Budget Snapshot
-                    </h2>
-                    <span className="rounded bg-grc-teal/10 px-2 py-0.5 text-[11px] text-[#1f8f98]">
-                        {budget.fiscalTerm}
-                    </span>
+        <Card
+            title="Budget snapshot"
+            action={
+                <div className="flex items-center gap-3">
+                    <Badge tone="teal">{budget.fiscalTerm}</Badge>
+                    <CardLink href="/dashboard/finances">View all</CardLink>
                 </div>
-                <Link
-                    href="/dashboard/finances"
-                    className="text-xs font-medium text-grc-teal transition-colors hover:text-grc-navy"
-                >
-                    View all &rarr;
-                </Link>
-            </div>
+            }
+        >
 
             <div className="p-5">
-                <div className="mb-4 grid grid-cols-3 gap-4 border-b border-grc-border/60 pb-4">
+                <div className="mb-4 grid grid-cols-3 gap-4 border-b border-grc-border pb-4">
                     <div>
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-grc-muted">
-                            Total Income
+                        <p className="text-xs font-bold text-grc-muted">
+                            Total income
                         </p>
-                        <p className="mt-1 font-serif text-lg text-grc-navy">
+                        <p className="mt-1 text-lg font-bold tabular-nums text-grc-navy">
                             {formatCurrency(budget.totalAllocated)}
                         </p>
                     </div>
                     <div>
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-grc-muted">
+                        <p className="text-xs font-bold text-grc-muted">
                             Spent
                         </p>
-                        <p className="mt-1 font-serif text-lg text-grc-navy">
+                        <p className="mt-1 text-lg font-bold tabular-nums text-grc-navy">
                             {formatCurrency(totalSpent)}
                         </p>
                     </div>
                     <div>
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-grc-muted">
+                        <p className="text-xs font-bold text-grc-muted">
                             Remaining
                         </p>
                         <p
-                            className={`mt-1 font-serif text-lg ${isOverBudget ? "text-[#C0392B]" : "text-[#1f8f98]"
+                            className={`mt-1 text-lg font-bold tabular-nums ${isOverBudget ? "text-grc-red" : "text-grc-teal-ink"
                                 }`}
                         >
                             {formatCurrency(remaining)}
@@ -66,8 +61,8 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
 
                 <div className="mb-5">
                     <div className="mb-1.5 flex items-center justify-between text-xs">
-                        <span className="text-grc-text">Overall Utilization</span>
-                        <span className="font-medium text-grc-navy">{utilizationPct}%</span>
+                        <span className="text-grc-text">Overall utilization</span>
+                        <span className="font-bold text-grc-navy tabular-nums">{utilizationPct}%</span>
                     </div>
                     <div
                         role="progressbar"
@@ -75,17 +70,18 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
                         aria-valuenow={utilizationPct}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        className="h-2 w-full overflow-hidden rounded-full bg-gray-100"
+                        className="h-2 w-full overflow-hidden rounded-full bg-grc-bg"
                     >
                         <div
-                            className={`h-full rounded-full ${isOverBudget ? "bg-[#C0392B]" : "bg-grc-teal"}`}
+                            className={`h-full rounded-full ${isOverBudget ? "bg-grc-red" : "bg-grc-teal"}`}
                             style={{ width: `${clampPercentage(utilizationPct)}%` }}
                         />
                     </div>
                 </div>
 
                 <ul className="space-y-2.5 text-xs">
-                    {budget.categories.map((category) => {
+                    {budget.categories.map((category, i) => {
+                        const color = CHART_COLORS[i % CHART_COLORS.length];
                         const pct = calculatePercentage(category.spent, category.allocated);
                         return (
                             <li key={category.id}>
@@ -93,20 +89,20 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
                                     <span className="flex items-center gap-2 text-grc-text">
                                         <span
                                             className="size-2.5 rounded-sm"
-                                            style={{ backgroundColor: category.color }}
+                                            style={{ backgroundColor: color }}
                                         />
                                         {category.label}
                                     </span>
-                                    <span className="text-grc-muted">
+                                    <span className="text-grc-muted tabular-nums">
                                         {formatCurrency(category.spent)} / {formatCurrency(category.allocated)}
                                     </span>
                                 </div>
-                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-grc-bg">
                                     <div
                                         className="h-full rounded-full"
                                         style={{
                                             width: `${clampPercentage(pct)}%`,
-                                            backgroundColor: category.color,
+                                            backgroundColor: color,
                                         }}
                                     />
                                 </div>
@@ -115,6 +111,6 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
                     })}
                 </ul>
             </div>
-        </section>
+        </Card>
     );
 }

@@ -40,7 +40,6 @@ export interface BudgetCategory {
     label: string;
     spent: number;
     allocated: number;
-    color: string;
 }
 
 export interface BudgetSummary {

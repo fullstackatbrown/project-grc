@@ -86,7 +86,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 
           {sections.map((section) => (
             <div key={section.title}>
-              <div className="px-7 pt-5 pb-2 text-[10px] tracking-widest text-grc-muted uppercase">
+              <div className="px-7 pt-5 pb-2 text-xs font-bold text-grc-muted">
                 {section.title}
               </div>
               <nav aria-label={section.title}>
@@ -99,7 +99,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center border-l-2 px-7 py-2.5 transition-colors ${active
-                          ? "border-grc-navy bg-grc-active font-semibold text-grc-navy"
+                          ? "border-grc-navy bg-grc-active font-bold text-grc-navy"
                           : "border-transparent text-grc-muted hover:border-grc-teal hover:bg-grc-hover hover:text-grc-navy"
                         }`}
                     >

@@ -11,12 +11,12 @@ export const navigationLinks: NavLink[] = [
     label: 'Members',
     href: '/members',
     children: [
-      {label: 'Current Members', href: '/members'},
+      {label: 'Current members', href: '/members'},
       {label: 'Apply', href: '/apply'},
     ],
   },
   {label: 'Insights', href: '/insights'},
-  {label: 'Contact Us', href: '/contact'},
+  {label: 'Contact us', href: '/contact'},
 ];
 
 export function isActive(pathname: string, href: string) {

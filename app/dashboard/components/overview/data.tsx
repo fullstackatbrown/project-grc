@@ -55,9 +55,9 @@ export const budgetSnapshot: BudgetSummary = {
     fiscalTerm: FISCAL_TERM,
     totalAllocated: 8500,
     categories: [
-        { id: "events", label: "Events & Catering", spent: 2150, allocated: 3000, color: "#1B3A6B" },
-        { id: "travel", label: "Client Travel & Site Visits", spent: 1420, allocated: 2500, color: "#2BB5C0" },
-        { id: "software", label: "Software & Research Tools", spent: 980, allocated: 1500, color: "#5B7DB1" },
-        { id: "recruiting", label: "Marketing & Recruiting", spent: 640, allocated: 1500, color: "#8E9AAF" },
+        { id: "events", label: "Events & Catering", spent: 2150, allocated: 3000 },
+        { id: "travel", label: "Client Travel & Site Visits", spent: 1420, allocated: 2500 },
+        { id: "software", label: "Software & Research Tools", spent: 980, allocated: 1500 },
+        { id: "recruiting", label: "Marketing & Recruiting", spent: 640, allocated: 1500 },
     ],
 };

@@ -1,8 +1,9 @@
 import Card from "../../components/Card";
+import EmptyState from "../../components/EmptyState";
 import type { Client } from "../data";
 
 const ROWS = [
-  { label: "Active", status: "active", dot: "bg-grc-teal", text: "text-grc-teal" },
+  { label: "Active", status: "active", dot: "bg-grc-teal", text: "text-grc-teal-ink" },
   { label: "Completed", status: "completed", dot: "bg-grc-navy", text: "text-grc-navy" },
   { label: "Pending", status: "pending", dot: "bg-grc-muted", text: "text-grc-muted" },
 ] as const;
@@ -13,15 +14,15 @@ export default function PortfolioHealth({ clients }: { clients: Client[] }) {
     : 0;
 
   return (
-    <Card title="Portfolio Health">
+    <Card title="Portfolio health">
       <div className="px-5 py-4">
         {clients.length === 0 ? (
-          <div className="py-6 text-center font-mono text-[13px] text-grc-muted">No clients yet</div>
+          <EmptyState>No clients yet.</EmptyState>
         ) : (
           <>
             <div className="mb-4">
-              <div className="mb-1.5 font-mono text-[10px] tracking-[0.12em] text-grc-muted uppercase">
-                Avg. project progress
+              <div className="mb-1.5 text-xs font-bold text-grc-muted">
+                Average project progress
               </div>
               <div className="flex items-center gap-2.5">
                 <div className="h-2.5 flex-1 overflow-hidden rounded bg-grc-surface">
@@ -30,7 +31,7 @@ export default function PortfolioHealth({ clients }: { clients: Client[] }) {
                     style={{ width: `${avgProgress}%` }}
                   />
                 </div>
-                <span className="min-w-9 font-mono text-[13px] font-medium text-grc-navy">
+                <span className="min-w-9 text-[13px] font-bold text-grc-navy tabular-nums">
                   {avgProgress}%
                 </span>
               </div>
@@ -41,11 +42,11 @@ export default function PortfolioHealth({ clients }: { clients: Client[] }) {
                   key={row.status}
                   className="flex items-center justify-between border-b border-grc-border py-2.5"
                 >
-                  <span className="flex items-center gap-2 text-[13.5px]">
+                  <span className="flex items-center gap-2 text-sm">
                     <span className={`size-2 rounded-full ${row.dot}`} aria-hidden="true" />
                     {row.label}
                   </span>
-                  <span className={`font-mono text-base font-semibold ${row.text}`}>
+                  <span className={`text-base font-bold tabular-nums ${row.text}`}>
                     {clients.filter((c) => c.status === row.status).length}
                   </span>
                 </li>

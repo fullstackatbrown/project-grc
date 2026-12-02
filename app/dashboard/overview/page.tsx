@@ -1,3 +1,4 @@
+import PageHeader from "../components/PageHeader";
 import { ActiveClientsCard } from "../components/overview/ActiveClientsCard";
 import { BudgetSnapshotCard } from "../components/overview/BudgetSnapshotCard";
 import { KpiGrid } from "../components/overview/KpiGrid";
@@ -30,12 +31,7 @@ export default function DashboardOverviewPage() {
 
   return (
     <>
-      <div className="mb-6">
-        <h1 className="font-serif text-2xl text-grc-navy sm:text-[28px]">Overview</h1>
-        <p className="mt-1 text-xs text-grc-muted">
-          Global Research and Consulting &mdash; Brown University &middot; {FISCAL_TERM}
-        </p>
-      </div>
+      <PageHeader title="Overview" description={`Global Research and Consulting, Brown University, ${FISCAL_TERM}`} />
 
       <KpiGrid metrics={kpiMetrics} />
 

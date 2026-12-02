@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { DashboardApiError } from "@/app/lib/api/client";
 import { transactionDate } from "@/app/lib/dashboard/derive";
 import {
@@ -17,6 +17,9 @@ import {
   type IncomeSource,
   type Transaction,
 } from "@/types/dashboard";
+import Button from "../../components/Button";
+import Field, { Input, LABEL, Select } from "../../components/Field";
+import Modal from "../../components/Modal";
 import { errorMessage } from "./api";
 import type { EventOption, TransactionInput } from "./types";
 
@@ -46,10 +49,6 @@ const API_FIELDS: Record<string, keyof FieldErrors> = {
   spentOn: "date",
 };
 
-const LABEL = "mb-1.5 block font-mono text-[10px] tracking-[0.12em] text-grc-muted uppercase";
-const FIELD =
-  "w-full rounded-[5px] border border-grc-border bg-grc-surface px-3 py-2.5 text-[14px] text-grc-text outline-none transition-colors placeholder:text-grc-muted/70 focus:border-grc-teal";
-
 function toFormState(transaction: Transaction | null): FormState {
   const blank: FormState = {
     kind: "expense",
@@ -75,7 +74,6 @@ function toFormState(transaction: Transaction | null): FormState {
 }
 
 export default function TransactionModal({ initial, events, onSave, onCancel }: TransactionModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [form, setForm] = useState<FormState>(() => toFormState(initial));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
@@ -86,11 +84,6 @@ export default function TransactionModal({ initial, events, onSave, onCancel }: 
   function close() {
     if (!saving) onCancel();
   }
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -162,46 +155,16 @@ export default function TransactionModal({ initial, events, onSave, onCancel }: 
       ? { "aria-invalid": true, "aria-describedby": `${id}-${field}-error` }
       : {};
 
-  const errorText = (field: keyof FieldErrors) =>
-    errors[field] && (
-      <div id={`${id}-${field}-error`} className="mt-1.5 text-xs text-grc-red first-letter:uppercase">
-        {errors[field]}
-      </div>
-    );
-
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={`${id}-title`}
-      onCancel={(event) => {
-        event.preventDefault();
-        close();
-      }}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) close();
-      }}
-      className="m-auto w-[480px] max-w-[95vw] rounded-[10px] border border-grc-border bg-white p-0 text-grc-text shadow-lg backdrop:bg-[#0f1623]/50 backdrop:backdrop-blur-[2px]"
-    >
-      <form onSubmit={handleSubmit} noValidate className="p-5 sm:p-8">
-        <h2
-          id={`${id}-title`}
-          className="m-0 mb-5.5 flex items-center gap-2.5 font-serif text-[24px] leading-tight font-semibold tracking-[0.01em] text-grc-navy"
-        >
-          {isEdit ? "Edit Transaction" : "Add Transaction"}
-          {isEdit && (
-            <span className="rounded-full bg-grc-teal px-2 py-0.5 font-sans text-[9px] font-semibold tracking-[0.06em] text-white uppercase">
-              Editing
-            </span>
-          )}
-        </h2>
-
-        <fieldset className="mb-3.5" disabled={isEdit}>
+    <Modal title={isEdit ? "Edit transaction" : "Add transaction"} onClose={close}>
+      <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+        <fieldset disabled={isEdit}>
           <legend className={LABEL}>Type{isEdit && " (can't change when editing)"}</legend>
-          <div className="grid grid-cols-2 gap-1 rounded-[5px] border border-grc-border bg-grc-surface p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-md border border-grc-border bg-grc-surface p-1">
             {(["expense", "income"] as const).map((kind) => (
               <label
                 key={kind}
-                className="cursor-pointer rounded-[3px] px-3 py-2 text-center text-[13px] text-grc-muted transition-colors has-checked:bg-grc-navy has-checked:font-medium has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-grc-teal has-disabled:cursor-not-allowed"
+                className="cursor-pointer rounded px-3 py-2 text-center text-[13px] text-grc-muted transition-colors has-checked:bg-grc-navy has-checked:font-bold has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-grc-teal-dark has-disabled:cursor-not-allowed"
               >
                 <input
                   type="radio"
@@ -217,65 +180,50 @@ export default function TransactionModal({ initial, events, onSave, onCancel }: 
           </div>
         </fieldset>
 
-        <div className="mb-3.5">
-          <label htmlFor={`${id}-description`} className={LABEL}>
-            Description
-          </label>
-          <input
+        <Field label="Description" htmlFor={`${id}-description`} error={errors.description}>
+          <Input
             id={`${id}-description`}
-            className={FIELD}
             value={form.description}
             onChange={(e) => update("description", e.target.value)}
-            placeholder={form.kind === "income" ? "Fundraiser Proceeds" : "Kickoff Catering"}
+            placeholder={form.kind === "income" ? "Fundraiser proceeds" : "Kickoff catering"}
             autoFocus
             {...errorProps("description")}
           />
-          {errorText("description")}
-        </div>
+        </Field>
 
-        <div className="mb-3.5 grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor={`${id}-amount`} className={LABEL}>
-              Amount ($)
-            </label>
-            <input
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Amount ($)" htmlFor={`${id}-amount`} error={errors.amount}>
+            <Input
               id={`${id}-amount`}
               type="number"
               inputMode="decimal"
               min={0.01}
               step={0.01}
-              className={FIELD}
               value={form.amount}
               onChange={(e) => update("amount", e.target.value)}
               placeholder="250.00"
               {...errorProps("amount")}
             />
-            {errorText("amount")}
-          </div>
-          <div>
-            <label htmlFor={`${id}-date`} className={LABEL}>
-              {form.kind === "income" ? "Received on" : "Spent on"}
-            </label>
-            <input
+          </Field>
+          <Field
+            label={form.kind === "income" ? "Received on" : "Spent on"}
+            htmlFor={`${id}-date`}
+            error={errors.date}
+          >
+            <Input
               id={`${id}-date`}
               type="date"
-              className={FIELD}
               value={form.date}
               onChange={(e) => update("date", e.target.value)}
               {...errorProps("date")}
             />
-            {errorText("date")}
-          </div>
+          </Field>
         </div>
 
         {form.kind === "income" ? (
-          <div className="mb-3.5">
-            <label htmlFor={`${id}-source`} className={LABEL}>
-              Source
-            </label>
-            <select
+          <Field label="Source" htmlFor={`${id}-source`}>
+            <Select
               id={`${id}-source`}
-              className={FIELD}
               value={form.source}
               onChange={(e) => update("source", e.target.value as IncomeSource)}
             >
@@ -284,17 +232,13 @@ export default function TransactionModal({ initial, events, onSave, onCancel }: 
                   {INCOME_SOURCE_LABELS[source]}
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </Field>
         ) : (
-          <div className="mb-3.5 grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor={`${id}-category`} className={LABEL}>
-                Category
-              </label>
-              <select
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Category" htmlFor={`${id}-category`}>
+              <Select
                 id={`${id}-category`}
-                className={FIELD}
                 value={form.category}
                 onChange={(e) => update("category", e.target.value as ExpenseCategory)}
               >
@@ -303,15 +247,11 @@ export default function TransactionModal({ initial, events, onSave, onCancel }: 
                     {EXPENSE_CATEGORY_LABELS[category]}
                   </option>
                 ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor={`${id}-event`} className={LABEL}>
-                Event (optional)
-              </label>
-              <select
+              </Select>
+            </Field>
+            <Field label="Event (optional)" htmlFor={`${id}-event`}>
+              <Select
                 id={`${id}-event`}
-                className={FIELD}
                 value={form.eventId}
                 onChange={(e) => update("eventId", e.target.value)}
               >
@@ -321,38 +261,29 @@ export default function TransactionModal({ initial, events, onSave, onCancel }: 
                     {event.name}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
           </div>
         )}
 
         {formError && (
           <div
             role="alert"
-            className="mt-4 rounded-[5px] border border-grc-red/30 bg-grc-red/5 px-3 py-2.5 text-xs text-grc-red first-letter:uppercase"
+            className="rounded-md border border-grc-red-border bg-grc-red-tint px-3 py-2.5 text-xs text-grc-red first-letter:uppercase"
           >
             {formError}
           </div>
         )}
 
-        <div className="mt-5.5 flex justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={close}
-            disabled={saving}
-            className="cursor-pointer rounded border border-grc-border bg-grc-surface px-5 py-2.5 text-[13px] text-grc-muted transition-colors enabled:hover:bg-grc-border disabled:cursor-not-allowed disabled:opacity-50"
-          >
+        <div className="flex justify-end gap-2.5 pt-2">
+          <Button variant="secondary" onClick={close} disabled={saving}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={saving}
-            className="cursor-pointer rounded bg-grc-navy px-5 py-2.5 text-[13px] font-medium text-white transition-colors enabled:hover:bg-[#15305a] disabled:cursor-wait disabled:opacity-70"
-          >
-            {saving ? "Saving…" : isEdit ? "Save Changes" : "Save"}
-          </button>
+          </Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? "Saving…" : isEdit ? "Save changes" : "Add transaction"}
+          </Button>
         </div>
       </form>
-    </dialog>
+    </Modal>
   );
 }

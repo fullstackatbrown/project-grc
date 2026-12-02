@@ -1,5 +1,7 @@
 import { formatCents, type Cents } from "@/types/dashboard";
+import Badge from "../../components/Badge";
 import Card from "../../components/Card";
+import EmptyState from "../../components/EmptyState";
 
 type BreakdownCardProps = {
   title: string;
@@ -17,22 +19,20 @@ export default function BreakdownCard({ title, badge, rows, barClassName, emptyT
       title={title}
       action={
         badge && (
-          <span className="rounded bg-grc-teal/10 px-2 py-0.5 text-[11px] whitespace-nowrap text-[#1f8f98]">
-            {badge}
-          </span>
+<Badge tone="teal">{badge}</Badge>
         )
       }
     >
       <div className="px-5 py-4">
         {rows.length === 0 ? (
-          <div className="py-6 text-center font-mono text-[13px] text-grc-muted">{emptyText}</div>
+          <EmptyState>{emptyText}</EmptyState>
         ) : (
           <ul className="space-y-3">
             {rows.map((row) => (
               <li key={row.label}>
                 <div className="mb-1 flex justify-between gap-3 text-[13px]">
                   <span>{row.label}</span>
-                  <span className="font-mono text-grc-muted">{formatCents(row.amount)}</span>
+                  <span className="text-grc-muted tabular-nums">{formatCents(row.amount)}</span>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-sm bg-grc-surface">
                   <div

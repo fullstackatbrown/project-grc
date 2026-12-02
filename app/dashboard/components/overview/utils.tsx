@@ -1,3 +1,4 @@
+import type { BadgeTone } from "../Badge";
 import type {
     BudgetSummary,
     ClientEngagement,
@@ -111,7 +112,7 @@ export function buildKpiMetrics(params: {
         },
         {
             id: "clients",
-            label: "Active Clients",
+            label: "Active clients",
             value: String(activeClientsCount),
             subtitle: "ongoing projects",
             href: "/dashboard/clients",
@@ -153,23 +154,23 @@ export function getKpiAccentClass(accent: KpiAccent): string {
     return KPI_ACCENT_STYLES[accent];
 }
 
-const CLIENT_STATUS_STYLES: Record<ClientStatus, string> = {
-    Active: "bg-grc-teal/10 text-[#1f8f98]",
-    "In Review": "bg-grc-navy/10 text-grc-navy",
-    Onboarding: "bg-[#5B7DB1]/15 text-grc-navy",
-    Paused: "bg-gray-100 text-grc-muted",
+const CLIENT_STATUS_TONES: Record<ClientStatus, BadgeTone> = {
+    Active: "teal",
+    "In Review": "navy",
+    Onboarding: "slate",
+    Paused: "muted",
 };
 
-export function getClientStatusClasses(status: ClientStatus): string {
-    return CLIENT_STATUS_STYLES[status];
+export function getClientStatusTone(status: ClientStatus): BadgeTone {
+    return CLIENT_STATUS_TONES[status];
 }
 
-const MILESTONE_STATUS_STYLES: Record<MilestoneStatus, string> = {
-    "Due Soon": "border border-red-200 bg-red-50 text-red-600",
-    Upcoming: "bg-grc-teal/10 text-[#1f8f98]",
-    Completed: "bg-gray-100 text-grc-muted",
+const MILESTONE_STATUS_TONES: Record<MilestoneStatus, BadgeTone> = {
+    "Due Soon": "red",
+    Upcoming: "teal",
+    Completed: "muted",
 };
 
-export function getMilestoneStatusClasses(status: MilestoneStatus): string {
-    return MILESTONE_STATUS_STYLES[status];
+export function getMilestoneStatusTone(status: MilestoneStatus): BadgeTone {
+    return MILESTONE_STATUS_TONES[status];
 }

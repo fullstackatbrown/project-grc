@@ -1,18 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import Button from "../../components/Button";
 import Card from "../../components/Card";
+import PageHeader from "../../components/PageHeader";
 import { EMPTY_CLIENT, initialClients, type Client, type ClientDraft } from "../data";
 import ClientModal from "./ClientModal";
 import ClientTable from "./ClientTable";
 import IndustryMix from "./IndustryMix";
 import PortfolioHealth from "./PortfolioHealth";
 
-// represents the client the modal is open for: a new one, an existing one, or none (closed).
 type ModalState = { mode: "add" } | { mode: "edit"; client: Client } | null;
 
 export default function ClientsView() {
-  // local state only (frontend skeleton)
   const [clients, setClients] = useState<Client[]>(initialClients);
   const [modal, setModal] = useState<ModalState>(null);
 
@@ -35,29 +35,13 @@ export default function ClientsView() {
 
   return (
     <>
-      <div className="mb-5 flex items-center gap-3">
-        <h1 className="m-0 font-serif text-[26px] leading-tight font-semibold tracking-[0.01em] text-grc-navy">
-          Clients
-        </h1>
-        <span
-          className="rounded-full bg-grc-teal px-2.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-white"
-          aria-label={`${clients.length} clients`}
-        >
-          {clients.length}
-        </span>
-      </div>
+      <PageHeader title="Clients" count={clients.length} countLabel={`${clients.length} clients`} />
 
       <Card
-        title="Client Portfolio"
+        title="Client portfolio"
         className="mb-5"
         action={
-          <button
-            type="button"
-            onClick={() => setModal({ mode: "add" })}
-            className="cursor-pointer rounded bg-grc-teal px-5.5 py-2.5 text-[13px] font-medium tracking-[0.02em] text-white transition-colors hover:bg-grc-teal-dark"
-          >
-            + Add Client
-          </button>
+          <Button onClick={() => setModal({ mode: "add" })}>Add client</Button>
         }
       >
         <ClientTable

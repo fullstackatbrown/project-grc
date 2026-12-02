@@ -16,7 +16,7 @@ export const ourPeople = {
   },
   roles: [
     {
-      title: "Executive Board",
+      title: "Executive board",
       description:
         "Duis quis nulla sed metus consequat viverra at vel dui. Etiam quis sagittis dolor, eros diam pulvinar vitae.",
     },
@@ -26,7 +26,7 @@ export const ourPeople = {
         "Aliquam consectetur velit ac vehicula placerat. Aliquam egestas leo quis odio accumsan, at dapibus elit.",
     },
     {
-      title: "Insights Analysts",
+      title: "Insights fellows",
       description:
         "Ut feugiat tellus eu eleifend faucibus. Phasellus venenatis aliquam velit, quis faucibus elit tempor id fusce.",
     },
