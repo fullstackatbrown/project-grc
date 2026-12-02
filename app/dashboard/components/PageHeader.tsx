@@ -16,7 +16,7 @@ export default function PageHeader({ title, count, countLabel, description, acti
           <h1 className="text-2xl font-bold tracking-tight text-grc-navy">{title}</h1>
           {count !== undefined && <CountBadge count={count} label={countLabel} />}
         </div>
-        {description && <p className="mt-1 text-sm text-grc-muted">{description}</p>}
+        {description && <p className="mt-1 text-sm text-grc-muted italic">{description}</p>}
       </div>
       {action}
     </div>

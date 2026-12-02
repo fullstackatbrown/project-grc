@@ -20,7 +20,7 @@ export default async function DashboardOverviewPage() {
 
   return (
     <>
-      <PageHeader title="Overview" description={`Global Research and Consulting, Brown University, ${term}`} />
+      <PageHeader title="Overview" description={term} />
 
       <KpiGrid metrics={kpiMetrics} />
 
