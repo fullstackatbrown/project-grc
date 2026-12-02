@@ -1,34 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import AccentLine from "../../components/AccentLine";
-import SpecularButton from "../../components/reactbits/SpecularButton";
+import BrandButton from "../../components/BrandButton";
+import Section from "../../components/Section";
+import SectionHeading from "../../components/SectionHeading";
 import { workWithGrc } from "../data";
 
 export default function WorkWithGrc() {
   const router = useRouter();
 
   return (
-    <section className="bg-[#efefef] p-10 md:p-25">
-      <div className="mx-auto grid w-[min(100%-32px,1200px)] gap-12 md:grid-cols-2 md:gap-16">
-        <div className="aspect-[4/3] bg-[#d9d9d9]" aria-hidden="true" />
-        <div>
-          <AccentLine color="#112F65" />
-          <h2>{workWithGrc.heading}</h2>
-          <p className="mb-10">{workWithGrc.body}</p>
-          <SpecularButton
-            size="md"
-            tint="#112F65"
-            tintOpacity={0.9}
-            textColor="#ffffff"
-            lineColor="#ffffff"
-            baseColor="#112F65"
-            onClick={() => router.push(workWithGrc.ctaHref)}
-          >
-            {workWithGrc.ctaLabel}
-          </SpecularButton>
-        </div>
+    <Section tone="surface" className="grid gap-12 md:grid-cols-2 md:gap-16">
+      <div className="aspect-[4/3] bg-grc-placeholder" aria-hidden="true" />
+      <div>
+        <SectionHeading accent="navy">{workWithGrc.heading}</SectionHeading>
+        <p className="mb-10">{workWithGrc.body}</p>
+        <BrandButton onClick={() => router.push(workWithGrc.ctaHref)}>{workWithGrc.ctaLabel}</BrandButton>
       </div>
-    </section>
+    </Section>
   );
 }

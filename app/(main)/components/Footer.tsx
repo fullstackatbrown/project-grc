@@ -1,5 +1,5 @@
 "use client";
-import SpecularButton from "./reactbits/SpecularButton";
+import BrandButton from "./BrandButton";
 import { useState, type SubmitEvent } from "react";
 
 export default function Footer() {
@@ -97,20 +97,11 @@ export default function Footer() {
                         maxLength={254}
                         disabled={isSubmitting}
                         placeholder="you@example.com"
-                        className="min-h-12 w-full flex-1 rounded-sm bg-white px-5 text-[16px] text-[#112F65] placeholder:text-[#687066] focus:outline-2 focus:outline-offset-2 focus:outline-white sm:max-w-md"
+                        className="min-h-12 w-full flex-1 rounded-sm bg-white px-5 text-[16px] text-grc-navy placeholder:text-grc-muted focus:outline-2 focus:outline-offset-2 focus:outline-white sm:max-w-md"
                     />
-                    <SpecularButton
-                        type="submit"
-                        size="md"
-                        tint="#112F65"
-                        tintOpacity={0.9}
-                        textColor="#ffffff"
-                        lineColor="#ffffff"
-                        baseColor="#112F65"
-                        disabled={isSubmitting}
-                    >
-                        {isSubmitting ? "Submitting…" : "Subscribe"}
-                    </SpecularButton>
+                    <BrandButton type="submit" disabled={isSubmitting}>
+                        {isSubmitting ? "Subscribing…" : "Subscribe"}
+                    </BrandButton>
                 </form>
 
                 <div className={message ? "mb-4 text-sm" : "sr-only"} role="status">

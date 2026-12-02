@@ -18,20 +18,20 @@ export const pastClients = Array.from({ length: 8 }, (_, i) => ({
 
 export const processSteps: { fall: Step[]; spring: Step[] } = {
   fall: [
-    { month: "September", title: "Introductory Meeting", subtitle: "with Project Lead & Team" },
-    { month: "September", title: "Research Kickoff", subtitle: "Scoping and literature review" },
-    { month: "October", title: "Data Collection", subtitle: "Interviews and analysis" },
-    { month: "October", title: "Midterm Check-in", subtitle: "with Client" },
-    { month: "November", title: "Drafting Recommendations", subtitle: "Internal review" },
-    { month: "December", title: "Final Presentation of Recommendations", subtitle: "to Client" },
+    { month: "September", title: "Introductory meeting", subtitle: "With project lead and team" },
+    { month: "September", title: "Research kickoff", subtitle: "Scoping and literature review" },
+    { month: "October", title: "Data collection", subtitle: "Interviews and analysis" },
+    { month: "October", title: "Midterm check-in", subtitle: "With client" },
+    { month: "November", title: "Drafting recommendations", subtitle: "Internal review" },
+    { month: "December", title: "Final presentation of recommendations", subtitle: "To client" },
   ],
   spring: [
-    { month: "February", title: "Introductory Meeting", subtitle: "with Project Lead & Team" },
-    { month: "February", title: "Project Scoping", subtitle: "Aligning on deliverables" },
+    { month: "February", title: "Introductory meeting", subtitle: "With project lead and team" },
+    { month: "February", title: "Project scoping", subtitle: "Aligning on deliverables" },
     { month: "March", title: "Fieldwork", subtitle: "Research and synthesis" },
-    { month: "March", title: "Midterm Check-in", subtitle: "with Client" },
-    { month: "April", title: "Report Writing", subtitle: "Peer review" },
-    { month: "May", title: "Final Presentation of Recommendations", subtitle: "to Client" },
+    { month: "March", title: "Midterm check-in", subtitle: "With client" },
+    { month: "April", title: "Report writing", subtitle: "Peer review" },
+    { month: "May", title: "Final presentation of recommendations", subtitle: "To client" },
   ],
 };
 

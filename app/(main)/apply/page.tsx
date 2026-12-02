@@ -1,133 +1,102 @@
 "use client";
-import AccentLine from "../components/AccentLine";
+
 import BigSectionBlock from "../components/BigSectionBlock";
+import BrandButton from "../components/BrandButton";
 import PageHeader from "../components/PageHeader";
-import SmallSectionBlock from "../components/SmallSectionBlock";
-import SpecularButton from "../components/reactbits/SpecularButton";
-import Timeline from "../components/Timeline"; 
 import QuestionAnswer from "../components/QuestionAnswer";
+import Section from "../components/Section";
+import SectionHeading from "../components/SectionHeading";
+import SmallSectionBlock from "../components/SmallSectionBlock";
+import Timeline from "../components/Timeline";
+import type { Accent } from "../components/AccentLine";
 
-export default function ApplyPage(){
+const APPLICATION_FORM_URL =
+    "https://docs.google.com/forms/d/e/1FAIpQLSfk9eXBnBSgxh62oKQs2_lX92V4CXZx5SoRkFKLxZLNFkf1Mg/viewform";
+
+const SMALL_DESCRIPTION =
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
+const BIG_DESCRIPTION =
+    "Proin id nisl at velit ornare luctus. Fusce nec tincidunt urna, quis condimentum mi. Curabitur eget scelerisque velit.";
+
+const WHY_GRC: Accent[] = ["steel", "navy", "maroon"];
+const WHAT_WE_LOOK_FOR: Accent[] = ["steel", "maroon", "navy", "brown"];
+
+const RECRUITMENT_STEPS = {
+    fall: [
+        { month: "September 10", title: "Student Activities Fair", subtitle: "Find us there" },
+        { month: "September 12–14", title: "Information sessions", subtitle: "Learn more about GRC" },
+        { month: "September 11–18", title: "Written application", subtitle: "Google Form on this website" },
+        { month: "September 14–18", title: "Volunteer events", subtitle: "Highly encouraged" },
+        { month: "Late September", title: "Interviews", subtitle: "Business attire recommended" },
+        { month: "Late September", title: "Final decisions sent", subtitle: "" },
+    ],
+    spring: [
+        { month: "Late January", title: "Application opens", subtitle: "" },
+        { month: "Late January", title: "Information sessions", subtitle: "Learn more about GRC" },
+        { month: "Late January", title: "Written application", subtitle: "Google Form on this website" },
+        { month: "January", title: "Volunteer events", subtitle: "Highly encouraged" },
+        { month: "January", title: "Interviews", subtitle: "Business attire recommended" },
+        { month: "February", title: "Final decisions sent", subtitle: "" },
+    ],
+};
+
+const FAQS = [
+    { question: "What is the application deadline?", answer: "The application deadline is typically in late September for the fall semester and late January for the spring semester." },
+    { question: "Do I need past experience?", answer: "Past experience is not required. Students from all backgrounds are welcome to apply!" },
+    { question: "What does the application entail?", answer: "The application consists of a resume section as well as a few short essays. Insight Fellows will also be required to submit a writing piece." },
+    { question: "How long does the application process take?", answer: "The application process typically takes 2-3 weeks from submission to final decision." },
+];
+
+export default function ApplyPage() {
     return (
-        <main className = "min-h-screen w-full">
-            <PageHeader headerTitle = "Apply!" />
-            <section className = "px-6 py-16 sm:px-10 md:px-16 lg:px-24 lg:py-25">
-                <AccentLine color = "#112F65" /> 
-                <h2> Why GRC? </h2>
-                <div className = "mt-12 md:mt-[70px] grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <SmallSectionBlock
-                        title = "Lorem Ipsum"
-                        description = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-                        color = "#327894"
-                    />
-                    <SmallSectionBlock
-                        title = "Lorem Ipsum"
-                        description = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-                        color = "#112F65"
-                    />
-                    <SmallSectionBlock
-                        title = "Lorem Ipsum"
-                        description = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-                        color = "#711A35"
-                    />
-                </div>
+        <main className="min-h-screen w-full">
+            <PageHeader headerTitle="Apply" />
 
-            </section>
-
-            <section className = "bg-[#F5F5F5]" >
-            <div className = "px-6 py-16 sm:px-10 md:px-16 lg:px-24 lg:py-25">
-                <AccentLine color = "#711A35" />
-                <h2> What We Look For </h2>
-                <div className = "mt-12 md:mt-[70px] grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <BigSectionBlock
-                        title = "Lorem Ipsum"
-                        description = "Proin id nisl at velit ornare luctus. Fusce nec tincidunt urna, quis condimentum mi. Curabitur eget scelerisque velit."
-                        color = "#327894"
-                        />
-                    <BigSectionBlock
-                        title = "Lorem Ipsum"
-                        description = "Proin id nisl at velit ornare luctus. Fusce nec tincidunt urna, quis condimentum mi. Curabitur eget scelerisque velit."
-                        color = "#711A35"
-                        />
-                    <BigSectionBlock
-                        title = "Lorem Ipsum"
-                        description = "Proin id nisl at velit ornare luctus. Fusce nec tincidunt urna, quis condimentum mi. Curabitur eget scelerisque velit."
-                        color = "#112F65"
-                        />
-                    <BigSectionBlock
-                        title = "Lorem Ipsum"
-                        description = "Proin id nisl at velit ornare luctus. Fusce nec tincidunt urna, quis condimentum mi. Curabitur eget scelerisque velit."
-                        color = "#4E3629"
-                        />
+            <Section>
+                <SectionHeading accent="navy">Why GRC?</SectionHeading>
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                    {WHY_GRC.map((accent, i) => (
+                        <SmallSectionBlock key={i} title="Lorem ipsum" description={SMALL_DESCRIPTION} accent={accent} />
+                    ))}
                 </div>
+            </Section>
+
+            <Section tone="surface">
+                <SectionHeading accent="maroon">What we look for</SectionHeading>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    {WHAT_WE_LOOK_FOR.map((accent, i) => (
+                        <BigSectionBlock key={i} title="Lorem ipsum" description={BIG_DESCRIPTION} accent={accent} />
+                    ))}
+                </div>
+            </Section>
+
+            <div className="py-16 lg:py-24">
+                <Timeline steps={RECRUITMENT_STEPS} title="Recruitment timeline" accent="brown" />
             </div>
-            </section>
 
-            <section>
-                    <div className = "py-16 lg:py-25">
-                        <Timeline steps = {{
-                            fall: [
-                                { month: "September 10", title: "Students Activity Fair", subtitle: "Find us there!" },
-                                { month: "September 12 - 14", title: "Information Sessions", subtitle: "Learn more about GRC" },
-                                { month: "September 11th-18th", title: "Written Application", subtitle: "Google Form Available On Website" },
-                                { month: "September 14th-18th", title: "Volunteer Events", subtitle: "Highly encouraged"},
-                                { month: "Late September", title: "Interviews", subtitle: "Business Attire Recommended" },
-                                { month: "Late September", title: "Final Decisions Sent Out", subtitle: "" },
-                            ],
-                            spring: [
-                               { month: "Late January", title: "Application Opens", subtitle: "" },
-                                { month: "Late January", title: "Information Sessions", subtitle: "Learn more about GRC" },
-                                { month: "Late January", title: "Written Application", subtitle: "Google Form Available On Website" },
-                                { month: "January", title: "Volunteer Events", subtitle: "Highly encouraged" },
-                                { month: "January", title: "Interviews", subtitle: "Business Attire Recommended" },
-                                { month: "February", title: "Final Decisions Sent Out", subtitle: ""},
-                            ]
-                        }} title = "Recruitment Timeline" color = "#4E3629" />
-                            
-                    </div>
-
-            </section>
-
-
-            <section className = "bg-[#F5F5F5]">
-                <div className = "px-6 py-16 sm:px-10 md:px-16 lg:px-24 lg:py-25">
-                    <div>
-                        <AccentLine color = "#112F65"/>
-                        <h2> Application Information </h2>
-                        <div className = "mt-[70px] max-w-[935px] min-h-[400px]  md:min-h-[500px] bg-[#FFFFFF] px-6 mx-auto flex flex-col items-center justify-center gap-12 md:gap-16">
-                            <p className = "w-full text-center max-w-[703px]"> 
-                                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 
-                            </p>
-                            <SpecularButton className = "p-4"
-                            size="lg"
-                            tint="#112F65"
-                            tintOpacity={0.9}
-                            textColor="#ffffff"
-                            lineColor="#ffffff"
-                            baseColor="#112F65"
-                            onClick={() => 
-                                window.open("https://docs.google.com/forms/d/e/1FAIpQLSfk9eXBnBSgxh62oKQs2_lX92V4CXZx5SoRkFKLxZLNFkf1Mg/viewform", "_blank", "noopener,noreferrer")}
-                        >
-                            {"Apply Now!"}
-                        </SpecularButton>
-                        </div>
-                     </div>
+            <Section tone="surface">
+                <SectionHeading accent="navy">Application information</SectionHeading>
+                <div className="mx-auto flex min-h-[400px] max-w-[935px] flex-col items-center justify-center gap-12 bg-white px-6 md:min-h-[500px] md:gap-16">
+                    <p className="w-full max-w-[703px] text-center">
+                        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                    </p>
+                    <BrandButton
+                        size="lg"
+                        onClick={() => window.open(APPLICATION_FORM_URL, "_blank", "noopener,noreferrer")}
+                    >
+                        Apply now
+                    </BrandButton>
                 </div>
+            </Section>
 
-            </section>
-
-            <section className = "px-6 py-16 sm:px-10 md:px-16 lg:px-24 lg:py-25">
-                <AccentLine color = "#711A35" />
-                <h2> Frequently Asked Questions </h2>
-                <div className = "mt-[70px] space-y-4">
-                    <QuestionAnswer question = "What is the application deadline?" answer = "The application deadline is typically in late September for the fall semester and late January for the spring semester." />
-                    <QuestionAnswer question = "Do I need past experience?" answer = "Past experience is not required. Students from all backgrounds are welcome to apply!" />
-                    <QuestionAnswer question = "What does the application entail?" answer = "The application consists of a resume section as well as a few short essays. Insight Fellows will also be required to submit a writing piece." />
-                    <QuestionAnswer question = "How long does the application process take?" answer = "The application process typically takes 2-3 weeks from submission to final decision." />
+            <Section>
+                <SectionHeading accent="maroon">Frequently asked questions</SectionHeading>
+                <div className="space-y-4">
+                    {FAQS.map((faq) => (
+                        <QuestionAnswer key={faq.question} question={faq.question} answer={faq.answer} />
+                    ))}
                 </div>
-            </section>
-
+            </Section>
         </main>
-    )
+    );
 }
-

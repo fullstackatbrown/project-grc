@@ -1,6 +1,7 @@
 import MemberCard from "../components/MemberCard";
 import { getAllMembers } from "@/app/lib/members";
-import AccentLine from "../components/AccentLine";
+import Section from "../components/Section";
+import SectionHeading from "../components/SectionHeading";
 import PageHeader from "../components/PageHeader";
 
 interface Member {
@@ -22,7 +23,6 @@ interface Member {
 export default async function Members() {
   const members: Member[] = await getAllMembers();
 
-  // Separate members into their respective categories
   const executiveKeywords = ["vp", "president", "executive"];
   const analystKeywords = ["consultant", "consulting", "analyst"];
   const insightsKeywords = ["insights"];
@@ -45,82 +45,31 @@ export default async function Members() {
     )
   );
 
+  const groups = [
+    { title: "Executive board", accent: "navy", tone: "white", members: executiveBoard },
+    { title: "Analysts", accent: "maroon", tone: "surface", members: analysts },
+    { title: "Insights fellows", accent: "navy", tone: "white", members: insightsFellows },
+  ] as const;
+
   return (
     <main>
-      {/* Page Header */}
-      <PageHeader headerTitle="Our Members" />
-
-      {/* Section 1: Executive Board */}
-      <section className="px-6 py-12 sm:px-10 lg:px-16">
-        <h2 className="mb-2 text-center text-2xl font-semibold">
-          Executive Board
-        </h2>
-
-        <div className="mb-10 flex justify-center">
-          <AccentLine color="#112F65" />
-        </div>
-
-        <div className="mx-auto grid max-w-5xl grid-cols-1 justify-items-center gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {executiveBoard.map(member => (
-            <div key={member.id} className="w-full">
+      <PageHeader headerTitle="Our members" />
+      {groups.map((group) => (
+        <Section key={group.title} tone={group.tone}>
+          <SectionHeading accent={group.accent} align="center">{group.title}</SectionHeading>
+          <div className="grid grid-cols-1 justify-items-center gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {group.members.map((member) => (
               <MemberCard
+                key={member.id}
                 id={member.id}
                 slug={member.slug}
                 title={member.title}
                 metadata={member.metadata}
               />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Section 2: Analysts */}
-      <section className="border-y border-gray-200 bg-gray-100 px-6 py-12 sm:px-10 lg:px-16">
-        <h2 className="mb-2 text-center text-2xl font-semibold">
-          Analysts
-        </h2>
-
-        <div className="mb-10 flex justify-center">
-          <AccentLine color="#7D2949" />
-        </div>
-
-        <div className="mx-auto grid max-w-5xl grid-cols-1 justify-items-center gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {analysts.map(member => (
-            <div key={member.id} className="w-full">
-              <MemberCard
-                id={member.id}
-                slug={member.slug}
-                title={member.title}
-                metadata={member.metadata}
-              />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Section 3: Insights Fellows */}
-      <section className="px-6 py-12 sm:px-10 lg:px-16">
-        <h2 className="mb-2 text-center text-2xl font-semibold">
-          Insights Fellows
-        </h2>
-
-        <div className="mb-10 flex justify-center">
-          <AccentLine color="#112F65" />
-        </div>
-
-        <div className="mx-auto grid max-w-5xl grid-cols-1 justify-items-center gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {insightsFellows.map(member => (
-            <div key={member.id} className="w-full">
-              <MemberCard
-                id={member.id}
-                slug={member.slug}
-                title={member.title}
-                metadata={member.metadata}
-              />
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </Section>
+      ))}
     </main>
   );
 }

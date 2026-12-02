@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import type { Client } from "@/types/client";
-import AccentLine from "../../components/AccentLine";
+import { CONTAINER } from "../../components/Section";
+import SectionHeading from "../../components/SectionHeading";
 import LogoLoop, { type LogoItem } from "../../components/reactbits/LogoLoop";
 import { pastClients } from "../data";
 
@@ -12,7 +13,7 @@ function toLogoItem(client: Client): LogoItem {
   if (!image?.url) {
     return {
       node: (
-        <div className="flex size-[200px] items-center justify-center rounded-2xl bg-[#d9d9d9] p-6 text-center font-medium text-[#112F65]">
+        <div className="flex size-[200px] items-center justify-center rounded-2xl bg-grc-placeholder p-6 text-center font-bold text-grc-navy">
           {client.title}
         </div>
       ),
@@ -22,7 +23,7 @@ function toLogoItem(client: Client): LogoItem {
 
   return {
     node: (
-      <div className="relative size-[200px] overflow-hidden rounded-2xl border border-[#e5e5e5] bg-white p-6">
+      <div className="relative size-[200px] overflow-hidden rounded-2xl border border-grc-border bg-white p-6">
         <div className="relative size-full">
           <Image
             src={image.url}
@@ -40,7 +41,7 @@ function toLogoItem(client: Client): LogoItem {
 
 const placeholderLogos: LogoItem[] = pastClients.map((client) => ({
   node: (
-    <div className="size-[200px] rounded-2xl bg-[#d9d9d9]">
+    <div className="size-[200px] rounded-2xl bg-grc-placeholder">
       <span className="sr-only">{client.name}</span>
     </div>
   ),
@@ -51,10 +52,9 @@ export default function PastClients({ clients }: { clients: Client[] }) {
   const logos = clients.length > 0 ? clients.map(toLogoItem) : placeholderLogos;
 
   return (
-    <section className="overflow-hidden py-24">
-      <div className="mx-auto flex w-[min(100%-32px,1200px)] flex-col items-center text-center">
-        <AccentLine color="#112F65" />
-        <h2>Past Clients</h2>
+    <section className="overflow-hidden py-16 lg:py-24">
+      <div className={CONTAINER}>
+        <SectionHeading accent="navy" align="center">Past clients</SectionHeading>
       </div>
       <LogoLoop
         logos={logos}

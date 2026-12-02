@@ -1,6 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { navigationLinks } from "../lib/navigation";
+import Section from "../(main)/components/Section";
+import SectionHeading from "../(main)/components/SectionHeading";
+import ArrowLinks from "../(main)/home/components/ArrowLinks";
 
 // Temporary destinations until the team adds each page's actual content.
 // Explicit routes such as app/clients/page.tsx take priority over this route.
@@ -20,11 +22,12 @@ export default async function SectionPreview({
   if (!page) notFound();
 
   return (
-    <main className="site-preview">
-      <p className="eyebrow">Brown Global Research &amp; Consulting</p>
-      <h1>{page.label}</h1>
-      <p className="preview-copy">This page is being built. Please check back soon.</p>
-      <Link href="/">Return to Homepage</Link>
+    <main className="site flex flex-1 flex-col">
+      <Section>
+        <SectionHeading accent="navy">{page.label}</SectionHeading>
+        <p className="max-w-[450px]">This page is being built. Check back soon.</p>
+        <ArrowLinks links={[{ label: "Go to the homepage", href: "/" }]} />
+      </Section>
     </main>
   );
 }

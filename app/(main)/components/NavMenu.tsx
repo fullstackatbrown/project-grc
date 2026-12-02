@@ -7,8 +7,8 @@ import { isActive, type NavLink } from "../../lib/navigation";
 
 const item =
     "relative whitespace-nowrap py-2 text-lg font-light tracking-[0.03em] md:py-0 md:text-xl " +
-    "hover:text-brand aria-[current=page]:text-brand " +
-    "after:absolute after:-inset-x-1.5 after:-bottom-1 after:h-[3px] after:rounded-sm after:bg-brand-accent " +
+    "hover:text-grc-teal-dark aria-[current=page]:text-grc-teal-dark " +
+    "after:absolute after:-inset-x-1.5 after:-bottom-1 after:h-[3px] after:rounded-sm after:bg-grc-teal-light " +
     "after:opacity-0 hover:after:opacity-100 aria-[current=page]:after:opacity-100";
 
 export default function NavMenu({
@@ -46,7 +46,7 @@ export default function NavMenu({
 
             <div
                 id="primary-menu"
-                className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-t border-line bg-white px-4 py-4 md:static md:ms-auto md:flex md:flex-row md:items-center md:gap-6 md:border-0 md:p-0 lg:gap-9`}
+                className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-t border-grc-border bg-white px-4 py-4 md:static md:ms-auto md:flex md:flex-row md:items-center md:gap-6 md:border-0 md:p-0 lg:gap-9`}
             >
                 {links.map((link) => {
                     const current = isActive(pathname, link.href) ? "page" : undefined;
@@ -74,13 +74,13 @@ export default function NavMenu({
                             <div
                                 id={`${link.href.slice(1)}-menu`}
                                 hidden={open !== link.href}
-                                className="flex flex-col pl-4 md:absolute md:top-full md:right-0 md:mt-3 md:w-48 md:border md:border-line md:bg-white md:p-1.5"
+                                className="flex flex-col pl-4 md:absolute md:top-full md:right-0 md:mt-3 md:w-48 md:border md:border-grc-border md:bg-white md:p-1.5"
                             >
                                 {link.children.map((child) => (
                                     <Link
                                         key={child.href}
                                         href={child.href}
-                                        className="px-3 py-2.5 font-light hover:bg-brand-tint hover:text-brand aria-[current=page]:text-brand"
+                                        className="px-3 py-2.5 font-light hover:bg-grc-teal-tint hover:text-grc-teal-dark aria-[current=page]:text-grc-teal-dark"
                                         aria-current={pathname === child.href ? "page" : undefined}
                                         onClick={close}
                                     >

@@ -28,7 +28,7 @@ export default function MemberCard({
   return (
     <div className="group relative mx-auto w-full max-w-[320px]">
       {/* Member Headshot */}
-      <div className="relative aspect-[9/10] w-full overflow-hidden bg-[#737373] shadow-md">
+      <div className="relative aspect-[9/10] w-full overflow-hidden bg-grc-placeholder shadow-md">
         {imageUrl ? (
           <Image
             src={imageUrl}
@@ -38,23 +38,23 @@ export default function MemberCard({
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-white">
-            No Image Available
+          <div className="flex h-full items-center justify-center text-grc-muted">
+            No photo yet
           </div>
         )}
       </div>
 
       {/* Member Information */}
       <div className="absolute bottom-2 right-2 z-10 w-[75%] bg-white px-3 py-2 text-center shadow-md">
-        <h3 className="text-sm font-bold leading-tight text-black">
+        <h3 className="text-sm font-bold leading-tight tracking-normal text-grc-text">
           {title}
         </h3>
 
-        <p className="text-xs leading-tight text-gray-800">
+        <p className="text-xs leading-tight font-normal tracking-normal text-grc-text">
           {metadata.role}
         </p>
 
-        <p className="text-[10px] italic leading-tight text-gray-500">
+        <p className="text-[10px] leading-tight font-normal tracking-normal text-grc-muted italic">
           {metadata.year ?? "Year unavailable"}
         </p>
       </div>

@@ -1,19 +1,18 @@
+import { ACCENT_BG, type Accent } from "./AccentLine";
+
 interface SmallSectionBlockProps {
     title: string;
-    color: string;
+    accent: Accent;
     description: string;
 }
 
-export default function SmallSectionBlock({title, color, description}: SmallSectionBlockProps) {
+export default function SmallSectionBlock({ title, accent, description }: SmallSectionBlockProps) {
     return (
-    <div className = "w-full ">
-        <div className = "w-full min-h-[200px] flex items-center justify-center" style = {{ backgroundColor: color }}>
-            <h3 className = "text-white"> {title} </h3>
+        <div className="w-full">
+            <div className={`flex min-h-[200px] w-full items-center justify-center ${ACCENT_BG[accent]}`}>
+                <h3 className="text-white">{title}</h3>
+            </div>
+            <p className="mt-10">{description}</p>
         </div>
-
-        <div className = "w-full mt-10">
-            <p> {description} </p>
-         </div>
-    </div>
-    )
+    );
 }

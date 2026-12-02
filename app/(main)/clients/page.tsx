@@ -10,7 +10,7 @@ export default async function ClientsPage() {
 
   return (
     <main>
-      <PageHeader headerTitle="Our Clients" />
+      <PageHeader headerTitle="Our clients" />
       <WorkWithGrc />
       <PastClients clients={clients} />
       <OurProcess />
