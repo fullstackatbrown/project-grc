@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import BrandButton from "./BrandButton";
 import SectionHeading from "./SectionHeading";
@@ -112,7 +112,7 @@ export default function Timeline({ steps, title, accent }: TimelineProps) {
       if (!raf) raf = requestAnimationFrame(apply);
     };
     const measure = () => {
-      maxShift = Math.max(0, track.scrollWidth - sticky.clientWidth);
+      maxShift = Math.max(0, track.offsetLeft + track.offsetWidth - sticky.clientWidth);
       section.style.height = `${sticky.offsetHeight + maxShift}px`;
       schedule();
     };
@@ -160,39 +160,37 @@ export default function Timeline({ steps, title, accent }: TimelineProps) {
         style={{ top: NAVBAR_HEIGHT }}
       >
         <Header semester={semester} onChange={setSemester} title={title} accent={accent} />
-        <div className="relative mt-12 h-[320px]">
+        <div className="relative mt-12" style={{ paddingLeft: GUTTER }}>
           <div
             ref={trackRef}
-            className="absolute inset-y-0 left-0 flex will-change-transform"
-            style={{ paddingLeft: GUTTER, paddingRight: 80 }}
+            className="grid w-max will-change-transform"
+            style={{
+              gridTemplateColumns: `repeat(${steps[semester]?.length ?? 0}, ${STEP_WIDTH}px)`,
+              gridTemplateRows: "auto 16px auto",
+              paddingRight: 80,
+            }}
           >
-            <div className="absolute inset-x-0 top-1/2 h-0.5 bg-grc-navy" />
+            <div className="relative" style={{ gridColumn: "1 / -1", gridRow: 2 }}>
+              <div className="absolute -inset-x-[100vw] top-1/2 h-0.5 -translate-y-1/2 bg-grc-navy" />
+            </div>
             {steps[semester]?.map((step, i) => {
               const above = i % 2 === 0;
               return (
-                <div
-                  key={step.title}
-                  className="relative h-full shrink-0"
-                  style={{ width: STEP_WIDTH }}
-                >
-                  <span className="absolute left-0 top-1/2 size-4 -translate-y-1/2 rounded-full bg-grc-navy" />
+                <Fragment key={step.title}>
                   <div
-                    className={`absolute left-[7px] w-px bg-grc-navy ${
-                      above ? "bottom-1/2 h-12" : "top-1/2 h-12"
-                    }`}
-                  />
-                  <div
-                    className={`absolute left-0 w-[260px] ${
-                      above ? "bottom-[calc(50%+3rem)]" : "top-[calc(50%+3rem)]"
-                    }`}
+                    className={`relative w-[260px] ${above ? "self-end pb-12" : "pt-12"}`}
+                    style={{ gridColumn: i + 1, gridRow: above ? 1 : 3 }}
                   >
-                    <p className="mb-2 text-sm font-bold text-grc-teal-dark">
-                      {step.month}
-                    </p>
+                    <div className={`absolute left-[7px] h-12 w-px bg-grc-navy ${above ? "bottom-0" : "top-0"}`} />
+                    <p className="mb-2 text-sm font-bold text-grc-teal-dark">{step.month}</p>
                     <h3 className="mb-2">{step.title}</h3>
                     <p className="text-grc-muted">{step.subtitle}</p>
                   </div>
-                </div>
+                  <span
+                    className="relative size-4 rounded-full bg-grc-navy"
+                    style={{ gridColumn: i + 1, gridRow: 2 }}
+                  />
+                </Fragment>
               );
             })}
           </div>
