@@ -39,7 +39,6 @@ export interface BudgetCategory {
 }
 
 export interface BudgetSummary {
-    fiscalTerm: string;
     totalAllocated: number;
     categories: BudgetCategory[];
 }

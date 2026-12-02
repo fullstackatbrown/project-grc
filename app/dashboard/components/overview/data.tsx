@@ -52,7 +52,6 @@ export const upcomingMilestones: Milestone[] = [
 ];
 
 export const budgetSnapshot: BudgetSummary = {
-    fiscalTerm: FISCAL_TERM,
     totalAllocated: 8500,
     categories: [
         { id: "events", label: "Events & Catering", spent: 2150, allocated: 3000 },

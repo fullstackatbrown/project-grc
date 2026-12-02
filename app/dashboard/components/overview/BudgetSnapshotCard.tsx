@@ -1,4 +1,3 @@
-import Badge from "../Badge";
 import Card from "../Card";
 import CardLink from "../CardLink";
 import { CHART_COLORS } from "../chartColors";
@@ -20,12 +19,7 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
     return (
         <Card
             title="Budget snapshot"
-            action={
-                <div className="flex items-center gap-3">
-                    <Badge tone="teal">{budget.fiscalTerm}</Badge>
-                    <CardLink href="/dashboard/finances">View all</CardLink>
-                </div>
-            }
+            action={<CardLink href="/dashboard/finances">View all</CardLink>}
         >
 
             <div className="p-5">
