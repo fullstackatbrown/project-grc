@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { EventStatus, EventType, EventId, MemberId } from "@/types/dashboard";
 
 import { EVENT_TYPES } from "@/types/dashboard/event";
+import { MEMBER_ROLE_LABELS } from "@/types/dashboard/labels";
 
 import {
   eventStatus,
@@ -272,7 +273,7 @@ export default function DashboardEventsPage() {
                         </div>
                         <div>
                           <p className="text-sm font-bold">{member.name}</p>
-                          <p className="mt-0.5 text-xs text-grc-muted">{member.role}</p>
+                          <p className="mt-0.5 text-xs text-grc-muted">{MEMBER_ROLE_LABELS[member.role]}</p>
                         </div>
                       </div>
                       <span aria-label={`${member.eventsAttended} events attended`}>
@@ -440,7 +441,7 @@ export default function DashboardEventsPage() {
               >
                 <div>
                   <p className="text-sm font-bold">{member.name}</p>
-                  <p className="text-xs text-grc-muted">{member.role}</p>
+                  <p className="text-xs text-grc-muted">{MEMBER_ROLE_LABELS[member.role]}</p>
                 </div>
                 <input
                   type="checkbox"
