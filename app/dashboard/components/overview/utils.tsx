@@ -1,12 +1,9 @@
 import type {
     BudgetSummary,
-    ClientEngagement,
     ClientStatus,
     KpiAccent,
     KpiMetric,
-    Milestone,
     MilestoneStatus,
-    RecentEvent,
 } from "./types";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
@@ -31,11 +28,12 @@ export function formatCurrency(amount: number): string {
  */
 export function formatCompactCurrency(amount: number): string {
     if (Math.abs(amount) >= 1000) {
-        const inThousands = amount / 1000;
+        const inThousands = Math.abs(amount) / 1000;
         const formatted = Number.isInteger(inThousands)
             ? inThousands.toFixed(0)
             : inThousands.toFixed(1);
-        return `$${formatted}k`;
+        // A real balance can be negative: "-$1.2k", not "$-1.2k".
+        return `${amount < 0 ? "-" : ""}$${formatted}k`;
     }
     return formatCurrency(amount);
 }
@@ -49,6 +47,19 @@ export function formatDisplayDate(isoDate: string): string {
     return dateFormatter.format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+const monthFormatter = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+});
+
+/** "2027-03" -> "Mar 2027". */
+export function formatMonth(yearMonth: string): string {
+    const [year, month] = yearMonth.split("-").map(Number);
+    if (!year || !month) return yearMonth;
+    return monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
 export function calculatePercentage(part: number, total: number): number {
     if (total <= 0) return 0;
     return Math.round((part / total) * 100);
@@ -60,8 +71,10 @@ export function clampPercentage(pct: number): number {
 
 export function summarizeBudget(budget: BudgetSummary) {
     const totalSpent = budget.categories.reduce((sum, item) => sum + item.spent, 0);
-    const remaining = budget.totalAllocated - totalSpent;
-    const utilizationPct = calculatePercentage(totalSpent, budget.totalAllocated);
+    const remaining = budget.income - totalSpent;
+    // Share of the income spent; spending with no income at all counts as fully used.
+    const utilizationPct =
+        budget.income > 0 ? calculatePercentage(totalSpent, budget.income) : totalSpent > 0 ? 100 : 0;
 
     return {
         totalSpent,
@@ -73,24 +86,22 @@ export function summarizeBudget(budget: BudgetSummary) {
 
 export function buildKpiMetrics(params: {
     memberCount: number;
-    events: RecentEvent[];
-    clients: ClientEngagement[];
+    eventCount: number;
+    activeClientsCount: number;
     treasuryBalance: number;
     industryCount: number;
-    milestones: Milestone[];
+    milestoneCount: number;
     fiscalTerm: string;
 }): KpiMetric[] {
     const {
         memberCount,
-        events,
-        clients,
+        eventCount,
+        activeClientsCount,
         treasuryBalance,
         industryCount,
-        milestones,
+        milestoneCount,
         fiscalTerm,
     } = params;
-
-    const activeClientsCount = clients.filter((c) => c.status === "Active").length;
 
     return [
         {
@@ -104,7 +115,7 @@ export function buildKpiMetrics(params: {
         {
             id: "events",
             label: "Events",
-            value: String(events.length),
+            value: String(eventCount),
             subtitle: "this semester",
             href: "/dashboard/events",
             accent: "teal",
@@ -136,7 +147,7 @@ export function buildKpiMetrics(params: {
         {
             id: "milestones",
             label: "Milestones",
-            value: String(milestones.length),
+            value: String(milestoneCount),
             subtitle: "in timeline",
             href: "/dashboard/milestones",
             accent: "teal",
@@ -165,9 +176,9 @@ export function getClientStatusClasses(status: ClientStatus): string {
 }
 
 const MILESTONE_STATUS_STYLES: Record<MilestoneStatus, string> = {
+    Overdue: "bg-red-600 text-white",
     "Due Soon": "border border-red-200 bg-red-50 text-red-600",
     Upcoming: "bg-grc-teal/10 text-[#1f8f98]",
-    Completed: "bg-gray-100 text-grc-muted",
 };
 
 export function getMilestoneStatusClasses(status: MilestoneStatus): string {

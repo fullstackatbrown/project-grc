@@ -29,10 +29,37 @@ function memberRoleFromCsv(value: string): MemberBody["role"] {
   return "general_member";
 }
 
+type MemberForm = {
+  name: string;
+  email: string;
+  role: MemberBody["role"];
+  /** Kept as text so the input can be empty while typing. */
+  classYear: string;
+  status: NonNullable<MemberBody["status"]>;
+};
+
+const EMPTY_MEMBER_FORM: MemberForm = { name: "", email: "", role: "general_member", classYear: "", status: "active" };
+
+const LABEL = "mb-1 block text-sm font-medium text-gray-700";
+const FIELD =
+  "w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-[#2BB5C0] focus:ring-1 focus:ring-[#2BB5C0]";
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+function apiErrorText(err: unknown, fallback: string): string {
+  if (!(err instanceof DashboardApiError)) return fallback;
+  return err.fields ? Object.values(err.fields).join(". ") : err.message;
+}
+
 export default function DashboardMembersPage() {
   const [members, setMembers] = useState<MemberView[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [form, setForm] = useState<MemberForm>(EMPTY_MEMBER_FORM);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const refresh = useCallback(async () => {
     const memberList = await dashboardApi.members.list();
@@ -121,6 +148,50 @@ export default function DashboardMembersPage() {
     return `Imported ${imported} member(s).\nColumns detected: ${columns.join(", ")}.${failureNote}`;
   }
 
+  function updateForm<K extends keyof MemberForm>(key: K, value: MemberForm[K]) {
+    setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  function handleOpenAdd() {
+    setForm(EMPTY_MEMBER_FORM);
+    setFormError(null);
+    setShowAddModal(true);
+  }
+
+  async function handleAddMember(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSaving(true);
+    setFormError(null);
+    try {
+      await dashboardApi.members.create({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        role: form.role,
+        classYear: Number(form.classYear),
+        status: form.status,
+      });
+      await refresh();
+      setShowAddModal(false);
+    } catch (err) {
+      setFormError(apiErrorText(err, "Could not add member."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete(member: MemberView) {
+    if (!window.confirm(`Delete ${member.name}? They will also be removed from every event's attendee list.`)) {
+      return;
+    }
+    try {
+      setError(null);
+      await dashboardApi.members.remove(member.id);
+      await refresh();
+    } catch (err) {
+      setError(apiErrorText(err, "Could not delete member."));
+    }
+  }
+
   const breakdown = roleBreakdown(members).map(({ key, count }, i) => ({
     role: MEMBER_ROLE_LABELS[key],
     count,
@@ -164,6 +235,7 @@ export default function DashboardMembersPage() {
             <CSVImportButton onImport={handleImport} />
             <button
               type="button"
+              onClick={handleOpenAdd}
               className="rounded bg-[#2BB5C0] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
             >
               + Add Member
@@ -208,6 +280,7 @@ export default function DashboardMembersPage() {
                   <td className="px-5.5 py-3 text-right">
                     <button
                       type="button"
+                      onClick={() => handleDelete(m)}
                       className="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-xs text-red-500 hover:bg-red-100"
                     >
                       Delete
@@ -249,6 +322,135 @@ export default function DashboardMembersPage() {
           </ul>
         </div>
       </section>
+
+      {/* Add member (same layout as the Events page's Add Event modal) */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="font-serif text-2xl text-[#1B3A6B]">Add Member</h2>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="text-2xl text-gray-400 hover:text-gray-700"
+                aria-label="Close modal"
+              >
+                &times;
+              </button>
+            </div>
+
+            <form onSubmit={handleAddMember} className="space-y-4">
+              <div>
+                <label htmlFor="member-name" className={LABEL}>
+                  Name
+                </label>
+                <input
+                  id="member-name"
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => updateForm("name", e.target.value)}
+                  required
+                  className={FIELD}
+                  placeholder="Full name"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="member-email" className={LABEL}>
+                  Email
+                </label>
+                <input
+                  id="member-email"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => updateForm("email", e.target.value)}
+                  required
+                  className={FIELD}
+                  placeholder="name@brown.edu"
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="member-role" className={LABEL}>
+                    Role / Team
+                  </label>
+                  <select
+                    id="member-role"
+                    value={form.role}
+                    onChange={(e) => updateForm("role", e.target.value as MemberForm["role"])}
+                    className={FIELD}
+                  >
+                    {MEMBER_ROLES.map((role) => (
+                      <option key={role} value={role}>
+                        {MEMBER_ROLE_LABELS[role]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="member-year" className={LABEL}>
+                    Class Year
+                  </label>
+                  <input
+                    id="member-year"
+                    type="number"
+                    min={1950}
+                    max={2100}
+                    value={form.classYear}
+                    onChange={(e) => updateForm("classYear", e.target.value)}
+                    required
+                    className={FIELD}
+                    placeholder="2028"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="member-status" className={LABEL}>
+                  Status
+                </label>
+                <select
+                  id="member-status"
+                  value={form.status}
+                  onChange={(e) => updateForm("status", e.target.value as MemberForm["status"])}
+                  className={FIELD}
+                >
+                  {MEMBER_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {capitalize(status)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {formError && (
+                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+                  {formError}
+                </p>
+              )}
+
+              <div className="flex justify-end gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="rounded-lg bg-[#2BB5C0] px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+                >
+                  {saving ? "Adding..." : "Add Member"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }

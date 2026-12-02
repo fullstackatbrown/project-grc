@@ -22,7 +22,7 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
                         Budget Snapshot
                     </h2>
                     <span className="rounded bg-grc-teal/10 px-2 py-0.5 text-[11px] text-[#1f8f98]">
-                        {budget.fiscalTerm}
+                        {budget.period}
                     </span>
                 </div>
                 <Link
@@ -40,7 +40,7 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
                             Total Income
                         </p>
                         <p className="mt-1 font-serif text-lg text-grc-navy">
-                            {formatCurrency(budget.totalAllocated)}
+                            {formatCurrency(budget.income)}
                         </p>
                     </div>
                     <div>
@@ -84,9 +84,14 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
                     </div>
                 </div>
 
+                {budget.categories.length === 0 && (
+                    <p className="text-center text-xs text-grc-muted">No spending recorded this year.</p>
+                )}
+
                 <ul className="space-y-2.5 text-xs">
                     {budget.categories.map((category) => {
-                        const pct = calculatePercentage(category.spent, category.allocated);
+                        // Share of this year's spending.
+                        const pct = calculatePercentage(category.spent, totalSpent);
                         return (
                             <li key={category.id}>
                                 <div className="mb-1 flex items-center justify-between">
@@ -98,7 +103,7 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
                                         {category.label}
                                     </span>
                                     <span className="text-grc-muted">
-                                        {formatCurrency(category.spent)} / {formatCurrency(category.allocated)}
+                                        {formatCurrency(category.spent)} &middot; {pct}%
                                     </span>
                                 </div>
                                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">

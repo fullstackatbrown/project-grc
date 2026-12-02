@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Milestone } from "./types";
-import { formatDisplayDate, getMilestoneStatusClasses } from "./utils";
+import { formatMonth, getMilestoneStatusClasses } from "./utils";
 
 interface UpcomingMilestonesCardProps {
     milestones: Milestone[];
@@ -35,9 +35,9 @@ export function UpcomingMilestonesCard({ milestones }: UpcomingMilestonesCardPro
                                 <div>
                                     <p className="text-grc-text">{milestone.title}</p>
                                     <p className="mt-0.5 text-xs text-grc-muted">
-                                        {milestone.owner} &middot;{" "}
-                                        <time dateTime={milestone.dueDate}>
-                                            {formatDisplayDate(milestone.dueDate)}
+                                        Target{" "}
+                                        <time dateTime={milestone.target}>
+                                            {formatMonth(milestone.target)}
                                         </time>
                                     </p>
                                 </div>

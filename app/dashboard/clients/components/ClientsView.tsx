@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { DashboardApiError } from "@/app/lib/api/client";
 import Card from "../../components/Card";
+import { deleteClient, loadClientRows, saveClient, type ClientRow } from "../api";
 import {
   CLIENT_STATUSES,
   EMPTY_CLIENT,
   INDUSTRIES,
-  initialClients,
   type Client,
   type ClientDraft,
 } from "../data";
@@ -18,33 +19,62 @@ import PortfolioHealth from "./PortfolioHealth";
 import { csvColumn, parseCsv } from "@/app/lib/csv";
 
 // represents the client the modal is open for: a new one, an existing one, or none (closed).
-type ModalState = { mode: "add" } | { mode: "edit"; client: Client } | null;
+type ModalState = { mode: "add" } | { mode: "edit"; client: ClientRow } | null;
 
-export default function ClientsView() {
-  // local state only (frontend skeleton)
-  const [clients, setClients] = useState<Client[]>(initialClients);
+/** The API's message, with the per-field messages for a validation error. */
+function errorText(err: unknown): string {
+  if (!(err instanceof DashboardApiError)) return "Something went wrong, try again.";
+  const fields = Object.values(err.fields ?? {});
+  return fields.length > 0 ? fields.join("\n") : err.message;
+}
+
+export default function ClientsView({ initialRows }: { initialRows: ClientRow[] }) {
+  const [rows, setRows] = useState<ClientRow[]>(initialRows);
   const [modal, setModal] = useState<ModalState>(null);
+  // Ignores a second Save while the first is still being sent.
+  const saving = useRef(false);
 
-  function handleSave(draft: ClientDraft) {
-    if (modal?.mode === "edit") {
-      const { id } = modal.client;
-      setClients((current) => current.map((c) => (c.id === id ? { ...draft, id } : c)));
-    } else {
-      setClients((current) => [
-        ...current,
-        { ...draft, id: Math.max(0, ...current.map((c) => c.id)) + 1 },
-      ]);
-    }
-    setModal(null);
+  async function reload() {
+    setRows(await loadClientRows());
   }
 
-  function handleDelete(client: Client) {
-    setClients((current) => current.filter((c) => c.id !== client.id));
+  /** The table hands back the row as a `Client`; this finds the row with its API ids. */
+  function rowFor(client: Client): ClientRow | undefined {
+    return rows.find((row) => row.id === client.id);
+  }
+
+  async function handleSave(draft: ClientDraft) {
+    if (saving.current) return;
+    saving.current = true;
+    try {
+      await saveClient(draft, modal?.mode === "edit" ? modal.client : undefined);
+      setModal(null);
+    } catch (err) {
+      // The modal stays open, so nothing typed is lost.
+      window.alert(errorText(err));
+    } finally {
+      saving.current = false;
+    }
+    // Reload either way: a failed edit may have saved the client but not its project.
+    await reload().catch(() => {});
+  }
+
+  async function handleDelete(client: Client) {
+    const row = rowFor(client);
+    if (!row) return;
+    const project = row.engagementId ? " and its projects" : "";
+    if (!window.confirm(`Delete ${row.name}${project}? This can't be undone.`)) return;
+    try {
+      await deleteClient(row);
+    } catch (err) {
+      window.alert(errorText(err));
+    }
+    await reload().catch(() => {});
   }
 
   async function handleImport(file: File): Promise<string> {
-    const [headerRow, ...rows] = parseCsv(await file.text());
-    if (!headerRow || rows.length === 0) {
+    const [headerRow, ...csvRows] = parseCsv(await file.text());
+    if (!headerRow || csvRows.length === 0) {
       throw new Error("CSV must have a header row and at least one data row.");
     }
 
@@ -61,7 +91,7 @@ export default function ClientsView() {
     const progressColumn = csvColumn(headerRow, "progress");
     const statusColumn = csvColumn(headerRow, "status");
 
-    const imported = rows.flatMap((row) => {
+    const imported: ClientDraft[] = csvRows.flatMap((row) => {
       const name = row[nameColumn]?.trim();
       if (!name) return [];
       const rawIndustry = industryColumn === -1 ? "" : row[industryColumn] ?? "";
@@ -84,12 +114,23 @@ export default function ClientsView() {
 
     if (imported.length === 0) throw new Error("No client rows with an organization name were found.");
 
-    setClients((current) => {
-      let nextId = Math.max(0, ...current.map((client) => client.id)) + 1;
-      return [...current, ...imported.map((client) => ({ ...client, id: nextId++ }))];
-    });
+    // One at a time, so a new industry is created once and not once per row.
+    let added = 0;
+    const failures: string[] = [];
+    for (const draft of imported) {
+      try {
+        await saveClient(draft);
+        added++;
+      } catch (err) {
+        failures.push(`${draft.name}: ${errorText(err)}`);
+      }
+    }
+    await reload().catch(() => {});
 
-    return `Imported ${imported.length} client(s).`;
+    if (added === 0) throw new Error(`No clients were imported. ${failures[0]}`);
+    return failures.length === 0
+      ? `Imported ${added} client(s).`
+      : `Imported ${added} client(s). ${failures.length} failed, e.g. ${failures[0]}`;
   }
 
   return (
@@ -100,9 +141,9 @@ export default function ClientsView() {
         </h1>
         <span
           className="rounded-full bg-grc-teal px-2.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-white"
-          aria-label={`${clients.length} clients`}
+          aria-label={`${rows.length} clients`}
         >
-          {clients.length}
+          {rows.length}
         </span>
       </div>
 
@@ -123,23 +164,26 @@ export default function ClientsView() {
         }
       >
         <ClientTable
-          clients={clients}
-          onEdit={(client) => setModal({ mode: "edit", client })}
-          onDelete={handleDelete}
+          clients={rows}
+          onEdit={(client) => {
+            const row = rowFor(client);
+            if (row) setModal({ mode: "edit", client: row });
+          }}
+          onDelete={(client) => void handleDelete(client)}
         />
       </Card>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <PortfolioHealth clients={clients} />
-        <IndustryMix clients={clients} />
+        <PortfolioHealth clients={rows} />
+        <IndustryMix clients={rows} />
       </div>
 
       {modal && (
         <ClientModal
-          key={modal.mode === "edit" ? modal.client.id : "new"}
+          key={modal.mode === "edit" ? modal.client.clientId : "new"}
           mode={modal.mode}
           initial={modal.mode === "edit" ? modal.client : EMPTY_CLIENT}
-          onSave={handleSave}
+          onSave={(draft) => void handleSave(draft)}
           onCancel={() => setModal(null)}
         />
       )}
