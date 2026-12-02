@@ -3,7 +3,6 @@ import type {
     BudgetSummary,
     ClientEngagement,
     ClientStatus,
-    KpiAccent,
     KpiMetric,
     Milestone,
     MilestoneStatus,
@@ -98,60 +97,39 @@ export function buildKpiMetrics(params: {
             id: "members",
             label: "Members",
             value: String(memberCount),
-            subtitle: `${fiscalTerm} roster`,
             href: "/dashboard/members",
-            accent: "navy",
         },
         {
             id: "events",
             label: "Events",
             value: String(events.length),
-            subtitle: "this semester",
             href: "/dashboard/events",
-            accent: "teal",
         },
         {
             id: "clients",
             label: "Active clients",
             value: String(activeClientsCount),
-            subtitle: "ongoing projects",
             href: "/dashboard/clients",
-            accent: "navy",
         },
         {
             id: "balance",
             label: "Balance",
             value: formatCompactCurrency(treasuryBalance),
-            subtitle: "club treasury",
             href: "/dashboard/finances",
-            accent: "teal",
         },
         {
             id: "industries",
-            label: "Industries",
+            label: "Sectors served",
             value: String(industryCount),
-            subtitle: "sectors served",
             href: "/dashboard/industries",
-            accent: "navy",
         },
         {
             id: "milestones",
             label: "Milestones",
             value: String(milestones.length),
-            subtitle: "in timeline",
             href: "/dashboard/milestones",
-            accent: "teal",
         },
     ];
-}
-
-const KPI_ACCENT_STYLES: Record<KpiAccent, string> = {
-    navy: "border-t-grc-navy",
-    teal: "border-t-grc-teal",
-};
-
-export function getKpiAccentClass(accent: KpiAccent): string {
-    return KPI_ACCENT_STYLES[accent];
 }
 
 const CLIENT_STATUS_TONES: Record<ClientStatus, BadgeTone> = {

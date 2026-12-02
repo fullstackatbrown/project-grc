@@ -2,15 +2,11 @@ export type ClientStatus = "Active" | "In Review" | "Onboarding" | "Paused";
 
 export type MilestoneStatus = "Due Soon" | "Upcoming" | "Completed";
 
-export type KpiAccent = "navy" | "teal";
-
 export interface KpiMetric {
     id: string;
     label: string;
     value: string;
-    subtitle: string;
     href: string;
-    accent: KpiAccent;
 }
 
 export interface RecentEvent {

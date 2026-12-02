@@ -1,6 +1,5 @@
 import StatTile from "../StatTile";
 import type { KpiMetric } from "./types";
-import { getKpiAccentClass } from "./utils";
 
 interface KpiGridProps {
     metrics: KpiMetric[];
@@ -18,8 +17,6 @@ export function KpiGrid({ metrics }: KpiGridProps) {
                     href={metric.href}
                     label={metric.label}
                     value={metric.value}
-                    subtitle={metric.subtitle}
-                    accentClassName={getKpiAccentClass(metric.accent)}
                 />
             ))}
         </section>
