@@ -57,7 +57,7 @@ export default async function Members() {
       {groups.map((group) => (
         <Section key={group.title} tone={group.tone}>
           <SectionHeading accent={group.accent}>{group.title}</SectionHeading>
-          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid pt-2.5 grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {group.members.map((member) => (
               <MemberCard
                 key={member.id}
