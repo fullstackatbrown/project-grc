@@ -45,13 +45,11 @@ export function createEngagementService({ repo }: ServiceContext) {
 
     /** Events linked to this engagement stay, with `engagementId` set to null. */
     async remove(id: string): Promise<void> {
-      await repo.transaction(async (tx) => {
-        const engagement = await findOrThrow(tx.engagements, id, "Engagement");
-        for (const event of await tx.events.list({ engagementId: engagement.id })) {
-          await tx.events.update(event.id, { ...event, engagementId: null });
-        }
-        await tx.engagements.delete(engagement.id);
-      });
+      const engagement = await findOrThrow(repo.engagements, id, "Engagement");
+      for (const event of await repo.events.list({ engagementId: engagement.id })) {
+        await repo.events.update(event.id, { ...event, engagementId: null });
+      }
+      await repo.engagements.delete(engagement.id);
     },
   };
 }

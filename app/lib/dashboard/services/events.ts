@@ -86,13 +86,11 @@ export function createEventService({ repo }: ServiceContext, members: MemberServ
 
     /** Expenses linked to this event stay, with `eventId` set to null. */
     async remove(id: string): Promise<void> {
-      await repo.transaction(async (tx) => {
-        const event = await findOrThrow(tx.events, id, "Event");
-        for (const expense of await tx.expenses.list({ eventId: event.id })) {
-          await tx.expenses.update(expense.id, { ...expense, eventId: null });
-        }
-        await tx.events.delete(event.id);
-      });
+      const event = await findOrThrow(repo.events, id, "Event");
+      for (const expense of await repo.expenses.list({ eventId: event.id })) {
+        await repo.expenses.update(expense.id, { ...expense, eventId: null });
+      }
+      await repo.events.delete(event.id);
     },
 
     // ---- attendance ---------------------------------------------------------
