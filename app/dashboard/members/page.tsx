@@ -1,37 +1,36 @@
-import { MEMBER_ROLE_LABELS } from "@/types/dashboard";
-import { memberEventCounts, roleBreakdown } from "@/app/lib/dashboard/derive";
+import { MEMBER_ROLE_LABELS, ROLE_GROUPS, ROLE_GROUP_LABELS } from "@/types/dashboard";
+import { memberEventCounts, roleGroupBreakdown } from "@/app/lib/dashboard/derive";
 import { fixtureEvents, fixtureMembers } from "@/app/lib/dashboard/fixtures";
 import Badge from "../components/Badge";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import { CHART_COLORS } from "../components/chartColors";
 import PageHeader from "../components/PageHeader";
+import PieChart from "../components/PieChart";
 import { Td, Th } from "../components/Table";
 
 const members = fixtureMembers;
 const eventCounts = memberEventCounts(members, fixtureEvents);
 
 export default function DashboardMembersPage() {
-  const breakdown = roleBreakdown(members).map(({ key, count }, i) => ({
-    role: MEMBER_ROLE_LABELS[key],
-    count,
-    color: CHART_COLORS[i % CHART_COLORS.length],
+  const slices = roleGroupBreakdown(members).map(({ key, count }) => ({
+    key,
+    label: ROLE_GROUP_LABELS[key],
+    value: count,
+    color: CHART_COLORS[ROLE_GROUPS.indexOf(key)],
   }));
-
-  const gradient = breakdown
-    .map(({ count, color }, i) => {
-      const before = breakdown.slice(0, i).reduce((sum, b) => sum + b.count, 0);
-      const start = (before / members.length) * 360;
-      const end = ((before + count) / members.length) * 360;
-      return `${color} ${start}deg ${end}deg`;
-    })
-    .join(", ");
 
   return (
     <>
       <PageHeader title="Members" count={members.length} countLabel={`${members.length} members`} />
 
-      <Card title="Member roster" className="mb-6" action={<Button>Add member</Button>}>
+      <div className="mb-6 grid gap-5 lg:grid-cols-2">
+        <Card title="Members by role group">
+          <PieChart slices={slices} ariaLabel="Members by role group" showShare={false} />
+        </Card>
+      </div>
+
+      <Card title="Member roster" action={<Button>Add member</Button>}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-sm">
             <thead>
@@ -65,29 +64,6 @@ export default function DashboardMembersPage() {
               ))}
             </tbody>
           </table>
-        </div>
-      </Card>
-
-      <Card title="Role breakdown">
-        <div className="flex flex-col items-center gap-8 p-5.5 sm:flex-row sm:justify-center">
-          <div
-            className="grid size-32 place-items-center rounded-full"
-            style={{ background: `conic-gradient(${gradient})` }}
-          >
-            <div className="grid size-20 place-items-center rounded-full bg-white text-xl font-bold text-grc-navy tabular-nums">
-              {members.length}
-            </div>
-          </div>
-
-          <ul className="space-y-1 text-xs">
-            {breakdown.map(({ role, count, color }) => (
-              <li key={role} className="flex items-center gap-2">
-                <span className="size-2.5 rounded-sm" style={{ backgroundColor: color }} />
-                <span className="w-40">{role}</span>
-                <span className="text-grc-muted tabular-nums">{count}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </Card>
     </>

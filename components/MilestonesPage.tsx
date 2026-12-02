@@ -95,7 +95,7 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
           {slices.length === 0 ? (
             <EmptyState>No milestones yet.</EmptyState>
           ) : (
-            <PieChart slices={slices} formatValue={(count) => String(count)} ariaLabel="Milestones by status" />
+            <PieChart slices={slices} ariaLabel="Milestones by status" />
           )}
         </Card>
       </div>

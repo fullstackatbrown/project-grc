@@ -11,8 +11,9 @@ export type PieSlice = {
 
 type PieChartProps = {
   slices: PieSlice[];
-  formatValue: (value: number) => string;
+  formatValue?: (value: number) => string;
   ariaLabel: string;
+  showShare?: boolean;
 };
 
 const SIZE = 168;
@@ -29,7 +30,7 @@ function slicePath(start: number, end: number) {
   return `M ${RADIUS} ${RADIUS} L ${x1} ${y1} A ${RADIUS} ${RADIUS} 0 ${largeArc} 1 ${x2} ${y2} Z`;
 }
 
-export default function PieChart({ slices, formatValue, ariaLabel }: PieChartProps) {
+export default function PieChart({ slices, formatValue = String, ariaLabel, showShare = true }: PieChartProps) {
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
   const share = (value: number) => `${Math.round((value / total) * 100)}%`;
@@ -84,7 +85,8 @@ export default function PieChart({ slices, formatValue, ariaLabel }: PieChartPro
           >
             <p className="font-bold text-grc-text">{active.label}</p>
             <p className="text-grc-muted tabular-nums">
-              {formatValue(active.value)}, {share(active.value)}
+              {formatValue(active.value)}
+              {showShare && `, ${share(active.value)}`}
             </p>
           </div>
         )}
@@ -101,7 +103,7 @@ export default function PieChart({ slices, formatValue, ariaLabel }: PieChartPro
             <span className="size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: slice.color }} aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{slice.label}</span>
             <span className="text-grc-muted tabular-nums">{formatValue(slice.value)}</span>
-            <span className="w-9 text-right text-grc-muted tabular-nums">{share(slice.value)}</span>
+            {showShare && <span className="w-9 text-right text-grc-muted tabular-nums">{share(slice.value)}</span>}
           </li>
         ))}
       </ul>
