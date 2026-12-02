@@ -1,4 +1,4 @@
-// swap this for a real data source once the backend exists
+// The page's own view of a client. ../api.ts converts it to and from the dashboard API.
 
 export const INDUSTRIES = [
   "Education",
@@ -41,34 +41,3 @@ export const EMPTY_CLIENT: ClientDraft = {
   progress: 0,
   status: "active",
 };
-
-// for local testing
-export const initialClients: Client[] = [
-  {
-    id: 1,
-    name: "Edu4All Foundation",
-    industry: "Education",
-    contact: "Maria Gomez",
-    project: "Program Evaluation",
-    progress: 70,
-    status: "active",
-  },
-  {
-    id: 2,
-    name: "Green Future NGO",
-    industry: "Environment",
-    contact: "Tom Singh",
-    project: "Grant Strategy",
-    progress: 40,
-    status: "active",
-  },
-  {
-    id: 3,
-    name: "City Food Bank",
-    industry: "Food & Hunger",
-    contact: "Lisa Park",
-    project: "Ops Efficiency",
-    progress: 100,
-    status: "completed",
-  },
-];

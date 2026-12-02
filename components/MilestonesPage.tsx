@@ -1,10 +1,13 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { dashboardApi, DashboardApiError } from '@/app/lib/api/client';
 import {
+  fromApiMilestone,
   milestoneStatuses,
-  sampleMilestones,
+  parseTargetMonth,
   summarizeMilestones,
+  toApiStatus,
   type Milestone,
   type MilestoneStatus,
 } from '../lib/milestones';
@@ -16,13 +19,13 @@ const statusColors: Record<MilestoneStatus, string> = {
 };
 
 interface Props {
-  initialMilestones?: Milestone[];
+  initialMilestones: Milestone[];
 }
 
-export default function MilestonesPage({ initialMilestones = sampleMilestones }: Props) {
+export default function MilestonesPage({ initialMilestones }: Props) {
   const [milestones, setMilestones] = useState<Milestone[]>(initialMilestones);
   const [showModal, setShowModal] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
@@ -48,31 +51,41 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
     setShowModal(true);
   }
 
-  function handleSubmit(e: FormEvent) {
+  /** Runs one API change, then reloads the list. Shows the error and returns false if it failed. */
+  async function save(change: () => Promise<unknown>): Promise<boolean> {
+    try {
+      await change();
+      setMilestones((await dashboardApi.milestones.list()).map(fromApiMilestone));
+      return true;
+    } catch (err) {
+      window.alert(err instanceof DashboardApiError ? err.message : 'Something went wrong, try again.');
+      return false;
+    }
+  }
+
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!title.trim() || !date.trim()) return;
 
-    if (editingId !== null) {
-      setMilestones(
-        milestones.map((m) =>
-          m.id === editingId ? { ...m, title: title.trim(), date: date.trim(), status } : m
-        )
-      );
-    } else {
-      setMilestones([
-        ...milestones,
-        { id: Date.now(), title: title.trim(), date: date.trim(), status },
-      ]);
+    const target = parseTargetMonth(date);
+    if (!target) {
+      window.alert('Enter the target date as a month, like "Mar 2027".');
+      return;
     }
-    setShowModal(false);
+
+    const body = { title: title.trim(), target, status: toApiStatus(status) };
+    const saved = await save(() =>
+      editingId !== null ? dashboardApi.milestones.update(editingId, body) : dashboardApi.milestones.create(body)
+    );
+    if (saved) setShowModal(false);
   }
 
-  function handleMarkDone(id: number) {
-    setMilestones(milestones.map((m) => (m.id === id ? { ...m, status: 'done' } : m)));
+  function handleMarkDone(id: string) {
+    void save(() => dashboardApi.milestones.markDone(id));
   }
 
-  function handleDelete(id: number) {
-    setMilestones(milestones.filter((m) => m.id !== id));
+  function handleDelete(id: string) {
+    void save(() => dashboardApi.milestones.remove(id));
   }
 
   return (

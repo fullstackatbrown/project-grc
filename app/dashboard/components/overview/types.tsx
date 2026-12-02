@@ -1,6 +1,6 @@
 export type ClientStatus = "Active" | "In Review" | "Onboarding" | "Paused";
 
-export type MilestoneStatus = "Due Soon" | "Upcoming" | "Completed";
+export type MilestoneStatus = "Overdue" | "Due Soon" | "Upcoming";
 
 export type KpiAccent = "navy" | "teal";
 
@@ -14,37 +14,49 @@ export interface KpiMetric {
 }
 
 export interface RecentEvent {
-    id: number;
+    id: string;
     title: string;
     date: string; // ISO YYYY-MM-DD
     attended: number;
 }
 
 export interface ClientEngagement {
-    id: number;
+    id: string;
     name: string;
     industry: string;
     status: ClientStatus;
 }
 
 export interface Milestone {
-    id: number;
+    id: string;
     title: string;
-    owner: string;
-    dueDate: string; // ISO YYYY-MM-DD
+    target: string; // YYYY-MM
     status: MilestoneStatus;
 }
 
+/** Dollars spent in one expense category. */
 export interface BudgetCategory {
     id: string;
     label: string;
     spent: number;
-    allocated: number;
     color: string;
 }
 
 export interface BudgetSummary {
-    fiscalTerm: string;
-    totalAllocated: number;
+    /** The academic year the totals cover, e.g. "2026–27". */
+    period: string;
+    /** Dollars received in the period. */
+    income: number;
+    /** Largest first. */
     categories: BudgetCategory[];
+}
+
+export interface OverviewData {
+    /** The current semester, e.g. "Fall 2026". */
+    term: string;
+    kpis: KpiMetric[];
+    recentEvents: RecentEvent[];
+    activeClients: ClientEngagement[];
+    upcomingMilestones: Milestone[];
+    budget: BudgetSummary;
 }
