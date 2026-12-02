@@ -14,6 +14,7 @@ import EmptyState from '@/app/dashboard/components/EmptyState';
 import Field, { Input, Select } from '@/app/dashboard/components/Field';
 import Modal from '@/app/dashboard/components/Modal';
 import PageHeader from '@/app/dashboard/components/PageHeader';
+import SegmentedControl from '@/app/dashboard/components/SegmentedControl';
 
 const statusColors: Record<MilestoneStatus, string> = {
   done: 'bg-grc-teal',
@@ -73,8 +74,8 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
     setShowModal(false);
   }
 
-  function handleMarkDone(id: number) {
-    setMilestones(milestones.map((m) => (m.id === id ? { ...m, status: 'done' } : m)));
+  function handleStatusChange(id: number, next: MilestoneStatus) {
+    setMilestones(milestones.map((m) => (m.id === id ? { ...m, status: next } : m)));
   }
 
   function handleDelete(id: number) {
@@ -83,56 +84,33 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
 
   return (
     <div>
-      <PageHeader title="Goals and milestones" />
+      <PageHeader title="Milestones" />
 
-      <div className="mb-5 grid gap-5 lg:grid-cols-2">
-        <Card title="Completion">
-          <div className="flex flex-wrap items-center justify-center gap-6 p-6">
-            <div
-              className="grid size-32 shrink-0 place-items-center rounded-full p-3.5"
-              style={{
-                background: `conic-gradient(var(--color-grc-teal) 0deg ${doneDeg}deg, var(--color-grc-navy) ${doneDeg}deg ${activeDeg}deg, var(--color-grc-border) ${activeDeg}deg 360deg)`,
-              }}
-            >
-              <div className="flex size-full flex-col items-center justify-center rounded-full bg-white">
-                <strong className="text-[26px] leading-tight font-bold text-grc-navy tabular-nums">{summary.percent}%</strong>
-                <span className="text-xs text-grc-muted">complete</span>
-              </div>
+      <Card title="Completion" className="mb-5">
+        <div className="flex flex-wrap items-center justify-center gap-6 p-6">
+          <div
+            className="grid size-32 shrink-0 place-items-center rounded-full p-3.5"
+            style={{
+              background: `conic-gradient(var(--color-grc-teal) 0deg ${doneDeg}deg, var(--color-grc-navy) ${doneDeg}deg ${activeDeg}deg, var(--color-grc-border) ${activeDeg}deg 360deg)`,
+            }}
+          >
+            <div className="flex size-full flex-col items-center justify-center rounded-full bg-white">
+              <strong className="text-[26px] leading-tight font-bold text-grc-navy tabular-nums">{summary.percent}%</strong>
+              <span className="text-xs text-grc-muted">complete</span>
             </div>
-
-            <ul className="min-w-[145px] space-y-2 text-[13px]">
-              {milestoneStatuses.map((s) => (
-                <li key={s.value} className="flex items-center gap-2">
-                  <span className={`size-2.5 shrink-0 rounded-full ${statusColors[s.value]}`} />
-                  <span>{s.label}</span>
-                  <strong className="ml-auto text-xs text-grc-muted tabular-nums">{summary[s.value]}</strong>
-                </li>
-              ))}
-            </ul>
           </div>
-        </Card>
 
-        <Card title="Status breakdown">
-          <div className="space-y-3.5 p-5">
-            {milestoneStatuses.map((s) => {
-              const pct = summary.total ? (summary[s.value] / summary.total) * 100 : 0;
-              return (
-                <div className="space-y-1" key={s.value}>
-                  <div className="flex items-center justify-between gap-3 text-[13px]">
-                    <span>{s.label}</span>
-                    <span className="text-xs text-grc-muted tabular-nums">
-                      {summary[s.value]} of {summary.total}
-                    </span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded bg-grc-bg">
-                    <div className={`h-full rounded ${statusColors[s.value]}`} style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-      </div>
+          <ul className="min-w-[145px] space-y-2 text-[13px]">
+            {milestoneStatuses.map((s) => (
+              <li key={s.value} className="flex items-center gap-2">
+                <span className={`size-2.5 shrink-0 rounded-full ${statusColors[s.value]}`} />
+                <span>{s.label}</span>
+                <strong className="ml-auto text-xs text-grc-muted tabular-nums">{summary[s.value]}</strong>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Card>
 
       <Card title="Milestone tracker" action={<Button onClick={handleOpenNew}>Add milestone</Button>}>
         {milestones.length === 0 ? (
@@ -147,17 +125,17 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
                   onClick={() => handleOpenEdit(m)}
                 >
                   <span className="block text-sm font-bold text-grc-text group-hover:text-grc-navy">{m.title}</span>
-                  <span className="mt-0.5 block text-xs text-grc-muted">
-                    {m.date}, {milestoneStatuses.find((s) => s.value === m.status)?.label.toLowerCase()}
-                  </span>
+                  <span className="mt-0.5 block text-xs text-grc-muted">{m.date}</span>
                 </button>
 
-                <div className="flex shrink-0 gap-1.5">
-                  {m.status !== 'done' && (
-                    <Button variant="secondary" size="sm" onClick={() => handleMarkDone(m.id)}>
-                      Mark done
-                    </Button>
-                  )}
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <SegmentedControl
+                    name={`milestone-${m.id}-status`}
+                    label={`Status of ${m.title}`}
+                    options={milestoneStatuses}
+                    value={m.status}
+                    onChange={(next) => handleStatusChange(m.id, next)}
+                  />
                   <Button variant="danger" size="sm" onClick={() => handleDelete(m.id)} aria-label={`Delete ${m.title}`}>
                     Delete
                   </Button>
