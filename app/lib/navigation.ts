@@ -16,7 +16,7 @@ export const navigationLinks: NavLink[] = [
     ],
   },
   {label: 'Insights', href: '/insights'},
-  {label: 'Contact us', href: '/contact'},
+  {label: 'Contact Us', href: '/contact'},
 ];
 
 export function isActive(pathname: string, href: string) {

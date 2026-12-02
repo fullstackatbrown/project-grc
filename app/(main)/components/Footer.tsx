@@ -55,7 +55,7 @@ export default function Footer() {
                     development, revenue enhancement, and new market expansion.
                 </p>
 
-                <h3>Contact us</h3>
+                <h3>Contact Us</h3>
 
                 <p className="text-[16px] leading-6">
                     For inquiries, please email us at{" "}

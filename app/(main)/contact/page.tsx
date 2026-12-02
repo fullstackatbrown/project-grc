@@ -54,7 +54,7 @@ export default function ContactPage() {
 
   return (
     <main className="min-h-screen">
-      <PageHeader headerTitle="Contact us" />
+      <PageHeader headerTitle="Contact Us" />
       <Section className="grid grid-cols-1 items-stretch gap-12 md:grid-cols-2">
         <div className="flex flex-col gap-6">
           <div className="min-h-64 flex-1 bg-grc-placeholder" aria-hidden="true" />
