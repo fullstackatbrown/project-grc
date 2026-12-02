@@ -35,16 +35,16 @@ export const processSteps: { fall: Step[]; spring: Step[] } = {
   ],
 };
 
-export const expertise: { title: string; bullets: string[]; sampleHref: string }[] = [
+export const sampleProjectsHref = "#";
+
+export const expertise: { title: string; bullets: string[] }[] = [
   {
     title: "Global Health",
     bullets: ["21st century diseases", "Digital healthcare", "Healthcare finance & management"],
-    sampleHref: "#",
   },
   {
     title: "Environment",
     bullets: ["Renewable energy", "Climate change", "Biodiversity & nature", "Waste management"],
-    sampleHref: "#",
   },
   {
     title: "Education",
@@ -53,7 +53,6 @@ export const expertise: { title: string; bullets: string[]; sampleHref: string }
       "Women empowerment",
       "Role of social media, IoT, and AI/ML in education",
     ],
-    sampleHref: "#",
   },
   {
     title: "Development",
@@ -63,6 +62,5 @@ export const expertise: { title: string; bullets: string[]; sampleHref: string }
       "Development economics",
       "Sharing economy",
     ],
-    sampleHref: "#",
   },
 ];

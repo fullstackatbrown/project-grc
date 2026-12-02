@@ -1,7 +1,7 @@
 import Section from "../../components/Section";
 import SectionHeading from "../../components/SectionHeading";
 import ArrowLinks from "../../home/components/ArrowLinks";
-import { expertise } from "../data";
+import { expertise, sampleProjectsHref } from "../data";
 
 export default function OurExpertise() {
   return (
@@ -13,14 +13,18 @@ export default function OurExpertise() {
           {expertise.map((area) => (
             <div key={area.title}>
               <h3 className="mb-4">{area.title}</h3>
-              <ul className="list-disc space-y-1 pl-5">
+              <ul className="list-disc pl-5 marker:text-grc-navy">
                 {area.bullets.map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
+                  <li key={bullet}>
+                    <p>{bullet}</p>
+                  </li>
                 ))}
               </ul>
-              <ArrowLinks links={[{ label: "See a sample project", href: area.sampleHref }]} />
             </div>
           ))}
+        </div>
+        <div className="mt-10">
+          <ArrowLinks links={[{ label: "See sample projects", href: sampleProjectsHref }]} />
         </div>
       </div>
     </Section>
