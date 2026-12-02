@@ -35,17 +35,15 @@ export function createClientService({ repo }: ServiceContext) {
 
     /** Blocked (409) while the client has engagements. */
     async remove(id: string): Promise<void> {
-      await repo.transaction(async (tx) => {
-        const client = await findOrThrow(tx.clients, id, "Client");
-        const engagements = await tx.engagements.list({ clientId: client.id });
-        if (engagements.length) {
-          throw conflict(
-            `Client "${client.name}" still has ${engagements.length} engagement(s). Delete them first.`,
-            { engagementIds: engagements.map((engagement) => engagement.id) },
-          );
-        }
-        await tx.clients.delete(client.id);
-      });
+      const client = await findOrThrow(repo.clients, id, "Client");
+      const engagements = await repo.engagements.list({ clientId: client.id });
+      if (engagements.length) {
+        throw conflict(
+          `Client "${client.name}" still has ${engagements.length} engagement(s). Delete them first.`,
+          { engagementIds: engagements.map((engagement) => engagement.id) },
+        );
+      }
+      await repo.clients.delete(client.id);
     },
   };
 }

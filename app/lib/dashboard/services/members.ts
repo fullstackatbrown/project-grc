@@ -78,18 +78,16 @@ export function createMemberService({ repo }: ServiceContext) {
      */
     async remove(id: string): Promise<void> {
       const member = await find(id);
-      await repo.transaction(async (tx) => {
-        for (const event of await tx.events.list({ attendeeId: member.id })) {
-          await tx.events.removeAttendee(event.id, member.id);
-        }
-        for (const engagement of await tx.engagements.list({ leadId: member.id })) {
-          await tx.engagements.update(engagement.id, {
-            ...engagement,
-            leadIds: engagement.leadIds.filter((leadId) => leadId !== member.id),
-          });
-        }
-        await tx.members.delete(member.id);
-      });
+      for (const event of await repo.events.list({ attendeeId: member.id })) {
+        await repo.events.removeAttendee(event.id, member.id);
+      }
+      for (const engagement of await repo.engagements.list({ leadId: member.id })) {
+        await repo.engagements.update(engagement.id, {
+          ...engagement,
+          leadIds: engagement.leadIds.filter((leadId) => leadId !== member.id),
+        });
+      }
+      await repo.members.delete(member.id);
     },
 
     /** Every event this member is an attendee of, newest first (cancelled ones included, with their status). */

@@ -58,17 +58,15 @@ export function createIndustryService({ repo }: ServiceContext) {
 
     /** Blocked (409) while any client is in this industry. */
     async remove(id: string): Promise<void> {
-      await repo.transaction(async (tx) => {
-        const industry = await findOrThrow(tx.industries, id, "Industry");
-        const clients = await tx.clients.list({ industryId: industry.id });
-        if (clients.length) {
-          throw conflict(
-            `Industry "${industry.name}" still has ${clients.length} client(s). Move them to another industry or delete them first.`,
-            { clientIds: clients.map((client) => client.id) },
-          );
-        }
-        await tx.industries.delete(industry.id);
-      });
+      const industry = await findOrThrow(repo.industries, id, "Industry");
+      const clients = await repo.clients.list({ industryId: industry.id });
+      if (clients.length) {
+        throw conflict(
+          `Industry "${industry.name}" still has ${clients.length} client(s). Move them to another industry or delete them first.`,
+          { clientIds: clients.map((client) => client.id) },
+        );
+      }
+      await repo.industries.delete(industry.id);
     },
   };
 }
