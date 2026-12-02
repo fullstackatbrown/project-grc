@@ -27,7 +27,8 @@ interface TimelineProps{
 
 const NAVBAR_HEIGHT = 95;
 const STEP_WIDTH = 640;
-const EDGE_FADE = "linear-gradient(to right, transparent, black 160px, black calc(100% - 160px), transparent)";
+const GUTTER = "max(16px, calc((100% - 1200px) / 2))";
+const EDGE_FADE = `linear-gradient(to right, transparent, black ${GUTTER}, black calc(100% - ${GUTTER}), transparent)`;
 
 function SemesterToggle({
   semester,
@@ -168,7 +169,7 @@ export default function Timeline({ steps, title, accent, fadeEdges = false }: Ti
           <div
             ref={trackRef}
             className="absolute inset-y-0 left-0 flex will-change-transform"
-            style={{ paddingInline: 80 }}
+            style={{ paddingLeft: GUTTER, paddingRight: 80 }}
           >
             <div className="absolute inset-x-0 top-1/2 h-0.5 bg-grc-navy" />
             {steps[semester]?.map((step, i) => {
