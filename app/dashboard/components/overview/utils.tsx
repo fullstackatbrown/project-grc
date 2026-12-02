@@ -2,7 +2,6 @@ import type { BadgeTone } from "../Badge";
 import type {
     BudgetSummary,
     ClientEngagement,
-    ClientStatus,
     KpiMetric,
     Milestone,
     MilestoneStatus,
@@ -130,17 +129,6 @@ export function buildKpiMetrics(params: {
             href: "/dashboard/milestones",
         },
     ];
-}
-
-const CLIENT_STATUS_TONES: Record<ClientStatus, BadgeTone> = {
-    Active: "teal",
-    "In Review": "navy",
-    Onboarding: "slate",
-    Paused: "muted",
-};
-
-export function getClientStatusTone(status: ClientStatus): BadgeTone {
-    return CLIENT_STATUS_TONES[status];
 }
 
 const MILESTONE_STATUS_TONES: Record<MilestoneStatus, BadgeTone> = {
