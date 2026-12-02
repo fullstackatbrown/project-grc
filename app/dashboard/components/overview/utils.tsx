@@ -4,7 +4,6 @@ import type {
     ClientEngagement,
     KpiMetric,
     Milestone,
-    MilestoneStatus,
     RecentEvent,
 } from "./types";
 
@@ -131,12 +130,38 @@ export function buildKpiMetrics(params: {
     ];
 }
 
-const MILESTONE_STATUS_TONES: Record<MilestoneStatus, BadgeTone> = {
-    "Due Soon": "red",
-    Upcoming: "teal",
-    Completed: "muted",
-};
+const DAY_MS = 86_400_000;
 
-export function getMilestoneStatusTone(status: MilestoneStatus): BadgeTone {
-    return MILESTONE_STATUS_TONES[status];
+const weekdayFormatter = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" });
+
+function utcDayNumber(isoDate: string): number {
+    const [year, month, day] = isoDate.split("-").map(Number);
+    return Date.UTC(year, month - 1, day) / DAY_MS;
+}
+
+function plural(count: number, unit: string): string {
+    return `${count} ${unit}${count === 1 ? "" : "s"}`;
+}
+
+export function describeDueDate(dueDate: string, today: string): { label: string; tone: BadgeTone } {
+    const dueDay = utcDayNumber(dueDate);
+    const todayDay = utcDayNumber(today);
+    const daysAway = dueDay - todayDay;
+
+    if (daysAway < 0) return { label: "Overdue", tone: "red" };
+    if (daysAway === 0) return { label: "Due today", tone: "red" };
+    if (daysAway === 1) return { label: "Tomorrow", tone: "navy" };
+
+    const weekday = weekdayFormatter.format(new Date(dueDay * DAY_MS));
+    const daysLeftThisWeek = 6 - new Date(todayDay * DAY_MS).getUTCDay();
+
+    if (daysAway <= daysLeftThisWeek) return { label: `This ${weekday}`, tone: "navy" };
+    if (daysAway <= daysLeftThisWeek + 7) return { label: `Next ${weekday}`, tone: "teal" };
+    if (daysAway < 30) return { label: `In ${plural(Math.round(daysAway / 7), "week")}`, tone: "muted" };
+    return { label: `In ${plural(Math.round(daysAway / 30), "month")}`, tone: "muted" };
+}
+
+export function describeMilestone(milestone: Milestone, today: string): { label: string; tone: BadgeTone } {
+    if (milestone.status === "Completed") return { label: "Completed", tone: "muted" };
+    return describeDueDate(milestone.dueDate, today);
 }

@@ -1,6 +1,6 @@
 export type ClientStatus = "Active" | "In Review" | "Onboarding" | "Paused";
 
-export type MilestoneStatus = "Due Soon" | "Upcoming" | "Completed";
+export type MilestoneStatus = "Open" | "Completed";
 
 export interface KpiMetric {
     id: string;

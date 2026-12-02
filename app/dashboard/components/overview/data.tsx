@@ -26,28 +26,28 @@ export const upcomingMilestones: Milestone[] = [
         title: "Deliver Midpoint Slide Deck — Harbor Health",
         owner: "Member Four",
         dueDate: "2026-05-03",
-        status: "Due Soon",
+        status: "Open",
     },
     {
         id: 2,
         title: "Complete Market Sizing Model — Verdant Grid",
         owner: "Member Five",
         dueDate: "2026-05-08",
-        status: "Upcoming",
+        status: "Open",
     },
     {
         id: 3,
         title: "Finalize Fall Recruitment Timeline",
         owner: "Member Two",
         dueDate: "2026-05-12",
-        status: "Upcoming",
+        status: "Open",
     },
     {
         id: 4,
         title: "Submit Spring Semester Financial Audit",
         owner: "Member One",
         dueDate: "2026-05-18",
-        status: "Upcoming",
+        status: "Open",
     },
 ];
 

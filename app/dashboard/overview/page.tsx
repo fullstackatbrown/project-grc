@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { clubToday } from "@/app/lib/dashboard/clock";
 import PageHeader from "../components/PageHeader";
 import { ActiveClientsCard } from "../components/overview/ActiveClientsCard";
 import { BudgetSnapshotCard } from "../components/overview/BudgetSnapshotCard";
@@ -18,7 +20,10 @@ import { buildKpiMetrics } from "../components/overview/utils";
 
 export const metadata = { title: "Overview" };
 
-export default function DashboardOverviewPage() {
+export default async function DashboardOverviewPage() {
+  await connection();
+  const today = clubToday();
+
   const kpiMetrics = buildKpiMetrics({
     memberCount: TOTAL_MEMBERS,
     events: recentEvents,
@@ -38,7 +43,7 @@ export default function DashboardOverviewPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <RecentEventsCard events={recentEvents} />
         <ActiveClientsCard clients={activeClients} />
-        <UpcomingMilestonesCard milestones={upcomingMilestones} />
+        <UpcomingMilestonesCard milestones={upcomingMilestones} today={today} />
         <BudgetSnapshotCard budget={budgetSnapshot} />
       </div>
     </>
