@@ -10,17 +10,17 @@ import {
 } from '../lib/milestones';
 import Button from '@/app/dashboard/components/Button';
 import Card from '@/app/dashboard/components/Card';
+import ConfirmModal from '@/app/dashboard/components/ConfirmModal';
 import EmptyState from '@/app/dashboard/components/EmptyState';
 import Field, { Input, Select } from '@/app/dashboard/components/Field';
 import Modal from '@/app/dashboard/components/Modal';
 import PageHeader from '@/app/dashboard/components/PageHeader';
-import SegmentedControl from '@/app/dashboard/components/SegmentedControl';
+import PieChart from '@/app/dashboard/components/PieChart';
+import { CHART_COLORS } from '@/app/dashboard/components/chartColors';
 
-const statusColors: Record<MilestoneStatus, string> = {
-  done: 'bg-grc-teal',
-  active: 'bg-grc-navy',
-  pending: 'bg-grc-border',
-};
+const statusColors = Object.fromEntries(
+  milestoneStatuses.map((s, i) => [s.value, CHART_COLORS[i]]),
+) as Record<MilestoneStatus, string>;
 
 interface Props {
   initialMilestones?: Milestone[];
@@ -30,14 +30,16 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
   const [milestones, setMilestones] = useState<Milestone[]>(initialMilestones);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Milestone | null>(null);
 
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
   const [status, setStatus] = useState<MilestoneStatus>('pending');
 
   const summary = summarizeMilestones(milestones);
-  const doneDeg = summary.total ? (summary.done / summary.total) * 360 : 0;
-  const activeDeg = summary.total ? ((summary.done + summary.active) / summary.total) * 360 : 0;
+  const slices = milestoneStatuses
+    .filter((s) => summary[s.value] > 0)
+    .map((s) => ({ key: s.value, label: s.label, value: summary[s.value], color: statusColors[s.value] }));
 
   function handleOpenNew() {
     setEditingId(null);
@@ -78,39 +80,25 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
     setMilestones(milestones.map((m) => (m.id === id ? { ...m, status: next } : m)));
   }
 
-  function handleDelete(id: number) {
-    setMilestones(milestones.filter((m) => m.id !== id));
+  function handleConfirmDelete() {
+    if (!pendingDelete) return;
+    setMilestones(milestones.filter((m) => m.id !== pendingDelete.id));
+    setPendingDelete(null);
   }
 
   return (
     <div>
       <PageHeader title="Milestones" />
 
-      <Card title="Completion" className="mb-5">
-        <div className="flex flex-wrap items-center justify-center gap-6 p-6">
-          <div
-            className="grid size-32 shrink-0 place-items-center rounded-full p-3.5"
-            style={{
-              background: `conic-gradient(var(--color-grc-teal) 0deg ${doneDeg}deg, var(--color-grc-navy) ${doneDeg}deg ${activeDeg}deg, var(--color-grc-border) ${activeDeg}deg 360deg)`,
-            }}
-          >
-            <div className="flex size-full flex-col items-center justify-center rounded-full bg-white">
-              <strong className="text-[26px] leading-tight font-bold text-grc-navy tabular-nums">{summary.percent}%</strong>
-              <span className="text-xs text-grc-muted">complete</span>
-            </div>
-          </div>
-
-          <ul className="min-w-[145px] space-y-2 text-[13px]">
-            {milestoneStatuses.map((s) => (
-              <li key={s.value} className="flex items-center gap-2">
-                <span className={`size-2.5 shrink-0 rounded-full ${statusColors[s.value]}`} />
-                <span>{s.label}</span>
-                <strong className="ml-auto text-xs text-grc-muted tabular-nums">{summary[s.value]}</strong>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Card>
+      <div className="mb-5 grid gap-5 lg:grid-cols-2">
+        <Card title="Completion">
+          {slices.length === 0 ? (
+            <EmptyState>No milestones yet.</EmptyState>
+          ) : (
+            <PieChart slices={slices} formatValue={(count) => String(count)} ariaLabel="Milestones by status" />
+          )}
+        </Card>
+      </div>
 
       <Card title="Milestone tracker" action={<Button onClick={handleOpenNew}>Add milestone</Button>}>
         {milestones.length === 0 ? (
@@ -119,7 +107,7 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
           <ul className="divide-y divide-grc-border">
             {milestones.map((m) => (
               <li className="flex flex-wrap items-center gap-3 px-5.5 py-4 hover:bg-grc-hover" key={m.id}>
-                <span className={`size-2.5 shrink-0 rounded-full ${statusColors[m.status]}`} />
+                <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: statusColors[m.status] }} />
                 <button
                   className="group min-w-0 flex-1 cursor-pointer text-left [overflow-wrap:anywhere]"
                   onClick={() => handleOpenEdit(m)}
@@ -129,14 +117,19 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
                 </button>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  <SegmentedControl
-                    name={`milestone-${m.id}-status`}
-                    label={`Status of ${m.title}`}
-                    options={milestoneStatuses}
+                  <Select
+                    inline
+                    aria-label={`Status of ${m.title}`}
                     value={m.status}
-                    onChange={(next) => handleStatusChange(m.id, next)}
-                  />
-                  <Button variant="danger" size="sm" onClick={() => handleDelete(m.id)} aria-label={`Delete ${m.title}`}>
+                    onChange={(e) => handleStatusChange(m.id, e.target.value as MilestoneStatus)}
+                  >
+                    {milestoneStatuses.map((s) => (
+                      <option key={s.value} value={s.value}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </Select>
+                  <Button variant="danger" size="sm" onClick={() => setPendingDelete(m)} aria-label={`Delete ${m.title}`}>
                     Delete
                   </Button>
                 </div>
@@ -145,6 +138,16 @@ export default function MilestonesPage({ initialMilestones = sampleMilestones }:
           </ul>
         )}
       </Card>
+
+      {pendingDelete && (
+        <ConfirmModal
+          title="Delete milestone?"
+          message={<>&ldquo;{pendingDelete.title}&rdquo; will be removed from the tracker. This can&apos;t be undone.</>}
+          confirmLabel="Delete milestone"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setPendingDelete(null)}
+        />
+      )}
 
       {showModal && (
         <Modal title={editingId !== null ? 'Edit milestone' : 'Add milestone'} onClose={() => setShowModal(false)}>
