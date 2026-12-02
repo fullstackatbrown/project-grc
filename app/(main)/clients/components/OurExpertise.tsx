@@ -5,7 +5,7 @@ import { expertise, sampleProjectsHref } from "../data";
 
 export default function OurExpertise() {
   return (
-    <Section className="grid gap-12 md:grid-cols-2 md:gap-16">
+    <Section tone="surface" className="grid gap-12 md:grid-cols-2 md:gap-16">
       <div className="min-h-96 bg-grc-placeholder md:min-h-[640px]" aria-hidden="true" />
       <div>
         <SectionHeading accent="navy">Our expertise</SectionHeading>
