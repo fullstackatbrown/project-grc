@@ -117,12 +117,7 @@ export default function FinancesView({ initial, events, academicYears }: Finance
       )}
 
       <div aria-busy={loading} className={`transition-opacity ${loading ? "opacity-60" : ""}`}>
-        <SummaryTiles
-          totals={data.totals}
-          periodLabel={label}
-          incomeCount={data.income.length}
-          expenseCount={data.expenses.length}
-        />
+        <SummaryTiles totals={data.totals} />
 
         <Card
           title="Transactions"

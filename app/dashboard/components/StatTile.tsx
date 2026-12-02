@@ -5,6 +5,7 @@ type StatTileProps = {
   value: string;
   valueClassName?: string;
   href?: string;
+  edge?: boolean;
 };
 
 export default function StatTile({
@@ -12,8 +13,9 @@ export default function StatTile({
   value,
   valueClassName = "text-grc-navy",
   href,
+  edge = true,
 }: StatTileProps) {
-  const className = `block rounded-xl border border-t-[3px] border-grc-border border-t-grc-navy bg-white px-5.5 py-4 shadow-sm`;
+  const className = `block rounded-xl border border-grc-border bg-white px-5.5 py-4 shadow-sm ${edge ? "border-t-[3px] border-t-grc-navy" : ""}`;
   const content = (
     <>
       <p className="text-xs font-bold text-grc-muted">{label}</p>
