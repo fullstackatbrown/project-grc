@@ -2,10 +2,17 @@
 
 import { useRef, useState } from "react";
 import { ledger } from "@/app/lib/dashboard/derive";
-import { EXPENSE_CATEGORY_LABELS, INCOME_SOURCE_LABELS, type Transaction } from "@/types/dashboard";
+import {
+  EXPENSE_CATEGORIES,
+  EXPENSE_CATEGORY_LABELS,
+  INCOME_SOURCES,
+  INCOME_SOURCE_LABELS,
+  type Transaction,
+} from "@/types/dashboard";
 import Alert from "../../components/Alert";
 import Button from "../../components/Button";
 import Card from "../../components/Card";
+import { CHART_COLORS } from "../../components/chartColors";
 import { Select } from "../../components/Field";
 import PageHeader from "../../components/PageHeader";
 import { deleteTransaction, errorMessage, loadFinances, saveTransaction } from "./api";
@@ -144,21 +151,23 @@ export default function FinancesView({ initial, events, academicYears }: Finance
           <BreakdownCard
             title="Spending by category"
             badge={label}
-            barClassName="bg-grc-navy"
             emptyText="No expenses in this period."
-            rows={data.totals.expensesByCategory.map(({ key, amount }) => ({
+            slices={data.totals.expensesByCategory.map(({ key, amount }) => ({
+              key,
               label: EXPENSE_CATEGORY_LABELS[key],
-              amount,
+              value: amount,
+              color: CHART_COLORS[EXPENSE_CATEGORIES.indexOf(key)],
             }))}
           />
           <BreakdownCard
             title="Income by source"
             badge={label}
-            barClassName="bg-grc-teal"
             emptyText="No income in this period."
-            rows={data.totals.incomeBySource.map(({ key, amount }) => ({
+            slices={data.totals.incomeBySource.map(({ key, amount }) => ({
+              key,
               label: INCOME_SOURCE_LABELS[key],
-              amount,
+              value: amount,
+              color: CHART_COLORS[INCOME_SOURCES.indexOf(key)],
             }))}
           />
         </div>

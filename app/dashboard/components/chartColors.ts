@@ -1,9 +1,9 @@
 export const CHART_COLORS = [
-  "var(--color-grc-navy)",
-  "var(--color-grc-teal)",
-  "var(--color-grc-slate)",
-  "var(--color-grc-maroon)",
-  "var(--color-grc-teal-light)",
-  "var(--color-grc-brown)",
-  "var(--color-grc-steel)",
+  "var(--color-grc-chart-1)",
+  "var(--color-grc-chart-2)",
+  "var(--color-grc-chart-3)",
+  "var(--color-grc-chart-4)",
+  "var(--color-grc-chart-5)",
+  "var(--color-grc-chart-6)",
+  "var(--color-grc-chart-7)",
 ];

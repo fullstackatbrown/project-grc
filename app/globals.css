@@ -27,6 +27,14 @@
   --color-grc-red: #c0392b;
   --color-grc-red-tint: #fdf1f0;
   --color-grc-red-border: #f2c2be;
+
+  --color-grc-chart-1: #2f63b8;
+  --color-grc-chart-2: #e07b2f;
+  --color-grc-chart-3: #1fa39a;
+  --color-grc-chart-4: #b8476a;
+  --color-grc-chart-5: #d9a514;
+  --color-grc-chart-6: #7a5cc7;
+  --color-grc-chart-7: #5f8f2e;
 }
 
 :root {
