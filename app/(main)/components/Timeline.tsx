@@ -22,13 +22,11 @@ interface TimelineProps{
     }
     accent: Accent;
     title: string;
-    fadeEdges?: boolean;
 }
 
 const NAVBAR_HEIGHT = 95;
 const STEP_WIDTH = 640;
 const GUTTER = "max(16px, calc((100% - 1200px) / 2))";
-const EDGE_FADE = `linear-gradient(to right, transparent, black ${GUTTER}, black calc(100% - ${GUTTER}), transparent)`;
 
 function SemesterToggle({
   semester,
@@ -71,7 +69,7 @@ function Header({
   );
 }
 
-export default function Timeline({ steps, title, accent, fadeEdges = false }: TimelineProps) {
+export default function Timeline({ steps, title, accent }: TimelineProps) {
   const [semester, setSemester] = useState<Semester>("fall");
   const [pinned, setPinned] = useState(true);
   const sectionRef = useRef<HTMLElement>(null);
@@ -162,10 +160,7 @@ export default function Timeline({ steps, title, accent, fadeEdges = false }: Ti
         style={{ top: NAVBAR_HEIGHT }}
       >
         <Header semester={semester} onChange={setSemester} title={title} accent={accent} />
-        <div
-          className="relative mt-12 h-[320px]"
-          style={fadeEdges ? { maskImage: EDGE_FADE } : undefined}
-        >
+        <div className="relative mt-12 h-[320px]">
           <div
             ref={trackRef}
             className="absolute inset-y-0 left-0 flex will-change-transform"
