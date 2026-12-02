@@ -40,7 +40,7 @@ export default function PortfolioHealth({ clients }: { clients: Client[] }) {
               {ROWS.map((row) => (
                 <li
                   key={row.status}
-                  className="flex items-center justify-between border-b border-grc-border py-2.5"
+                  className="flex items-center justify-between border-b border-grc-border py-2.5 last:border-b-0"
                 >
                   <span className="flex items-center gap-2 text-sm">
                     <span className={`size-2 rounded-full ${row.dot}`} aria-hidden="true" />
