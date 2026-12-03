@@ -16,7 +16,7 @@ export const navigationLinks: NavLink[] = [
     ],
   },
   {label: 'Insights', href: '/insights'},
-  {label: 'Contact Us', href: '/contact'},
+  {label: 'Contact Us', href: 'mailto:grcbrown@brown.edu'},
 ];
 
 export function isActive(pathname: string, href: string) {

@@ -4,7 +4,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 Members opens a dropdown with Current Members (`/members`) and Apply (`/apply`). Click or tap to open it, or use Enter/Space and Tab with a keyboard. Escape, clicking outside, or moving focus away closes it.
 
-Navigation order and routes live in `app/lib/navigation.ts`: Homepage (`/`), Clients (`/clients`), News (`/insights`), Members (`/members`), and Contact Us (`/contact`). News links to the team's existing Insights page. The navbar follows the updated Figma design with 20px Lato Light text and blue text and an underline on hover only.
+Navigation links live in `app/lib/navigation.ts`: Homepage (`/`), Clients (`/clients`), News (`/insights`), Members (`/members`), and Contact Us (`mailto:grcbrown@brown.edu`). News links to the team's existing Insights page. The navbar follows the updated Figma design with 20px Lato Light text and blue text and an underline on hover only.
 
 `app/[section]/page.tsx` provides temporary destination screens while those pages are being built. Each team's explicit route (for example, `app/clients/page.tsx`) takes priority over that fallback. Unknown paths still show a 404. Instagram opens GRC Brown's profile in a new tab. The LinkedIn button is disabled until its official profile URL is confirmed.
 

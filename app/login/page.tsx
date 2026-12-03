@@ -43,14 +43,16 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-grc-bg px-4 py-12">
       <section className="w-full max-w-md rounded-xl border border-grc-border bg-white p-8 shadow-sm">
         <div className="mb-8 flex justify-center">
-          <Image
-            src="/brand/grc-dashboard-logo.png"
-            alt="GRC Brown"
-            width={180}
-            height={72}
-            priority
-            className="h-18 w-auto"
-          />
+          <div className="rounded-xl bg-gradient-to-br from-grc-navy via-grc-navy-dark to-grc-teal-dark px-5 py-3 shadow-sm">
+            <Image
+              src="/brand/grc-dashboard-logo.png"
+              alt="GRC Brown"
+              width={180}
+              height={72}
+              priority
+              className="h-18 w-auto"
+            />
+          </div>
         </div>
         <h1 className="mb-2 text-2xl font-bold text-grc-navy">Dashboard sign in</h1>
         <p className="mb-7 text-sm text-grc-muted">Use your dashboard account credentials.</p>

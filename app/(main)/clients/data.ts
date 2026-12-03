@@ -9,7 +9,7 @@ export const workWithGrc = {
   heading: "Work with GRC",
   body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
   ctaLabel: "Get in touch",
-  ctaHref: "/contact",
+  ctaHref: "mailto:grcbrown@brown.edu",
 };
 
 export const pastClients = Array.from({ length: 8 }, (_, i) => ({

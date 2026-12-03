@@ -49,12 +49,19 @@ export default function NavMenu({
                 className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-t border-grc-border bg-white px-4 py-4 md:static md:ms-auto md:flex md:flex-row md:items-center md:gap-6 md:border-0 md:p-0 lg:gap-9`}
             >
                 {links.map((link) => {
-                    const current = isActive(pathname, link.href) ? "page" : undefined;
+                    const isInternal = link.href.startsWith("/");
+                    const current = isInternal && isActive(pathname, link.href) ? "page" : undefined;
                     if (!link.children)
                         return (
-                            <Link key={link.href} href={link.href} className={item} aria-current={current} onClick={close}>
-                                {link.label}
-                            </Link>
+                            isInternal ? (
+                                <Link key={link.href} href={link.href} className={item} aria-current={current} onClick={close}>
+                                    {link.label}
+                                </Link>
+                            ) : (
+                                <a key={link.href} href={link.href} className={item} onClick={close}>
+                                    {link.label}
+                                </a>
+                            )
                         );
                     return (
                         <div key={link.href} className="relative">

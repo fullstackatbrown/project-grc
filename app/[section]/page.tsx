@@ -8,7 +8,7 @@ import ArrowLinks from "../(main)/home/components/ArrowLinks";
 // Explicit routes such as app/clients/page.tsx take priority over this route.
 export function generateStaticParams() {
   return navigationLinks
-    .filter((link) => link.href !== "/")
+    .filter((link) => link.href.startsWith("/") && link.href !== "/")
     .map((link) => ({ section: link.href.slice(1) }));
 }
 
