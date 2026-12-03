@@ -1,18 +1,16 @@
+import { ACCENT_BG, type Accent } from "./AccentLine";
+
 interface BigSectionBlockProps {
     title: string;
-    color: string;
+    accent: Accent;
     description: string;
 }
 
-export default function BigSectionBlock({title, color, description}: BigSectionBlockProps) {
+export default function BigSectionBlock({ title, accent, description }: BigSectionBlockProps) {
     return (
-    <div className = "w-full ">
-        <div className = "w-full min-h-100 px-4 md:px-6 lg:px-16 py-4 md:py-8 lg:py-14" style = {{ backgroundColor: color }}>
-            <h2 className = "pt-22.5 text-white"> {title} </h2>
-            <div className = "mb-8">
-                <p className = "text-white"> {description} </p>
-            </div>
+        <div className={`min-h-100 w-full px-4 py-4 text-white md:px-6 md:py-8 lg:px-16 lg:py-14 ${ACCENT_BG[accent]}`}>
+            <h2 className="pt-22.5">{title}</h2>
+            <p className="mb-8">{description}</p>
         </div>
-    </div>
-    )
+    );
 }

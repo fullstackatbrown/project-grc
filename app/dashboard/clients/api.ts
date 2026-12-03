@@ -30,12 +30,11 @@ export function toClientRows(
   engagements: readonly Engagement[],
   industries: readonly IndustryView[],
 ): ClientRow[] {
-  return clients.map((client, index) => {
+  return clients.map((client) => {
     const engagement = engagements.find((e) => e.clientId === client.id && e.status.kind !== "cancelled");
     const industryName = industries.find((industry) => industry.id === client.industryId)?.name ?? "Other";
     return {
-      // The page's components key rows by a number.
-      id: index + 1,
+      id: client.id,
       name: client.name,
       industry:
         INDUSTRIES.find((name) => name.toLowerCase() === industryName.toLowerCase()) ?? (industryName as Industry),

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
-import SpecularButton from "./reactbits/SpecularButton";
-import AccentLine from "./AccentLine";
+import BrandButton from "./BrandButton";
+import SectionHeading from "./SectionHeading";
+import { CONTAINER } from "./Section";
+import type { Accent } from "./AccentLine";
 
 type Semester = "fall" | "spring";
 
@@ -18,12 +20,13 @@ interface TimelineProps{
         fall: ProcessStep[];
         spring: ProcessStep[];
     }
-    color: string;
-    title: string; 
+    accent: Accent;
+    title: string;
 }
 
 const NAVBAR_HEIGHT = 95;
 const STEP_WIDTH = 640;
+const GUTTER = "max(16px, calc((100% - 1200px) / 2))";
 
 function SemesterToggle({
   semester,
@@ -35,43 +38,38 @@ function SemesterToggle({
   return (
     <div className="flex gap-4">
       {(["fall", "spring"] as const).map((s) => (
-        <SpecularButton
+        <BrandButton
           key={s}
           size="sm"
-          tint="#112F65"
-          tintOpacity={semester === s ? 0.9 : 0.15}
-          textColor={semester === s ? "#ffffff" : "#112F65"}
-          lineColor={semester === s ? "#ffffff" : "#112F65"}
-          baseColor="#112F65"
+          variant={semester === s ? "solid" : "soft"}
           aria-pressed={semester === s}
           onClick={() => onChange(s)}
         >
           {s === "fall" ? "Fall" : "Spring"}
-        </SpecularButton>
+        </BrandButton>
       ))}
     </div>
   );
 }
 
 function Header({
-  semester, title, color,
+  semester, title, accent,
   onChange,
 }: {
   semester: Semester;
   title: string;
-  color: string;
+  accent: Accent;
   onChange: (s: Semester) => void;
 }) {
   return (
-    <div className="w-full px-6 sm:px-10 md:px-16 lg:px-24">
-        <AccentLine color={color} />
-        <h2>{title}</h2>
+    <div className={CONTAINER}>
+      <SectionHeading accent={accent}>{title}</SectionHeading>
       <SemesterToggle semester={semester} onChange={onChange} />
     </div>
   );
 }
 
-export default function Timeline({steps, title, color}: TimelineProps) {
+export default function Timeline({ steps, title, accent }: TimelineProps) {
   const [semester, setSemester] = useState<Semester>("fall");
   const [pinned, setPinned] = useState(true);
   const sectionRef = useRef<HTMLElement>(null);
@@ -106,7 +104,13 @@ export default function Timeline({steps, title, color}: TimelineProps) {
       const scrollable = section.offsetHeight - sticky.offsetHeight;
       const progress =
         scrollable > 0
-          ? Math.min(1, Math.max(0, -section.getBoundingClientRect().top / scrollable))
+          ? Math.min(
+              1,
+              Math.max(
+                0,
+                (NAVBAR_HEIGHT - section.getBoundingClientRect().top) / scrollable,
+              ),
+            )
           : 0;
       track.style.transform = `translateX(${-progress * maxShift}px)`;
     };
@@ -114,7 +118,7 @@ export default function Timeline({steps, title, color}: TimelineProps) {
       if (!raf) raf = requestAnimationFrame(apply);
     };
     const measure = () => {
-      maxShift = Math.max(0, track.scrollWidth - sticky.clientWidth);
+      maxShift = Math.max(0, track.offsetLeft + track.offsetWidth - sticky.clientWidth);
       section.style.height = `${sticky.offsetHeight + maxShift}px`;
       schedule();
     };
@@ -136,17 +140,17 @@ export default function Timeline({steps, title, color}: TimelineProps) {
 
   if (!pinned) {
     return (
-      <section>
-        <Header semester={semester} onChange={setSemester} title = {title} color = {color}/>
-        <ol className="mx-auto mt-16 w-[min(100%-32px,1200px)] border-l-2 border-[#112F65] pl-8">
+      <section className="py-16 lg:py-24">
+        <Header semester={semester} onChange={setSemester} title={title} accent={accent} />
+        <ol className="mx-auto mt-16 w-[min(100%-32px,1200px)] border-l-2 border-grc-navy pl-8">
           {steps[semester]?.map((step) => (
             <li key={step.title} className="relative pb-10 last:pb-0">
-              <span className="absolute -left-[41px] top-1 size-4 rounded-full bg-[#112F65]" />
-              <p className="mb-1 text-sm font-bold uppercase tracking-widest text-[#112F65]">
+              <span className="absolute -left-[41px] top-1 size-4 rounded-full bg-grc-navy" />
+              <p className="mb-1 text-sm font-bold text-grc-teal-dark">
                 {step.month}
               </p>
               <h3>{step.title}</h3>
-              <p className="text-[#687066]">{step.subtitle}</p>
+              <p className="text-grc-muted">{step.subtitle}</p>
             </li>
           ))}
         </ol>
@@ -158,43 +162,41 @@ export default function Timeline({steps, title, color}: TimelineProps) {
     <section ref={sectionRef}>
       <div
         ref={stickyRef}
-        className="sticky flex flex-col justify-center overflow-hidden"
-        style={{ top: NAVBAR_HEIGHT, height: `calc(100vh - ${NAVBAR_HEIGHT}px)` }}
+        className="sticky overflow-hidden py-16 lg:py-24"
+        style={{ top: NAVBAR_HEIGHT }}
       >
-        <Header semester={semester} onChange={setSemester} title = {title} color = {color}/>
-        <div className="relative mt-12 h-[320px]">
+        <Header semester={semester} onChange={setSemester} title={title} accent={accent} />
+        <div className="relative mt-12" style={{ paddingLeft: GUTTER }}>
           <div
             ref={trackRef}
-            className="absolute inset-y-0 left-0 flex will-change-transform"
-            style={{ paddingInline: 80 }}
+            className="grid w-max will-change-transform"
+            style={{
+              gridTemplateColumns: `repeat(${steps[semester]?.length ?? 0}, ${STEP_WIDTH}px)`,
+              gridTemplateRows: "auto 16px auto",
+              paddingRight: 80,
+            }}
           >
-            <div className="absolute inset-x-0 top-1/2 h-0.5 bg-[#112F65]" />
+            <div className="relative" style={{ gridColumn: "1 / -1", gridRow: 2 }}>
+              <div className="absolute -inset-x-[100vw] top-1/2 h-0.5 -translate-y-1/2 bg-grc-navy" />
+            </div>
             {steps[semester]?.map((step, i) => {
               const above = i % 2 === 0;
               return (
-                <div
-                  key={step.title}
-                  className="relative h-full shrink-0"
-                  style={{ width: STEP_WIDTH }}
-                >
-                  <span className="absolute left-0 top-1/2 size-4 -translate-y-1/2 rounded-full bg-[#112F65]" />
+                <Fragment key={step.title}>
                   <div
-                    className={`absolute left-[7px] w-px bg-[#112F65] ${
-                      above ? "bottom-1/2 h-12" : "top-1/2 h-12"
-                    }`}
-                  />
-                  <div
-                    className={`absolute left-0 w-[260px] ${
-                      above ? "bottom-[calc(50%+3rem)]" : "top-[calc(50%+3rem)]"
-                    }`}
+                    className={`relative w-[260px] ${above ? "self-end pb-12" : "pt-12"}`}
+                    style={{ gridColumn: i + 1, gridRow: above ? 1 : 3 }}
                   >
-                    <p className="mb-2 text-sm font-bold uppercase tracking-widest text-[#112F65]">
-                      {step.month}
-                    </p>
+                    <div className={`absolute left-[7px] h-12 w-px bg-grc-navy ${above ? "bottom-0" : "top-0"}`} />
+                    <p className="mb-2 text-sm font-bold text-grc-teal-dark">{step.month}</p>
                     <h3 className="mb-2">{step.title}</h3>
-                    <p className="text-[#687066]">{step.subtitle}</p>
+                    <p className="text-grc-muted">{step.subtitle}</p>
                   </div>
-                </div>
+                  <span
+                    className="relative size-4 rounded-full bg-grc-navy"
+                    style={{ gridColumn: i + 1, gridRow: 2 }}
+                  />
+                </Fragment>
               );
             })}
           </div>

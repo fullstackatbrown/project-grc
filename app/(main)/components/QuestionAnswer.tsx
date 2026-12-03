@@ -10,7 +10,7 @@ export default function QuestionAnswer({question, answer}: QuestionAnswerProps) 
     const[isOpen, setIsOpen] = useState(false);
 
     return (
-        <button className = "cursor-pointer w-full py-4 text-left" style = {{ backgroundColor: "#F5F5F5" }} onClick={() => setIsOpen(!isOpen)}>
+        <button className = "cursor-pointer w-full py-4 text-left bg-grc-surface" onClick={() => setIsOpen(!isOpen)}>
             <div className = "w-full min-h-[100px] flex items-center gap-4 px-2 sm:px-4 md:px-6" >
                 <h3 className = "ml-10"> {question} </h3>
                 <h3

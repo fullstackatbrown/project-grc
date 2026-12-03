@@ -5,24 +5,14 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const sections = [
-  {
-    title: "Overview",
-    links: [
-      { label: "Overview", href: "/dashboard/overview" },
-      { label: "Members", href: "/dashboard/members" },
-      { label: "Events", href: "/dashboard/events" },
-    ],
-  },
-  {
-    title: "Operations",
-    links: [
-      { label: "Clients", href: "/dashboard/clients" },
-      { label: "Industries", href: "/dashboard/industries" },
-      { label: "Finances", href: "/dashboard/finances" },
-      { label: "Milestones", href: "/dashboard/milestones" },
-    ],
-  },
+const links = [
+  { label: "Overview", href: "/dashboard/overview" },
+  { label: "Members", href: "/dashboard/members" },
+  { label: "Events", href: "/dashboard/events" },
+  { label: "Clients", href: "/dashboard/clients" },
+  { label: "Industries", href: "/dashboard/industries" },
+  { label: "Finances", href: "/dashboard/finances" },
+  { label: "Milestones", href: "/dashboard/milestones" },
 ] as const;
 
 function isActive(pathname: string, href: string) {
@@ -109,33 +99,25 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           className={`flex w-60 shrink-0 flex-col border-r border-grc-border bg-white max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:overflow-y-auto max-md:shadow-xl max-md:transition max-md:duration-200 ${open ? "max-md:visible max-md:translate-x-0" : "max-md:invisible max-md:-translate-x-full"
             }`}
         >
-
-          {sections.map((section) => (
-            <div key={section.title}>
-              <div className="px-7 pt-5 pb-2 text-[10px] tracking-widest text-grc-muted uppercase">
-                {section.title}
-              </div>
-              <nav aria-label={section.title}>
-                {section.links.map((link) => {
-                  const active = isActive(pathname, link.href);
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setOpen(false)}
-                      aria-current={active ? "page" : undefined}
-                      className={`flex items-center border-l-2 px-7 py-2.5 transition-colors ${active
-                          ? "border-grc-navy bg-grc-active font-semibold text-grc-navy"
-                          : "border-transparent text-grc-muted hover:border-grc-teal hover:bg-grc-hover hover:text-grc-navy"
-                        }`}
-                    >
-                      {link.label}
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
-          ))}
+          <nav aria-label="Dashboard" className="pt-5">
+            {links.map((link) => {
+              const active = isActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center border-l-2 px-7 py-2.5 transition-colors ${active
+                      ? "border-grc-navy bg-grc-active font-bold text-grc-navy"
+                      : "border-transparent text-grc-muted hover:border-grc-teal hover:bg-grc-hover hover:text-grc-navy"
+                    }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
         </aside>
 
         <main id="content" className="min-w-0 flex-1 overflow-x-hidden px-3.5 py-5 md:px-11 md:py-9">

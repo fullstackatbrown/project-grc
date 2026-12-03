@@ -1,6 +1,8 @@
 "use client";
 
+import BrandButton from "../components/BrandButton";
 import PageHeader from "../components/PageHeader";
+import Section from "../components/Section";
 import { useState, type FormEvent } from "react";
 
 type FormState = {
@@ -36,8 +38,6 @@ export default function ContactPage() {
     }
 
     setError(false);
-    //above is same as before
-    //post request to api/contact route
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -55,109 +55,118 @@ export default function ContactPage() {
   return (
     <main className="min-h-screen">
       <PageHeader headerTitle="Contact Us" />
-      <section className="mx-auto grid  grid-cols-1 w-[min(100%-32px,1200px)] items-stretch gap-8 py-16 md:grid-cols-2 md:gap-12">
-        <div className="flex h-full flex-col items-start gap-6">
-          <div className="mx-auto w-full max-w-[554px] flex-1 bg-[#d9d9d9] mr-auto" aria-hidden="true" />
-              <p className="text-center w-full max-w-[554px] shrink-0 text-[15px] text-[var(--muted)]">
-                Prefer email? Reach us directly at{" "}
-                <a className="text-[var(--blue)] font-bold underline underline-offset-[3px]" href="mailto:grcbrown@brown.edu">
-                  grcbrown@brown.edu
-                </a>
-              </p>
+      <Section className="grid grid-cols-1 items-stretch gap-12 md:grid-cols-2">
+        <div className="flex flex-col gap-6">
+          <div className="min-h-64 flex-1 bg-grc-placeholder" aria-hidden="true" />
+          <p className="text-base text-grc-muted md:text-base">
+            Prefer email? Reach us directly at{" "}
+            <a
+              className="font-bold text-grc-teal-dark underline underline-offset-4 hover:text-grc-navy"
+              href="mailto:grcbrown@brown.edu"
+            >
+              grcbrown@brown.edu
+            </a>
+          </p>
         </div>
-        
 
-      <div className="mx-auto px-4 sm:px-6 md:px-8 lg:px-12 w-full h-full max-w-[554px] box-border rounded-2xl border border-[var(--line)] bg-white shadow-[0_1px_3px_rgba(16,16,16,0.06)]">
-        <form onSubmit={handleSubmit} noValidate className = "flex flex-col justif-center gap-4 ">  
-            <h2 className="m-0 w-full text-[32px] pt-6 text-center text-black">Share your feedback:</h2>
-            
-            <div className="w-full max-w-[417px] mt-6 min-h-[56px] mx-auto rounded-t-[4px] flex flex-col justify-center px-4 py-1 border-b border-[#49454f]">
-            <label className="text-[12px]" htmlFor="cu-name">
-              Name
-            </label>
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="flex flex-col gap-8 border border-grc-border bg-white px-6 py-10 sm:px-10"
+        >
+          <h3>Send us a message</h3>
+
+          <Field id="contact-name" label="Name">
             <input
-              id="cu-name"
-              className="w-full, mt-2 focus:outline-none"
+              id="contact-name"
+              className={INPUT}
               type="text"
+              autoComplete="name"
               value={form.name}
               onChange={(e) => handleChange("name", e.target.value)}
               required
             />
-            </div>
+          </Field>
 
-            <div className="w-full max-w-[417px] mt-6 min-h-[56px] mx-auto rounded-t-[4px]">
-              <div className = "flex flex-col justify-center px-4 py-1 border-b border-[#49454f]">
-              <label className="text-[12px]" htmlFor="cu-email">
-              Email Address
-            </label>
+          <Field
+            id="contact-email"
+            label="Email address"
+            error={emailTouched && !emailValid ? "Enter a valid email address." : undefined}
+          >
             <input
-              id="cu-email"
-              className="w-full, mt-2 focus:outline-none"
+              id="contact-email"
+              className={INPUT}
               type="email"
+              autoComplete="email"
               value={form.email}
               onChange={(e) => handleChange("email", e.target.value)}
               onBlur={() => setEmailTouched(true)}
+              aria-invalid={emailTouched && !emailValid}
+              aria-describedby="contact-email-error"
               required
             />
-            </div>
+          </Field>
 
-            {emailTouched && !emailValid && (
-            <p className="text-[#327894] mt-2 text-[14px]">
-              Please write a valid email address
-            </p>
-          )}
-            </div>
-
-  
-
-            <div className="w-full max-w-[417px] mt-6 min-h-[56px] mx-auto rounded-t-[4px] flex flex-col justify-center px-4 py-1 border-b border-[#49454f]">
-            <label className="text-[12px]" htmlFor="cu-subject">
-              Subject
-            </label>
+          <Field id="contact-subject" label="Subject">
             <input
-              id="cu-subject"
-              className="w-full, mt-2 focus:outline-none"
+              id="contact-subject"
+              className={INPUT}
               type="text"
               value={form.subject}
               onChange={(e) => handleChange("subject", e.target.value)}
             />
-          </div>
+          </Field>
 
-          <div className="w-full max-w-[417px] mt-6 min-h-[56px] mx-auto rounded-t-[4px] flex flex-col justify-center px-4 py-1 border-b border-[#49454f]">
-            <label className="text-[12px]" htmlFor="cu-message">
-              Message
-            </label>
+          <Field id="contact-message" label="Message">
             <textarea
-              id="cu-message"
-              className= "w-full resize-none overflow-y-auto max-h-[120px] mt-2 focus:outline-none"
+              id="contact-message"
+              className={`${INPUT} min-h-32 resize-y`}
               value={form.message}
               onChange={(e) => handleChange("message", e.target.value)}
               required
             />
-          </div>
-          
-          <div className="w-full max-w-[417px] mt-6 mx-auto rounded-t-[4px] flex flex-col gap-2 justify-center px-4 py-1">
-            <button type="submit" className="mx-auto box-border flex min-h-[40px] min-w-[150px] items-center justify-center rounded-full border border-[#cac4d0] bg-white 
-            cursor-pointer transition-[background,border-color] duration-150 ease-in font-medium text-[14px] leading-[20px] tracking-[0.1px] text-[#49454f] 
-            hover:bg-[#3185a0] hover:text-white">
-              Submit
-            </button>
-             <div className="mt-2 min-h-[48px] w-full text-center">
-              {submitted && (
-              <p className="mt-2 text-center text-[12px] text-[#327894]">Thank you! We will get back to you shortly.</p>
-            )}
-            {error && (
-            <p className="mt-2 text-center text-[12px] text-[#b3261e]">
-              Something went wrong. Please try again.
-            </p>
-          )}
+          </Field>
 
-             </div>
-          
+          <div className="flex flex-col items-start gap-3">
+            <BrandButton type="submit">Send message</BrandButton>
+            <div role="status" className="min-h-6 text-sm">
+              {submitted && <span className="text-grc-teal-ink">Message sent. We&apos;ll get back to you soon.</span>}
+              {error && (
+                <span className="text-grc-red">Your message didn&apos;t send. Check your connection and try again.</span>
+              )}
+            </div>
           </div>
-        </form> 
-      </div>
-      </section>
+        </form>
+      </Section>
     </main>
+  );
+}
+
+const INPUT =
+  "w-full border-0 border-b border-grc-border bg-transparent px-0 py-2 text-base text-grc-text outline-none transition-colors focus:border-grc-navy focus-visible:border-b-2";
+
+function Field({
+  id,
+  label,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-sm font-bold text-grc-navy">
+        {label}
+      </label>
+      {children}
+      {error && (
+        <span id={`${id}-error`} className="text-sm text-grc-red">
+          {error}
+        </span>
+      )}
+    </div>
   );
 }

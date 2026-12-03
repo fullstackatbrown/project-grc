@@ -1,63 +1,38 @@
-
 import Image from "next/image";
 
 interface MemberCardProps {
-  id: string;
-  slug: string;
   title: string;
   metadata: {
     role: string;
-    bio?: string | null;
     year?: number | null;
     headshot?: {
       url: string;
       imgix_url: string;
     } | null;
-    linkedin?: string | null;
   };
 }
 
-export default function MemberCard({
-  id,
-  slug,
-  title,
-  metadata,
-}: MemberCardProps) {
+export default function MemberCard({ title, metadata }: MemberCardProps) {
   const imageUrl = metadata.headshot?.imgix_url || metadata.headshot?.url;
 
   return (
-    <div className="group relative mx-auto w-full max-w-[320px]">
-      {/* Member Headshot */}
-      <div className="relative aspect-[9/10] w-full overflow-hidden bg-[#737373] shadow-md">
+    <article className="group w-full">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-grc-placeholder">
         {imageUrl ? (
           <Image
             src={imageUrl}
-            alt={"Photo of " + title}
+            alt={`Photo of ${title}`}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
+            className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-white">
-            No Image Available
-          </div>
+          <div className="flex h-full items-center justify-center text-sm text-grc-muted">No photo yet</div>
         )}
       </div>
-
-      {/* Member Information */}
-      <div className="absolute bottom-2 right-2 z-10 w-[75%] bg-white px-3 py-2 text-center shadow-md">
-        <h3 className="text-sm font-bold leading-tight text-black">
-          {title}
-        </h3>
-
-        <p className="text-xs leading-tight text-gray-800">
-          {metadata.role}
-        </p>
-
-        <p className="text-[10px] italic leading-tight text-gray-500">
-          {metadata.year ?? "Year unavailable"}
-        </p>
-      </div>
-    </div>
+      <h3 className="mt-5 mb-2">{title}</h3>
+      <p className="text-sm font-bold leading-normal text-grc-teal-dark">{metadata.role}</p>
+      {metadata.year && <p className="text-grc-muted">Class of {metadata.year}</p>}
+    </article>
   );
 }

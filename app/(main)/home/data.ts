@@ -1,7 +1,7 @@
 export type HomeLink = { label: string; href: string };
 
 export const ourPeople = {
-  accent: "#112F65",
+  accent: "navy" as const,
   heading: "Our people",
   body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc libero urna, viverra quis convallis vel, bibendum et diam. Sed non nunc non mauris accumsan fermentum eu eget tortor. Vivamus ut sodales lorem. Sed euismod tellus eget tortor.",
   links: [
@@ -16,7 +16,7 @@ export const ourPeople = {
   },
   roles: [
     {
-      title: "Executive Board",
+      title: "Executive board",
       description:
         "Duis quis nulla sed metus consequat viverra at vel dui. Etiam quis sagittis dolor, eros diam pulvinar vitae.",
     },
@@ -26,7 +26,7 @@ export const ourPeople = {
         "Aliquam consectetur velit ac vehicula placerat. Aliquam egestas leo quis odio accumsan, at dapibus elit.",
     },
     {
-      title: "Insights Analysts",
+      title: "Insights fellows",
       description:
         "Ut feugiat tellus eu eleifend faucibus. Phasellus venenatis aliquam velit, quis faucibus elit tempor id fusce.",
     },
@@ -34,7 +34,7 @@ export const ourPeople = {
 };
 
 export const ourMission = {
-  accent: "#711A35",
+  accent: "maroon" as const,
   heading: "Our mission",
   body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam ut finibus sem. Proin fringilla dolor vitae justo pulvinar, quis iaculis risus ultrices. Orci varius natoque penatibus et magnis dis parturient.",
   links: [
@@ -45,13 +45,13 @@ export const ourMission = {
 };
 
 export const whereWeGo = {
-  accent: "#4E3629",
+  accent: "brown" as const,
   heading: "Where we go",
   body: "Our analysts, project managers, and executive board members have gone on to build successful careers at leading companies in a wide variety of industries.",
 };
 
 export const events = {
-  accent: "#327894",
+  accent: "steel" as const,
   heading: "Events",
   body: "Proin id nisl at velit ornare luctus. Fusce nec tincidunt urna, quis condimentum mi. Curabitur eget scelerisque velit.",
 };

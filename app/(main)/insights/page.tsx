@@ -1,4 +1,5 @@
-import AccentLine from "../components/AccentLine";
+import Section from "../components/Section";
+import SectionHeading from "../components/SectionHeading";
 import InsightCard from "../components/InsightCard";
 import PageHeader from "../components/PageHeader";
 import { getAllNews } from "@/app/lib/news";
@@ -8,10 +9,9 @@ export default async function InsightsPage() {
 
     return (
         <main className="min-h-screen">
-            <PageHeader headerTitle="Insights Articles" />
-            <section className="my-10 mx-10 md:my-25 md:mx-25 xl:max-w-5xl xl:mx-auto">
-                <AccentLine color="#112F65" />
-                <h2 className="max-w-200">Research from emerging analysts</h2>
+            <PageHeader headerTitle="Insights articles" />
+            <Section>
+                <SectionHeading accent="navy">Research from emerging analysts</SectionHeading>
                 <p className="max-w-4xl">
                     New analysts at Brown GRC are tasked with writing insights
                     articles &mdash; compilations of ideas and informed
@@ -20,7 +20,7 @@ export default async function InsightsPage() {
                     structured springboard for our emerging talent to get a feel
                     for our research-based consulting process.
                 </p>
-                <div className="my-16 grid grid-cols-1 gap-x-20 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-16 grid grid-cols-1 gap-x-20 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
                     {news.map((item) => (
                         <InsightCard
                             key={item.id}
@@ -31,7 +31,7 @@ export default async function InsightsPage() {
                         />
                     ))}
                 </div>
-            </section>
+            </Section>
         </main>
     );
 }

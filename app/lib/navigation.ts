@@ -11,7 +11,7 @@ export const navigationLinks: NavLink[] = [
     label: 'Members',
     href: '/members',
     children: [
-      {label: 'Current Members', href: '/members'},
+      {label: 'Current members', href: '/members'},
       {label: 'Apply', href: '/apply'},
     ],
   },

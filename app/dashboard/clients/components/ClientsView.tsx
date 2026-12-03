@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react";
 import { DashboardApiError } from "@/app/lib/api/client";
+import Button from "../../components/Button";
 import Card from "../../components/Card";
+import PageHeader from "../../components/PageHeader";
 import { deleteClient, loadClientRows, saveClient, type ClientRow } from "../api";
 import {
   CLIENT_STATUSES,
@@ -28,14 +30,23 @@ function errorText(err: unknown): string {
   return fields.length > 0 ? fields.join("\n") : err.message;
 }
 
-export default function ClientsView({ initialRows }: { initialRows: ClientRow[] }) {
+type ClientsViewProps = {
+  initialRows: ClientRow[];
+  industries: string[];
+};
+
+export default function ClientsView({ initialRows, industries }: ClientsViewProps) {
   const [rows, setRows] = useState<ClientRow[]>(initialRows);
   const [modal, setModal] = useState<ModalState>(null);
   // Ignores a second Save while the first is still being sent.
   const saving = useRef(false);
 
   async function reload() {
-    setRows(await loadClientRows());
+    try {
+      setRows(await loadClientRows());
+    } catch (err) {
+      window.alert(errorText(err));
+    }
   }
 
   /** The table hands back the row as a `Client`; this finds the row with its API ids. */
@@ -56,7 +67,7 @@ export default function ClientsView({ initialRows }: { initialRows: ClientRow[] 
       saving.current = false;
     }
     // Reload either way: a failed edit may have saved the client but not its project.
-    await reload().catch(() => {});
+    await reload();
   }
 
   async function handleDelete(client: Client) {
@@ -69,7 +80,7 @@ export default function ClientsView({ initialRows }: { initialRows: ClientRow[] 
     } catch (err) {
       window.alert(errorText(err));
     }
-    await reload().catch(() => {});
+    await reload();
   }
 
   async function handleImport(file: File): Promise<string> {
@@ -125,7 +136,7 @@ export default function ClientsView({ initialRows }: { initialRows: ClientRow[] 
         failures.push(`${draft.name}: ${errorText(err)}`);
       }
     }
-    await reload().catch(() => {});
+    await reload();
 
     if (added === 0) throw new Error(`No clients were imported. ${failures[0]}`);
     return failures.length === 0
@@ -135,31 +146,15 @@ export default function ClientsView({ initialRows }: { initialRows: ClientRow[] 
 
   return (
     <>
-      <div className="mb-5 flex items-center gap-3">
-        <h1 className="m-0 font-serif text-[26px] leading-tight font-semibold tracking-[0.01em] text-grc-navy">
-          Clients
-        </h1>
-        <span
-          className="rounded-full bg-grc-teal px-2.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-white"
-          aria-label={`${rows.length} clients`}
-        >
-          {rows.length}
-        </span>
-      </div>
+      <PageHeader title="Clients" count={rows.length} countLabel={`${rows.length} clients`} />
 
       <Card
-        title="Client Portfolio"
+        title="Client portfolio"
         className="mb-5"
         action={
           <div className="flex flex-wrap gap-2">
             <CSVImportButton onImport={handleImport} />
-            <button
-              type="button"
-              onClick={() => setModal({ mode: "add" })}
-              className="cursor-pointer rounded bg-grc-teal px-5.5 py-2.5 text-[13px] font-medium tracking-[0.02em] text-white transition-colors hover:bg-grc-teal-dark"
-            >
-              + Add Client
-            </button>
+            <Button onClick={() => setModal({ mode: "add" })}>Add client</Button>
           </div>
         }
       >
@@ -183,6 +178,7 @@ export default function ClientsView({ initialRows }: { initialRows: ClientRow[] 
           key={modal.mode === "edit" ? modal.client.clientId : "new"}
           mode={modal.mode}
           initial={modal.mode === "edit" ? modal.client : EMPTY_CLIENT}
+          industries={industries}
           onSave={(draft) => void handleSave(draft)}
           onCancel={() => setModal(null)}
         />

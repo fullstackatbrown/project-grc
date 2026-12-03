@@ -8,38 +8,59 @@ export interface KpiMetric {
     id: string;
     label: string;
     value: string;
-    subtitle: string;
     href: string;
-    accent: KpiAccent;
+    subtitle?: string;
 }
 
 export interface RecentEvent {
     id: string;
     title: string;
-    date: string; // ISO YYYY-MM-DD
+    date: string;
     attended: number;
 }
 
-export interface ClientEngagement {
+export interface ActiveClient {
     id: string;
     name: string;
     industry: string;
-    status: ClientStatus;
+}
+
+export type ClientEngagement = ActiveClient;
+
+export interface UpcomingMilestone {
+    id: string;
+    title: string;
+    target: string;
+    dueDate: string;
 }
 
 export interface Milestone {
     id: string;
     title: string;
-    target: string; // YYYY-MM
+    target: string;
     status: MilestoneStatus;
 }
 
-/** Dollars spent in one expense category. */
 export interface BudgetCategory {
     id: string;
     label: string;
     spent: number;
     color: string;
+}
+
+export interface BudgetSnapshotCategory {
+    key: string;
+    label: string;
+    amount: number;
+    color: string;
+}
+
+export interface BudgetSnapshot {
+    period: string;
+    income: number;
+    expenses: number;
+    net: number;
+    categories: BudgetSnapshotCategory[];
 }
 
 export interface BudgetSummary {

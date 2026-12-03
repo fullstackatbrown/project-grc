@@ -8,7 +8,7 @@ export default function ArrowLinks({ links }: { links: HomeLink[] }) {
         <li key={link.href} className="min-w-[260px] last:min-w-0">
           <Link
             href={link.href}
-            className="group inline-flex items-center gap-3 font-sans text-base leading-[1.5] font-bold tracking-[0.03em] text-black transition-colors hover:text-[#3185a0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3185a0]"
+            className="group inline-flex items-center gap-3 text-base leading-[1.5] font-bold tracking-[0.03em] text-grc-text transition-colors hover:text-grc-teal-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-grc-teal-dark"
           >
             {link.label}
             <span

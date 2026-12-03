@@ -15,15 +15,16 @@ export const INDUSTRIES = [
   "Other",
 ] as const;
 
+export type Industry = (typeof INDUSTRIES)[number];
+
 export const CLIENT_STATUSES = ["active", "completed", "pending"] as const;
 
-export type Industry = (typeof INDUSTRIES)[number];
 export type ClientStatus = (typeof CLIENT_STATUSES)[number];
 
 export type Client = {
-  id: number;
+  id: string;
   name: string;
-  industry: Industry;
+  industry: string;
   contact: string;
   project: string;
   /** 0–100 */
@@ -35,7 +36,7 @@ export type ClientDraft = Omit<Client, "id">;
 
 export const EMPTY_CLIENT: ClientDraft = {
   name: "",
-  industry: "Education",
+  industry: "",
   contact: "",
   project: "",
   progress: 0,

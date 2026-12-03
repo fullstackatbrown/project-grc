@@ -12,9 +12,9 @@ export interface Milestone {
 }
 
 export const milestoneStatuses = [
-  { value: 'done', label: 'Completed' },
-  { value: 'active', label: 'In Progress' },
   { value: 'pending', label: 'Pending' },
+  { value: 'active', label: 'In progress' },
+  { value: 'done', label: 'Completed' },
 ] as const;
 
 export function summarizeMilestones(milestones: readonly Milestone[]) {

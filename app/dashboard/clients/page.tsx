@@ -15,5 +15,10 @@ export default async function DashboardClientsPage() {
     services.industries.list(),
   ]);
 
-  return <ClientsView initialRows={toClientRows(clients, engagements, industries)} />;
+  return (
+    <ClientsView
+      initialRows={toClientRows(clients, engagements, industries)}
+      industries={industries.map((industry) => industry.name)}
+    />
+  );
 }

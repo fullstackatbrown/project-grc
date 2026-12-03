@@ -1,14 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { MEMBER_ROLES, MEMBER_ROLE_LABELS, MEMBER_STATUSES } from "@/types/dashboard";
 import { roleBreakdown } from "@/app/lib/dashboard/derive";
 import { dashboardApi, DashboardApiError } from "@/app/lib/api/client";
 import type { MemberBody, MemberView } from "@/app/lib/api/contract";
+import Alert from "../components/Alert";
+import Badge from "../components/Badge";
+import Button from "../components/Button";
+import Card from "../components/Card";
 import CSVImportButton from "../components/CSVImportButton";
+import EmptyState from "../components/EmptyState";
+import Field, { Input, Select } from "../components/Field";
+import Modal from "../components/Modal";
+import PageHeader from "../components/PageHeader";
+import PieChart from "../components/PieChart";
+import { CHART_COLORS } from "../components/chartColors";
 import { csvColumn, parseCsv } from "@/app/lib/csv";
-
-const colors = ["#1B3A6B", "#2BB5C0", "#5B7DB1", "#C0392B", "#8E9AAF", "#7FB3D5", "#1F2937"];
+import { Td, Th } from "../components/Table";
 
 function memberRoleFromCsv(value: string): MemberBody["role"] {
   const normalized = value.trim().toLowerCase();
@@ -16,16 +25,12 @@ function memberRoleFromCsv(value: string): MemberBody["role"] {
   const keyMatch = MEMBER_ROLES.find((role) => role === key);
   if (keyMatch) return keyMatch;
 
-  const labelMatch = MEMBER_ROLES.find(
-    (role) => MEMBER_ROLE_LABELS[role].toLowerCase() === normalized,
-  );
+  const labelMatch = MEMBER_ROLES.find((role) => MEMBER_ROLE_LABELS[role].toLowerCase() === normalized);
   if (labelMatch) return labelMatch;
   if (normalized.includes("consult")) return "consulting_analyst";
   if (normalized.includes("insight")) return "insights_fellow";
   if (normalized.includes("community")) return "community_impact";
-  if (normalized.includes("engagement") || normalized.includes("outreach")) {
-    return "engagement_outreach";
-  }
+  if (normalized.includes("engagement") || normalized.includes("outreach")) return "engagement_outreach";
   return "general_member";
 }
 
@@ -33,16 +38,17 @@ type MemberForm = {
   name: string;
   email: string;
   role: MemberBody["role"];
-  /** Kept as text so the input can be empty while typing. */
   classYear: string;
   status: NonNullable<MemberBody["status"]>;
 };
 
-const EMPTY_MEMBER_FORM: MemberForm = { name: "", email: "", role: "general_member", classYear: "", status: "active" };
-
-const LABEL = "mb-1 block text-sm font-medium text-gray-700";
-const FIELD =
-  "w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-[#2BB5C0] focus:ring-1 focus:ring-[#2BB5C0]";
+const EMPTY_MEMBER_FORM: MemberForm = {
+  name: "",
+  email: "",
+  role: "general_member",
+  classYear: "",
+  status: "active",
+};
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -111,8 +117,7 @@ export default function DashboardMembersPage() {
       const email = row[emailColumn]?.trim();
       if (!name || !email) continue;
 
-      const rawRole = roleColumn === -1 ? "" : row[roleColumn] ?? "";
-      const role = memberRoleFromCsv(rawRole);
+      const role = memberRoleFromCsv(roleColumn === -1 ? "" : row[roleColumn] ?? "");
       const rawYear = yearColumn === -1 ? "" : row[yearColumn]?.trim();
       const classYear = rawYear ? Number(rawYear) : new Date().getFullYear();
       const rawStatus = statusColumn === -1 ? "" : row[statusColumn]?.toLowerCase();
@@ -122,9 +127,7 @@ export default function DashboardMembersPage() {
         email,
         role,
         classYear,
-        ...(joinedColumn === -1 || !row[joinedColumn]
-          ? {}
-          : { joinedOn: row[joinedColumn] }),
+        ...(joinedColumn === -1 || !row[joinedColumn] ? {} : { joinedOn: row[joinedColumn] }),
         status: memberStatus,
       };
 
@@ -158,8 +161,8 @@ export default function DashboardMembersPage() {
     setShowAddModal(true);
   }
 
-  async function handleAddMember(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function handleAddMember(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setSaving(true);
     setFormError(null);
     try {
@@ -192,264 +195,177 @@ export default function DashboardMembersPage() {
     }
   }
 
-  const breakdown = roleBreakdown(members).map(({ key, count }, i) => ({
-    role: MEMBER_ROLE_LABELS[key],
-    count,
-    color: colors[i % colors.length],
+  const slices = roleBreakdown(members).map(({ key, count }) => ({
+    key,
+    label: MEMBER_ROLE_LABELS[key],
+    value: count,
+    color: CHART_COLORS[MEMBER_ROLES.indexOf(key)],
   }));
 
-  const gradient = breakdown
-    .map(({ count, color }, i) => {
-      const before = breakdown.slice(0, i).reduce((sum, b) => sum + b.count, 0);
-      const start = (before / members.length) * 360;
-      const end = ((before + count) / members.length) * 360;
-      return `${color} ${start}deg ${end}deg`;
-    })
-    .join(", ");
-
-  if (loading) {
-    return <p className="py-20 text-center text-sm text-[#8994AA]">Loading members...</p>;
-  }
+  if (loading) return <EmptyState>Loading members...</EmptyState>;
 
   return (
     <>
-      <div className="mb-6 flex items-center gap-3">
-        <h1 className="font-serif text-2xl text-[#1B3A6B]">Members</h1>
-        <span className="rounded-full bg-[#2BB5C0] px-2 py-0.5 text-xs font-semibold text-white">
-          {members.length}
-        </span>
-      </div>
-
-      {error && (
-        <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-          {error}
-        </p>
-      )}
-
-      <section className="mb-6 overflow-hidden rounded-xl border border-grc-border bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-gray-100 px-5.5 py-4">
-          <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-gray-800">
-            Member Roster
-          </h2>
+      <PageHeader
+        title="Members"
+        count={members.length}
+        countLabel={`${members.length} members`}
+        action={
           <div className="flex flex-wrap gap-2">
             <CSVImportButton onImport={handleImport} />
-            <button
-              type="button"
-              onClick={handleOpenAdd}
-              className="rounded bg-[#2BB5C0] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
-            >
-              + Add Member
-            </button>
+            <Button onClick={handleOpenAdd}>Add member</Button>
           </div>
-        </div>
+        }
+      />
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="text-[10px] uppercase tracking-wider text-gray-400">
-                <th className="px-5.5 py-3 font-medium">Name</th>
-                <th className="px-5.5 py-3 font-medium">Role / Team</th>
-                <th className="px-5.5 py-3 font-medium">Email</th>
-                <th className="px-5.5 py-3 font-medium">Year</th>
-                <th className="px-5.5 py-3 font-medium">Events</th>
-                <th className="px-5.5 py-3 font-medium text-red-400 text-right">Delete</th>
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((m) => {
-                const events = m.eventsAttended;
-                return (
-                <tr key={m.id} className="border-t border-gray-100">
-                  <td className="px-5.5 py-3 text-gray-800">{m.name}</td>
-                  <td className="px-5.5 py-3">
-                    <span className="rounded bg-[#2BB5C0]/10 px-2 py-1 text-xs text-[#1f8f98]">
-                      {MEMBER_ROLE_LABELS[m.role]}
-                    </span>
-                  </td>
-                  <td className="px-5.5 py-3 text-gray-500">{m.email}</td>
-                  <td className="px-5.5 py-3 text-gray-400">{m.classYear}</td>
-                  <td className="px-5.5 py-3">
-                    <span
-                      className={`grid size-5 place-items-center rounded-full text-[10px] ${
-                        events > 0 ? "bg-[#2BB5C0] text-white" : "bg-gray-100 text-gray-400"
-                      }`}
-                    >
-                      {events}
-                    </span>
-                  </td>
-                  <td className="px-5.5 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(m)}
-                      className="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-xs text-red-500 hover:bg-red-100"
-                    >
-                      Delete
-                    </button>
-                  </td>
+      {error && (
+        <Alert
+          action={
+            <Button variant="danger" size="sm" onClick={() => setError(null)}>
+              Dismiss
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
+
+      <div className="mb-6">
+        <Card title="Members by role">
+          {slices.length === 0 ? (
+            <EmptyState>No members yet.</EmptyState>
+          ) : (
+            <PieChart slices={slices} ariaLabel="Members by role" showShare={false} />
+          )}
+        </Card>
+      </div>
+
+      <Card title="Member roster">
+        {members.length === 0 ? (
+          <EmptyState>No members yet. Add one to get started.</EmptyState>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] border-collapse text-sm">
+              <thead>
+                <tr>
+                  <Th>Name</Th>
+                  <Th>Role or team</Th>
+                  <Th>Email</Th>
+                  <Th>Year</Th>
+                  <Th>Status</Th>
+                  <Th>Events</Th>
+                  <Th>
+                    <span className="sr-only">Actions</span>
+                  </Th>
                 </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="overflow-hidden rounded-xl border border-grc-border bg-white shadow-sm">
-        <div className="flex items-center border-b border-gray-100 px-5.5 py-4">
-          <h2 className="m-0 text-[13.5px] leading-normal font-semibold tracking-[0.01em] text-gray-800">
-            Role Breakdown
-          </h2>
-        </div>
-
-        <div className="flex flex-col items-center gap-8 p-5.5 sm:flex-row sm:justify-center">
-          <div
-            className="grid size-32 place-items-center rounded-full"
-            style={{ background: gradient ? `conic-gradient(${gradient})` : "#e5e7eb" }}
-          >
-            <div className="grid size-20 place-items-center rounded-full bg-white font-serif text-xl text-[#1B3A6B]">
-              {members.length}
-            </div>
+              </thead>
+              <tbody>
+                {members.map((member) => (
+                  <tr key={member.id} className="border-b border-grc-border last:border-b-0 hover:bg-grc-hover">
+                    <Td className="font-bold">{member.name}</Td>
+                    <Td>
+                      <Badge tone="teal">{MEMBER_ROLE_LABELS[member.role]}</Badge>
+                    </Td>
+                    <Td className="text-grc-muted">{member.email}</Td>
+                    <Td className="text-grc-muted tabular-nums">{member.classYear}</Td>
+                    <Td className="text-grc-muted">{capitalize(member.status)}</Td>
+                    <Td className="font-bold tabular-nums">{member.eventsAttended}</Td>
+                    <Td className="text-right">
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        onClick={() => void handleDelete(member)}
+                        aria-label={`Delete ${member.name}`}
+                      >
+                        Delete
+                      </Button>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+        )}
+      </Card>
 
-          <ul className="space-y-1 text-xs">
-            {breakdown.map(({ role, count, color }) => (
-              <li key={role} className="flex items-center gap-2">
-                <span className="size-2.5 rounded-sm" style={{ backgroundColor: color }} />
-                <span className="w-40 text-gray-700">{role}</span>
-                <span className="text-gray-400">{count}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Add member (same layout as the Events page's Add Event modal) */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="font-serif text-2xl text-[#1B3A6B]">Add Member</h2>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="text-2xl text-gray-400 hover:text-gray-700"
-                aria-label="Close modal"
-              >
-                &times;
-              </button>
-            </div>
-
-            <form onSubmit={handleAddMember} className="space-y-4">
-              <div>
-                <label htmlFor="member-name" className={LABEL}>
-                  Name
-                </label>
-                <input
-                  id="member-name"
-                  type="text"
-                  value={form.name}
-                  onChange={(e) => updateForm("name", e.target.value)}
-                  required
-                  className={FIELD}
-                  placeholder="Full name"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="member-email" className={LABEL}>
-                  Email
-                </label>
-                <input
-                  id="member-email"
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => updateForm("email", e.target.value)}
-                  required
-                  className={FIELD}
-                  placeholder="name@brown.edu"
-                />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="member-role" className={LABEL}>
-                    Role / Team
-                  </label>
-                  <select
-                    id="member-role"
-                    value={form.role}
-                    onChange={(e) => updateForm("role", e.target.value as MemberForm["role"])}
-                    className={FIELD}
-                  >
-                    {MEMBER_ROLES.map((role) => (
-                      <option key={role} value={role}>
-                        {MEMBER_ROLE_LABELS[role]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="member-year" className={LABEL}>
-                    Class Year
-                  </label>
-                  <input
-                    id="member-year"
-                    type="number"
-                    min={1950}
-                    max={2100}
-                    value={form.classYear}
-                    onChange={(e) => updateForm("classYear", e.target.value)}
-                    required
-                    className={FIELD}
-                    placeholder="2028"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="member-status" className={LABEL}>
-                  Status
-                </label>
-                <select
-                  id="member-status"
-                  value={form.status}
-                  onChange={(e) => updateForm("status", e.target.value as MemberForm["status"])}
-                  className={FIELD}
+        <Modal title="Add member" onClose={() => setShowAddModal(false)}>
+          <form onSubmit={handleAddMember} className="space-y-3.5">
+            <Field label="Name" htmlFor="member-name">
+              <Input
+                id="member-name"
+                value={form.name}
+                onChange={(event) => updateForm("name", event.target.value)}
+                required
+                placeholder="Full name"
+                autoFocus
+              />
+            </Field>
+            <Field label="Email" htmlFor="member-email">
+              <Input
+                id="member-email"
+                type="email"
+                value={form.email}
+                onChange={(event) => updateForm("email", event.target.value)}
+                required
+                placeholder="name@brown.edu"
+              />
+            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Role / team" htmlFor="member-role">
+                <Select
+                  id="member-role"
+                  value={form.role}
+                  onChange={(event) => updateForm("role", event.target.value as MemberForm["role"])}
                 >
-                  {MEMBER_STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {capitalize(status)}
+                  {MEMBER_ROLES.map((role) => (
+                    <option key={role} value={role}>
+                      {MEMBER_ROLE_LABELS[role]}
                     </option>
                   ))}
-                </select>
-              </div>
-
-              {formError && (
-                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
-                  {formError}
-                </p>
-              )}
-
-              <div className="flex justify-end gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-lg bg-[#2BB5C0] px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
-                >
-                  {saving ? "Adding..." : "Add Member"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+                </Select>
+              </Field>
+              <Field label="Class year" htmlFor="member-year">
+                <Input
+                  id="member-year"
+                  type="number"
+                  min={1950}
+                  max={2100}
+                  value={form.classYear}
+                  onChange={(event) => updateForm("classYear", event.target.value)}
+                  required
+                  placeholder="2028"
+                />
+              </Field>
+            </div>
+            <Field label="Status" htmlFor="member-status">
+              <Select
+                id="member-status"
+                value={form.status}
+                onChange={(event) => updateForm("status", event.target.value as MemberForm["status"])}
+              >
+                {MEMBER_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {capitalize(status)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {formError && (
+              <p role="alert" className="rounded border border-grc-red/30 bg-grc-red-tint px-3 py-2 text-sm text-grc-red">
+                {formError}
+              </p>
+            )}
+            <div className="flex justify-end gap-2.5 pt-2">
+              <Button variant="secondary" onClick={() => setShowAddModal(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? "Adding..." : "Add member"}
+              </Button>
+            </div>
+          </form>
+        </Modal>
       )}
     </>
   );

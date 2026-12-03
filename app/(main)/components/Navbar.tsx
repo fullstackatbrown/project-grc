@@ -28,7 +28,7 @@ export default function Navbar() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="GRC Brown on Instagram (opens in a new tab)"
-                            className="text-black hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+                            className="text-grc-text hover:text-grc-teal-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-grc-teal-dark"
                         >
                             <svg
                                 viewBox="0 0 24 24"

@@ -16,7 +16,7 @@ export default function InsightCard({
     const article = (
         <article>
             <p className="text-[16px]">{date}</p>
-            <h3 className="mb-2 group-hover:text-[#3baec4] group-hover:underline">
+            <h3 className="mb-2 group-hover:text-grc-teal-dark group-hover:underline">
                 {title}
             </h3>
             <p className="text-[18px] leading-7">{description}</p>

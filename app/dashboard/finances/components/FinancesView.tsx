@@ -2,8 +2,19 @@
 
 import { useRef, useState } from "react";
 import { ledger } from "@/app/lib/dashboard/derive";
-import { EXPENSE_CATEGORY_LABELS, INCOME_SOURCE_LABELS, type Transaction } from "@/types/dashboard";
+import {
+  EXPENSE_CATEGORIES,
+  EXPENSE_CATEGORY_LABELS,
+  INCOME_SOURCES,
+  INCOME_SOURCE_LABELS,
+  type Transaction,
+} from "@/types/dashboard";
+import Alert from "../../components/Alert";
+import Button from "../../components/Button";
 import Card from "../../components/Card";
+import { CHART_COLORS } from "../../components/chartColors";
+import { Select } from "../../components/Field";
+import PageHeader from "../../components/PageHeader";
 import { deleteTransaction, errorMessage, loadFinances, saveTransaction } from "./api";
 import BreakdownCard from "./BreakdownCard";
 import { academicYearsOf, periodLabel, type Period } from "./period";
@@ -79,62 +90,47 @@ export default function FinancesView({ initial, events, academicYears }: Finance
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="m-0 font-serif text-[26px] leading-tight font-semibold tracking-[0.01em] text-grc-navy">
-          Finances
-        </h1>
-        <label className="flex items-center gap-2.5">
-          <span className="font-mono text-[10px] tracking-[0.12em] text-grc-muted uppercase">Period</span>
-          <select
-            value={String(period)}
-            onChange={(e) => changePeriod(e.target.value === "all" ? "all" : Number(e.target.value))}
-            className="cursor-pointer rounded-[5px] border border-grc-border bg-white px-3 py-2 text-[13px] text-grc-text outline-none transition-colors focus:border-grc-teal"
-          >
+      <PageHeader
+        title="Finances"
+        action={
+          <label className="flex items-center gap-2.5">
+            <span className="text-xs font-bold text-grc-muted">Period</span>
+            <Select
+              value={String(period)}
+              onChange={(e) => changePeriod(e.target.value === "all" ? "all" : Number(e.target.value))}
+              inline
+            >
             <option value="all">All time</option>
             {yearOptions.map((year) => (
               <option key={year} value={year}>
                 {periodLabel(year)} academic year
               </option>
             ))}
-          </select>
-        </label>
-      </div>
+            </Select>
+          </label>
+        }
+      />
 
       {error && (
-        <div
-          role="alert"
-          className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-grc-red/30 bg-grc-red/5 px-4 py-3 text-[13px] text-grc-red"
+        <Alert
+          action={
+            <Button variant="danger" size="sm" onClick={() => void reload()}>
+              Reload
+            </Button>
+          }
         >
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={() => void reload()}
-            className="cursor-pointer rounded border border-grc-red/35 bg-white px-3 py-1.5 text-[12px] font-semibold transition-colors hover:bg-grc-red hover:text-white"
-          >
-            Reload
-          </button>
-        </div>
+          {error}
+        </Alert>
       )}
 
       <div aria-busy={loading} className={`transition-opacity ${loading ? "opacity-60" : ""}`}>
-        <SummaryTiles
-          totals={data.totals}
-          periodLabel={label}
-          incomeCount={data.income.length}
-          expenseCount={data.expenses.length}
-        />
+        <SummaryTiles totals={data.totals} period={shown.period} />
 
         <Card
           title="Transactions"
           className="mb-5"
           action={
-            <button
-              type="button"
-              onClick={() => setModal({ mode: "add" })}
-              className="cursor-pointer rounded bg-grc-teal px-5.5 py-2.5 text-[13px] font-medium tracking-[0.02em] text-white transition-colors hover:bg-grc-teal-dark"
-            >
-              + Add Transaction
-            </button>
+            <Button onClick={() => setModal({ mode: "add" })}>Add transaction</Button>
           }
         >
           <TransactionTable
@@ -153,23 +149,25 @@ export default function FinancesView({ initial, events, academicYears }: Finance
 
         <div className="grid gap-5 lg:grid-cols-2">
           <BreakdownCard
-            title="Spending by Category"
+            title="Spending by category"
             badge={label}
-            barClassName="bg-grc-navy"
-            emptyText="No expenses in this period"
-            rows={data.totals.expensesByCategory.map(({ key, amount }) => ({
+            emptyText="No expenses in this period."
+            slices={data.totals.expensesByCategory.map(({ key, amount }) => ({
+              key,
               label: EXPENSE_CATEGORY_LABELS[key],
-              amount,
+              value: amount,
+              color: CHART_COLORS[EXPENSE_CATEGORIES.indexOf(key)],
             }))}
           />
           <BreakdownCard
-            title="Income by Source"
+            title="Income by source"
             badge={label}
-            barClassName="bg-grc-teal"
-            emptyText="No income in this period"
-            rows={data.totals.incomeBySource.map(({ key, amount }) => ({
+            emptyText="No income in this period."
+            slices={data.totals.incomeBySource.map(({ key, amount }) => ({
+              key,
               label: INCOME_SOURCE_LABELS[key],
-              amount,
+              value: amount,
+              color: CHART_COLORS[INCOME_SOURCES.indexOf(key)],
             }))}
           />
         </div>

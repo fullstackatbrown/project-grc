@@ -1,10 +1,6 @@
-import type {
-    BudgetSummary,
-    ClientStatus,
-    KpiAccent,
-    KpiMetric,
-    MilestoneStatus,
-} from "./types";
+import type { DashboardSummary } from "@/app/lib/dashboard/services";
+import type { BadgeTone } from "../Badge";
+import type { BudgetSummary, KpiMetric, MilestoneStatus } from "./types";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -23,24 +19,19 @@ export function formatCurrency(amount: number): string {
     return currencyFormatter.format(amount);
 }
 
-/**
- * Formats larger balances compactly (e.g. 14200 -> "$14.2k") so the 6-card row never wraps.
- */
+/** Formats larger balances compactly (e.g. 14200 -> "$14.2k") so the KPI row never wraps. */
 export function formatCompactCurrency(amount: number): string {
     if (Math.abs(amount) >= 1000) {
         const inThousands = Math.abs(amount) / 1000;
         const formatted = Number.isInteger(inThousands)
             ? inThousands.toFixed(0)
             : inThousands.toFixed(1);
-        // A real balance can be negative: "-$1.2k", not "$-1.2k".
         return `${amount < 0 ? "-" : ""}$${formatted}k`;
     }
     return formatCurrency(amount);
 }
 
-/**
- * Formats an ISO YYYY-MM-DD date in UTC to prevent local-timezone day shifts.
- */
+/** Formats an ISO YYYY-MM-DD date in UTC to prevent local-timezone day shifts. */
 export function formatDisplayDate(isoDate: string): string {
     const [year, month, day] = isoDate.split("-").map(Number);
     if (!year || !month || !day) return isoDate;
@@ -72,19 +63,28 @@ export function clampPercentage(pct: number): number {
 export function summarizeBudget(budget: BudgetSummary) {
     const totalSpent = budget.categories.reduce((sum, item) => sum + item.spent, 0);
     const remaining = budget.income - totalSpent;
-    // Share of the income spent; spending with no income at all counts as fully used.
     const utilizationPct =
         budget.income > 0 ? calculatePercentage(totalSpent, budget.income) : totalSpent > 0 ? 100 : 0;
-
-    return {
-        totalSpent,
-        remaining,
-        utilizationPct,
-        isOverBudget: remaining < 0,
-    };
+    return { totalSpent, remaining, utilizationPct };
 }
 
-export function buildKpiMetrics(params: {
+export function formatYearMonth(yearMonth: string): string {
+    const [year, month] = yearMonth.split("-").map(Number);
+    return new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+    }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
+const termLabels = { fall: "Fall", spring: "Spring" } as const;
+
+export function termLabel(today: string): string {
+    const [year, month] = today.split("-").map(Number);
+    return `${month >= 7 ? termLabels.fall : termLabels.spring} ${year}`;
+}
+
+type KpiParams = {
     memberCount: number;
     eventCount: number;
     activeClientsCount: number;
@@ -92,95 +92,99 @@ export function buildKpiMetrics(params: {
     industryCount: number;
     milestoneCount: number;
     fiscalTerm: string;
-}): KpiMetric[] {
-    const {
-        memberCount,
-        eventCount,
-        activeClientsCount,
-        treasuryBalance,
-        industryCount,
-        milestoneCount,
-        fiscalTerm,
-    } = params;
+};
+
+export function buildKpiMetrics(summary: DashboardSummary): KpiMetric[];
+export function buildKpiMetrics(params: KpiParams): KpiMetric[];
+export function buildKpiMetrics(input: DashboardSummary | KpiParams): KpiMetric[] {
+    const params: KpiParams =
+        "memberCount" in input
+            ? input
+            : {
+                  memberCount: input.members.active,
+                  eventCount: input.events.total,
+                  activeClientsCount: input.portfolio.activeClients,
+                  treasuryBalance: input.finances.balance / 100,
+                  industryCount: input.industries.represented,
+                  milestoneCount: input.milestones.total,
+                  fiscalTerm: "",
+              };
 
     return [
         {
             id: "members",
             label: "Members",
-            value: String(memberCount),
-            subtitle: `${fiscalTerm} roster`,
+            value: String(params.memberCount),
             href: "/dashboard/members",
-            accent: "navy",
         },
         {
             id: "events",
             label: "Events",
-            value: String(eventCount),
-            subtitle: "this semester",
+            value: String(params.eventCount),
+            ...(params.fiscalTerm ? { subtitle: "this semester" } : {}),
             href: "/dashboard/events",
-            accent: "teal",
         },
         {
             id: "clients",
-            label: "Active Clients",
-            value: String(activeClientsCount),
-            subtitle: "ongoing projects",
+            label: "Active clients",
+            value: String(params.activeClientsCount),
             href: "/dashboard/clients",
-            accent: "navy",
         },
         {
             id: "balance",
             label: "Balance",
-            value: formatCompactCurrency(treasuryBalance),
-            subtitle: "club treasury",
+            value: formatCompactCurrency(params.treasuryBalance),
             href: "/dashboard/finances",
-            accent: "teal",
         },
         {
             id: "industries",
-            label: "Industries",
-            value: String(industryCount),
-            subtitle: "sectors served",
+            label: "Sectors served",
+            value: String(params.industryCount),
             href: "/dashboard/industries",
-            accent: "navy",
         },
         {
             id: "milestones",
             label: "Milestones",
-            value: String(milestoneCount),
-            subtitle: "in timeline",
+            value: String(params.milestoneCount),
+            ...(params.fiscalTerm ? { subtitle: "in timeline" } : {}),
             href: "/dashboard/milestones",
-            accent: "teal",
         },
     ];
 }
 
-const KPI_ACCENT_STYLES: Record<KpiAccent, string> = {
-    navy: "border-t-grc-navy",
-    teal: "border-t-grc-teal",
-};
+const DAY_MS = 86_400_000;
 
-export function getKpiAccentClass(accent: KpiAccent): string {
-    return KPI_ACCENT_STYLES[accent];
+const weekdayFormatter = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" });
+
+function utcDayNumber(isoDate: string): number {
+    const [year, month, day] = isoDate.split("-").map(Number);
+    return Date.UTC(year, month - 1, day) / DAY_MS;
 }
 
-const CLIENT_STATUS_STYLES: Record<ClientStatus, string> = {
-    Active: "bg-grc-teal/10 text-[#1f8f98]",
-    "In Review": "bg-grc-navy/10 text-grc-navy",
-    Onboarding: "bg-[#5B7DB1]/15 text-grc-navy",
-    Paused: "bg-gray-100 text-grc-muted",
-};
-
-export function getClientStatusClasses(status: ClientStatus): string {
-    return CLIENT_STATUS_STYLES[status];
+function plural(count: number, unit: string): string {
+    return `${count} ${unit}${count === 1 ? "" : "s"}`;
 }
 
-const MILESTONE_STATUS_STYLES: Record<MilestoneStatus, string> = {
-    Overdue: "bg-red-600 text-white",
-    "Due Soon": "border border-red-200 bg-red-50 text-red-600",
-    Upcoming: "bg-grc-teal/10 text-[#1f8f98]",
-};
+export function describeDueDate(dueDate: string, today: string): { label: string; tone: BadgeTone } {
+    const dueDay = utcDayNumber(dueDate);
+    const todayDay = utcDayNumber(today);
+    const daysAway = dueDay - todayDay;
 
-export function getMilestoneStatusClasses(status: MilestoneStatus): string {
-    return MILESTONE_STATUS_STYLES[status];
+    if (daysAway < 0) return { label: "Overdue", tone: "red" };
+    if (daysAway === 0) return { label: "Due today", tone: "red" };
+    if (daysAway === 1) return { label: "Tomorrow", tone: "navy" };
+
+    const weekday = weekdayFormatter.format(new Date(dueDay * DAY_MS));
+    const daysLeftThisWeek = 6 - new Date(todayDay * DAY_MS).getUTCDay();
+
+    if (daysAway <= daysLeftThisWeek) return { label: `This ${weekday}`, tone: "navy" };
+    if (daysAway <= daysLeftThisWeek + 7) return { label: `Next ${weekday}`, tone: "teal" };
+    if (daysAway < 30) return { label: `In ${plural(Math.round(daysAway / 7), "week")}`, tone: "muted" };
+    return { label: `In ${plural(Math.round(daysAway / 30), "month")}`, tone: "muted" };
 }
+
+export const milestoneStatusTone: Record<MilestoneStatus, BadgeTone> = {
+    Overdue: "red",
+    "Due Soon": "teal",
+    Upcoming: "muted",
+};

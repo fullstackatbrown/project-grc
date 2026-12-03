@@ -8,7 +8,7 @@ export default function PageHeader({ headerTitle }: PageHeaderProps) {
     return (
         <section
             id="page-header"
-            className="relative isolate flex min-h-64 items-end justify-end overflow-hidden bg-[linear-gradient(240.95deg,#112f65,#3db2c1)] px-4 py-6 sm:px-8 md:min-h-100 md:px-16"
+            className="relative isolate flex min-h-64 items-end justify-end overflow-hidden bg-(image:--grc-gradient) px-4 py-6 sm:px-8 md:min-h-100 md:px-16"
         >
             <Image
                 src="/GRC_globe.png"
