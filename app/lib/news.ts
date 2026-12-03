@@ -6,7 +6,7 @@ export async function getAllNews(): Promise<NewsResource[]> {
     const { objects } = await cosmic.objects
       .find({ type: 'news-resources' })
       .props('id,title,slug,metadata')
-      .sort('-created_at')
+      .sort('-metadata.year')
       .status('published');
 
     return objects as NewsResource[];
