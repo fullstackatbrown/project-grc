@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { loginPageContent } from "./data";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -46,7 +47,7 @@ export default function LoginPage() {
           <div className="rounded-xl bg-gradient-to-br from-grc-navy via-grc-navy-dark to-grc-teal-dark px-5 py-3 shadow-sm">
             <Image
               src="/brand/grc-dashboard-logo.png"
-              alt="GRC Brown"
+              alt={loginPageContent.logoAlt}
               width={180}
               height={72}
               priority
@@ -54,12 +55,12 @@ export default function LoginPage() {
             />
           </div>
         </div>
-        <h1 className="mb-2 text-2xl font-bold text-grc-navy">Dashboard sign in</h1>
-        <p className="mb-7 text-sm text-grc-muted">Use your dashboard account credentials.</p>
+        <h1 className="mb-2 text-2xl font-bold text-grc-navy">{loginPageContent.title}</h1>
+        <p className="mb-7 text-sm text-grc-muted">{loginPageContent.description}</p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label htmlFor="email" className="mb-1.5 block font-semibold text-grc-text">Email</label>
+            <label htmlFor="email" className="mb-1.5 block font-semibold text-grc-text">{loginPageContent.emailLabel}</label>
             <input
               id="email"
               name="email"
@@ -70,7 +71,7 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label htmlFor="password" className="mb-1.5 block font-semibold text-grc-text">Password</label>
+            <label htmlFor="password" className="mb-1.5 block font-semibold text-grc-text">{loginPageContent.passwordLabel}</label>
             <input
               id="password"
               name="password"
@@ -86,7 +87,7 @@ export default function LoginPage() {
             disabled={submitting}
             className="w-full rounded-md bg-grc-navy px-4 py-3 font-semibold text-white transition-colors hover:bg-grc-teal disabled:cursor-wait disabled:opacity-60"
           >
-            {submitting ? "Signing in..." : "Sign in"}
+            {submitting ? loginPageContent.signingIn : loginPageContent.submit}
           </button>
         </form>
       </section>

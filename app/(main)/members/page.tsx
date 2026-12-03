@@ -3,53 +3,11 @@ import { getAllMembers } from "@/app/lib/members";
 import Section from "../components/Section";
 import SectionHeading from "../components/SectionHeading";
 import PageHeader from "../components/PageHeader";
-
-interface Member {
-  id: string;
-  slug: string;
-  title: string;
-  metadata: {
-    role: string;
-    bio?: string | null;
-    year?: number | null;
-    headshot?: {
-      url: string;
-      imgix_url: string;
-    } | null;
-    linkedin?: string | null;
-  };
-}
+import { groupMembers } from "./data";
 
 export default async function Members() {
-  const members: Member[] = await getAllMembers();
-
-  const executiveKeywords = ["vp", "president", "executive"];
-  const analystKeywords = ["consultant", "consulting", "analyst"];
-  const insightsKeywords = ["insights"];
-
-  const executiveBoard = members.filter(member =>
-    executiveKeywords.some(keyword =>
-      member.metadata.role?.toLowerCase().includes(keyword)
-    )
-  );
-
-  const analysts = members.filter(member =>
-    analystKeywords.some(keyword =>
-      member.metadata.role?.toLowerCase().includes(keyword)
-    )
-  );
-
-  const insightsFellows = members.filter(member =>
-    insightsKeywords.some(keyword =>
-      member.metadata.role?.toLowerCase().includes(keyword)
-    )
-  );
-
-  const groups = [
-    { title: "Executive board", accent: "navy", tone: "white", members: executiveBoard },
-    { title: "Analysts", accent: "maroon", tone: "surface", members: analysts },
-    { title: "Insights fellows", accent: "navy", tone: "white", members: insightsFellows },
-  ] as const;
+  const members = await getAllMembers();
+  const groups = groupMembers(members);
 
   return (
     <main>

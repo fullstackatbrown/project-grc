@@ -10,7 +10,7 @@ import {
   toApiStatus,
   type Milestone,
   type MilestoneStatus,
-} from '../lib/milestones';
+} from '@/lib/milestones';
 import Button from '@/app/dashboard/components/Button';
 import Card from '@/app/dashboard/components/Card';
 import ConfirmModal from '@/app/dashboard/components/ConfirmModal';

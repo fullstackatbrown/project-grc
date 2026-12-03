@@ -1,4 +1,10 @@
+import { getAllClients } from "@/app/lib/clients";
+
 export type Step = { month: string; title: string; subtitle: string };
+
+export async function getClientsPageData() {
+  return getAllClients();
+}
 
 export const testimonial = {
   quote: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",

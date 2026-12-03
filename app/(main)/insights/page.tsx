@@ -2,10 +2,10 @@ import Section from "../components/Section";
 import SectionHeading from "../components/SectionHeading";
 import InsightCard from "../components/InsightCard";
 import PageHeader from "../components/PageHeader";
-import { getAllNews } from "@/app/lib/news";
+import { getInsightsPageData } from "./data";
 
 export default async function InsightsPage() {
-    const news = await getAllNews();
+    const news = await getInsightsPageData();
 
     return (
         <main className="min-h-screen">

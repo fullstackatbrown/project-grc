@@ -1,4 +1,10 @@
+import { getAllEvents } from "@/app/lib/events";
+
 export type HomeLink = { label: string; href: string };
+
+export async function getHomePageData() {
+  return { events: await getAllEvents() };
+}
 
 export const ourPeople = {
   accent: "navy" as const,

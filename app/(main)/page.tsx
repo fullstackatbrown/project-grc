@@ -3,10 +3,10 @@ import HomeHero from "./home/components/HomeHero";
 import OurMission from "./home/components/OurMission";
 import OurPeople from "./home/components/OurPeople";
 import WhereWeGo from "./home/components/WhereWeGo";
-import { getAllEvents } from "../lib/events";
+import { getHomePageData } from "./home/data";
 
 export default async function Home() {
-  const events = await getAllEvents();
+  const { events } = await getHomePageData();
 
   return (
     <main>

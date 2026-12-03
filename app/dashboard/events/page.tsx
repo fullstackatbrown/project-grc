@@ -7,13 +7,7 @@ import type { EventStatus, EventType, EventId, MemberId } from "@/types/dashboar
 import { EVENT_TYPES } from "@/types/dashboard/event";
 import { MEMBER_ROLE_LABELS } from "@/types/dashboard/labels";
 
-import {
-  eventStatus,
-  attendanceCount,
-  getTodayDate,
-  getCompletedEvents,
-  maxEventAttendance,
-} from "@/app/lib/dashboard/derive";
+import { eventStatus, attendanceCount } from "@/app/lib/dashboard/derive";
 
 import { dashboardApi, DashboardApiError } from "@/app/lib/api/client";
 import type { EventView, MemberView } from "@/app/lib/api/contract";
@@ -29,14 +23,13 @@ import PageHeader from "../components/PageHeader";
 import { Td, Th } from "../components/Table";
 import CSVImportButton from "../components/CSVImportButton";
 import { csvColumn, parseCsv } from "@/app/lib/csv";
+import { getEventPageData, getInitialSelectedEventId } from "./data";
 
 function errorMessage(err: unknown) {
   return err instanceof DashboardApiError ? err.message : "Something went wrong, try again.";
 }
 
 export default function DashboardEventsPage() {
-
-  const today = getTodayDate();
 
   const [events, setEvents] = useState<EventView[]>([]);
   const [members, setMembers] = useState<MemberView[]>([]);
@@ -75,8 +68,7 @@ export default function DashboardEventsPage() {
         if (!active) return;
         setEvents(eventList);
         setMembers(memberList);
-        const firstCompleted = getCompletedEvents(eventList, getTodayDate())[0];
-        setSelectedEventId((current) => current ?? firstCompleted?.id ?? eventList[0]?.id ?? null);
+        setSelectedEventId((current) => current ?? getInitialSelectedEventId(eventList));
       } catch (err) {
         if (active) setError(errorMessage(err));
       } finally {
@@ -90,18 +82,14 @@ export default function DashboardEventsPage() {
     };
   }, []);
 
-  const selectedEvent = events.find((event) => event.id === selectedEventId) ?? null;
-  const attendanceEvent = events.find((event) => event.id === attendanceEventId) ?? null;
-
-  const completed = getCompletedEvents(events, today);
-  const maxAttendance = maxEventAttendance(completed);
-
-  const selectedAttendees = selectedEvent
-    ? selectedEvent.attendeeIds
-        .map((id) => members.find((member) => member.id === id))
-        .filter((member): member is MemberView => member !== undefined)
-        .sort((a, b) => a.name.localeCompare(b.name))
-    : [];
+  const {
+    selectedEvent,
+    attendanceEvent,
+    completed,
+    maxAttendance,
+    selectedAttendees,
+    today,
+  } = getEventPageData({ events, members, selectedEventId, attendanceEventId });
 
   function handleAddEvent() {
     setEditingEvent(null);
