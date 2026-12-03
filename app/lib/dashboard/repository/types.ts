@@ -126,9 +126,11 @@ export type MilestoneFilter = {
 };
 
 /**
- * Events add single-member attendance changes, so two people toggling
- * different members at once can't overwrite each other. On Prisma these are
- * join-table inserts/deletes. All three return `null` when the event doesn't exist.
+ * Attendance changes only through these three methods. `update` ignores
+ * `attendeeIds` and keeps the stored list, so editing an event can't undo a
+ * check-in made in the meantime. The single-member methods let two people toggle
+ * different members at once without overwriting each other.
+ * All three return `null` when the event doesn't exist.
  */
 export interface EventCollection extends Collection<ClubEvent, EventFilter> {
   /** Replaces the whole attendee list. */
@@ -148,12 +150,4 @@ export interface DashboardRepository {
   readonly income: Collection<Income, IncomeFilter>;
   readonly expenses: Collection<Expense, ExpenseFilter>;
   readonly milestones: Collection<Milestone, MilestoneFilter>;
-
-  /**
-   * Runs several steps as one unit (e.g. detach a member from every event, then
-   * delete them). Use the `tx` repository inside `fn`, not the outer one.
-   * On Prisma this is `$transaction`. In memory it just runs `fn`: every step is
-   * synchronous underneath, so nothing else can interleave, but there is no rollback.
-   */
-  transaction<T>(fn: (tx: DashboardRepository) => Promise<T>): Promise<T>;
 }

@@ -178,8 +178,14 @@ function memoryEvents(): EventCollection {
     return structuredClone(updated);
   }
 
+  const events = memoryCollection<ClubEvent, EventFilter>(table, matchEvent);
+
   return {
-    ...memoryCollection<ClubEvent, EventFilter>(table, matchEvent),
+    ...events,
+    async update(id, draft) {
+      const event = table().get(id);
+      return event ? events.update(id, { ...draft, attendeeIds: event.attendeeIds }) : null;
+    },
     async setAttendees(id, memberIds) {
       return changeAttendees(id, () => unique(memberIds));
     },
@@ -195,7 +201,7 @@ function memoryEvents(): EventCollection {
 // ---- repository -------------------------------------------------------------
 
 export function createMemoryRepository(): DashboardRepository {
-  const repo: DashboardRepository = {
+  return {
     members: memoryCollection<Member, MemberFilter>(() => data().members, matchMember),
     industries: memoryCollection<Industry, IndustryFilter>(() => data().industries, matchIndustry),
     clients: memoryCollection<Client, ClientFilter>(() => data().clients, matchClient),
@@ -204,11 +210,7 @@ export function createMemoryRepository(): DashboardRepository {
     income: memoryCollection<Income, IncomeFilter>(() => data().income, matchIncome),
     expenses: memoryCollection<Expense, ExpenseFilter>(() => data().expenses, matchExpense),
     milestones: memoryCollection<Milestone, MilestoneFilter>(() => data().milestones, matchMilestone),
-    transaction<T>(fn: (tx: DashboardRepository) => Promise<T>): Promise<T> {
-      return fn(repo);
-    },
   };
-  return repo;
 }
 
 /** Throws away all changes and reloads the fixtures. For dev scripts and checks only. */

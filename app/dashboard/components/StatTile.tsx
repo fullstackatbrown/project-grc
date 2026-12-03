@@ -3,6 +3,7 @@ import Link from "next/link";
 type StatTileProps = {
   label: string;
   value: string;
+  subtitle?: string;
   valueClassName?: string;
   href?: string;
   edge?: boolean;
@@ -11,6 +12,7 @@ type StatTileProps = {
 export default function StatTile({
   label,
   value,
+  subtitle,
   valueClassName = "text-grc-navy",
   href,
   edge = true,
@@ -20,6 +22,7 @@ export default function StatTile({
     <>
       <p className="text-xs font-bold text-grc-muted">{label}</p>
       <p className={`mt-2 text-2xl leading-none font-bold tabular-nums sm:text-[26px] ${valueClassName}`}>{value}</p>
+      {subtitle && <p className="mt-1 text-[11px] text-grc-muted">{subtitle}</p>}
     </>
   );
 

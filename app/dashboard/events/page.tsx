@@ -27,6 +27,8 @@ import Field, { Input, Select } from "../components/Field";
 import Modal from "../components/Modal";
 import PageHeader from "../components/PageHeader";
 import { Td, Th } from "../components/Table";
+import CSVImportButton from "../components/CSVImportButton";
+import { csvColumn, parseCsv } from "@/app/lib/csv";
 
 function errorMessage(err: unknown) {
   return err instanceof DashboardApiError ? err.message : "Something went wrong, try again.";
@@ -63,14 +65,30 @@ export default function DashboardEventsPage() {
   }, []);
 
   useEffect(() => {
-    refresh()
-      .then((eventList) => {
+    let active = true;
+    async function load() {
+      try {
+        const [eventList, memberList] = await Promise.all([
+          dashboardApi.events.list(),
+          dashboardApi.members.list(),
+        ]);
+        if (!active) return;
+        setEvents(eventList);
+        setMembers(memberList);
         const firstCompleted = getCompletedEvents(eventList, getTodayDate())[0];
         setSelectedEventId((current) => current ?? firstCompleted?.id ?? eventList[0]?.id ?? null);
-      })
-      .catch((err) => setError(errorMessage(err)))
-      .finally(() => setLoading(false));
-  }, [refresh]);
+      } catch (err) {
+        if (active) setError(errorMessage(err));
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const selectedEvent = events.find((event) => event.id === selectedEventId) ?? null;
   const attendanceEvent = events.find((event) => event.id === attendanceEventId) ?? null;
@@ -128,6 +146,59 @@ export default function DashboardEventsPage() {
     } catch (err) {
       setError(errorMessage(err));
     }
+  }
+
+  async function handleImport(file: File): Promise<string> {
+    const [headerRow, ...rows] = parseCsv(await file.text());
+    if (!headerRow || rows.length === 0) {
+      throw new Error("CSV must have a header row and at least one data row.");
+    }
+
+    const nameColumn = csvColumn(headerRow, "name", "event");
+    const dateColumn = csvColumn(headerRow, "date");
+    if (nameColumn === -1 || dateColumn === -1) {
+      throw new Error("Could not detect an event CSV. Include name (or event) and date columns.");
+    }
+
+    const typeColumn = csvColumn(headerRow, "type");
+    const statusColumn = csvColumn(headerRow, "status");
+    const attendanceColumn = csvColumn(headerRow, "attendance");
+    let imported = 0;
+    const failures: string[] = [];
+
+    for (const [index, row] of rows.entries()) {
+      const name = row[nameColumn]?.trim();
+      if (!name) continue;
+
+      const rowNumber = index + 2;
+      const rawType = (typeColumn === -1 ? "" : row[typeColumn] ?? "").toLowerCase();
+      const type = EVENT_TYPES.find((option) => option === rawType) ?? "general";
+      const status = (statusColumn === -1 ? "" : row[statusColumn] ?? "").toLowerCase();
+
+      try {
+        await dashboardApi.events.create({
+          name,
+          date: row[dateColumn] ?? "",
+          type,
+          cancelled: status === "cancelled",
+        });
+        imported += 1;
+      } catch (error) {
+        failures.push(`row ${rowNumber}: ${errorMessage(error)}`);
+      }
+    }
+
+    if (imported === 0 && failures.length === 0) {
+      throw new Error("No event rows with a name were found.");
+    }
+
+    if (imported > 0) await refresh();
+    const attendanceNote =
+      attendanceColumn === -1
+        ? ""
+        : " Attendance values were not imported because this dashboard tracks attendee identities.";
+    const failureNote = failures.length ? ` Failed rows: ${failures.join("; ")}` : "";
+    return `Imported ${imported} event(s).${attendanceNote}${failureNote}`;
   }
 
   async function handleDeleteEvent(eventId: EventId) {
@@ -199,7 +270,17 @@ export default function DashboardEventsPage() {
 
   return (
     <>
-      <PageHeader title="Events" count={events.length} countLabel={`${events.length} events`} />
+      <PageHeader
+        title="Events"
+        count={events.length}
+        countLabel={`${events.length} events`}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <CSVImportButton onImport={handleImport} />
+            <Button onClick={handleAddEvent}>Add event</Button>
+          </div>
+        }
+      />
 
       {error && (
         <Alert

@@ -1,24 +1,27 @@
-import { formatCents, type Cents } from "@/types/dashboard";
 import Card from "../Card";
 import CardLink from "../CardLink";
 import EmptyState from "../EmptyState";
 import PieChart from "../PieChart";
-import type { BudgetSnapshot } from "./types";
-import { calculatePercentage, clampPercentage } from "./utils";
+import type { BudgetSummary } from "./types";
+import { calculatePercentage, clampPercentage, formatCurrency } from "./utils";
 
 interface BudgetSnapshotCardProps {
-    budget: BudgetSnapshot;
+    budget: BudgetSummary;
 }
 
 export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
-    const money = (amount: number) => formatCents(amount as Cents);
-    const spentPct = calculatePercentage(budget.expenses, budget.income);
-    const overspent = budget.net < 0;
-
+    const expenses = budget.categories.reduce((total, category) => total + category.spent, 0);
+    const remaining = budget.income - expenses;
+    const spentPct = calculatePercentage(expenses, budget.income);
+    const overspent = remaining < 0;
     const totals = [
-        { label: `${budget.period} income`, value: money(budget.income), className: "text-grc-navy" },
-        { label: `${budget.period} spent`, value: money(budget.expenses), className: "text-grc-navy" },
-        { label: "Remaining", value: money(budget.net), className: overspent ? "text-grc-red" : "text-grc-teal-ink" },
+        { label: `${budget.period} income`, value: formatCurrency(budget.income), className: "text-grc-navy" },
+        { label: `${budget.period} spent`, value: formatCurrency(expenses), className: "text-grc-navy" },
+        {
+            label: "Remaining",
+            value: formatCurrency(remaining),
+            className: overspent ? "text-grc-red" : "text-grc-teal-ink",
+        },
     ];
 
     return (
@@ -58,7 +61,12 @@ export function BudgetSnapshotCard({ budget }: BudgetSnapshotCardProps) {
                     <EmptyState>No spending recorded this academic year.</EmptyState>
                 ) : (
                     <PieChart
-                        slices={budget.categories.map(({ key, label, amount, color }) => ({ key, label, value: amount, color }))}
+                        slices={budget.categories.map(({ id, label, spent, color }) => ({
+                            key: id,
+                            label,
+                            value: Math.round(spent * 100),
+                            color,
+                        }))}
                         valueFormat="cents"
                         ariaLabel={`${budget.period} spending by category`}
                     />

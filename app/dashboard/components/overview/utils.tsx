@@ -1,6 +1,6 @@
 import type { DashboardSummary } from "@/app/lib/dashboard/services";
 import type { BadgeTone } from "../Badge";
-import type { KpiMetric } from "./types";
+import type { BudgetSummary, KpiMetric, MilestoneStatus } from "./types";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -19,27 +19,36 @@ export function formatCurrency(amount: number): string {
     return currencyFormatter.format(amount);
 }
 
-/**
- * Formats larger balances compactly (e.g. 14200 -> "$14.2k") so the 6-card row never wraps.
- */
+/** Formats larger balances compactly (e.g. 14200 -> "$14.2k") so the KPI row never wraps. */
 export function formatCompactCurrency(amount: number): string {
     if (Math.abs(amount) >= 1000) {
-        const inThousands = amount / 1000;
+        const inThousands = Math.abs(amount) / 1000;
         const formatted = Number.isInteger(inThousands)
             ? inThousands.toFixed(0)
             : inThousands.toFixed(1);
-        return `$${formatted}k`;
+        return `${amount < 0 ? "-" : ""}$${formatted}k`;
     }
     return formatCurrency(amount);
 }
 
-/**
- * Formats an ISO YYYY-MM-DD date in UTC to prevent local-timezone day shifts.
- */
+/** Formats an ISO YYYY-MM-DD date in UTC to prevent local-timezone day shifts. */
 export function formatDisplayDate(isoDate: string): string {
     const [year, month, day] = isoDate.split("-").map(Number);
     if (!year || !month || !day) return isoDate;
     return dateFormatter.format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+const monthFormatter = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+});
+
+/** "2027-03" -> "Mar 2027". */
+export function formatMonth(yearMonth: string): string {
+    const [year, month] = yearMonth.split("-").map(Number);
+    if (!year || !month) return yearMonth;
+    return monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
 export function calculatePercentage(part: number, total: number): number {
@@ -51,11 +60,21 @@ export function clampPercentage(pct: number): number {
     return Math.min(100, Math.max(0, pct));
 }
 
-const monthFormatter = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+export function summarizeBudget(budget: BudgetSummary) {
+    const totalSpent = budget.categories.reduce((sum, item) => sum + item.spent, 0);
+    const remaining = budget.income - totalSpent;
+    const utilizationPct =
+        budget.income > 0 ? calculatePercentage(totalSpent, budget.income) : totalSpent > 0 ? 100 : 0;
+    return { totalSpent, remaining, utilizationPct };
+}
 
 export function formatYearMonth(yearMonth: string): string {
     const [year, month] = yearMonth.split("-").map(Number);
-    return monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)));
+    return new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+    }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
 const termLabels = { fall: "Fall", spring: "Spring" } as const;
@@ -65,42 +84,69 @@ export function termLabel(today: string): string {
     return `${month >= 7 ? termLabels.fall : termLabels.spring} ${year}`;
 }
 
-export function buildKpiMetrics(summary: DashboardSummary): KpiMetric[] {
+type KpiParams = {
+    memberCount: number;
+    eventCount: number;
+    activeClientsCount: number;
+    treasuryBalance: number;
+    industryCount: number;
+    milestoneCount: number;
+    fiscalTerm: string;
+};
+
+export function buildKpiMetrics(summary: DashboardSummary): KpiMetric[];
+export function buildKpiMetrics(params: KpiParams): KpiMetric[];
+export function buildKpiMetrics(input: DashboardSummary | KpiParams): KpiMetric[] {
+    const params: KpiParams =
+        "memberCount" in input
+            ? input
+            : {
+                  memberCount: input.members.active,
+                  eventCount: input.events.total,
+                  activeClientsCount: input.portfolio.activeClients,
+                  treasuryBalance: input.finances.balance / 100,
+                  industryCount: input.industries.represented,
+                  milestoneCount: input.milestones.total,
+                  fiscalTerm: "",
+              };
+
     return [
         {
             id: "members",
             label: "Members",
-            value: String(summary.members.active),
+            value: String(params.memberCount),
             href: "/dashboard/members",
         },
         {
             id: "events",
             label: "Events",
-            value: String(summary.events.total),
+            value: String(params.eventCount),
+            ...(params.fiscalTerm ? { subtitle: "this semester" } : {}),
             href: "/dashboard/events",
         },
         {
             id: "clients",
             label: "Active clients",
-            value: String(summary.portfolio.activeClients),
+            value: String(params.activeClientsCount),
             href: "/dashboard/clients",
         },
         {
             id: "balance",
             label: "Balance",
-            value: formatCompactCurrency(summary.finances.balance / 100),
+            value: formatCompactCurrency(params.treasuryBalance),
             href: "/dashboard/finances",
         },
         {
             id: "industries",
             label: "Sectors served",
-            value: String(summary.industries.represented),
+            value: String(params.industryCount),
             href: "/dashboard/industries",
         },
         {
             id: "milestones",
             label: "Milestones",
-            value: String(summary.milestones.total),
+            value: String(params.milestoneCount),
+            ...(params.fiscalTerm ? { subtitle: "in timeline" } : {}),
             href: "/dashboard/milestones",
         },
     ];
@@ -136,3 +182,9 @@ export function describeDueDate(dueDate: string, today: string): { label: string
     if (daysAway < 30) return { label: `In ${plural(Math.round(daysAway / 7), "week")}`, tone: "muted" };
     return { label: `In ${plural(Math.round(daysAway / 30), "month")}`, tone: "muted" };
 }
+
+export const milestoneStatusTone: Record<MilestoneStatus, BadgeTone> = {
+    Overdue: "red",
+    "Due Soon": "teal",
+    Upcoming: "muted",
+};
