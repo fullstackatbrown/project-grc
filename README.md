@@ -13,5 +13,5 @@ Brown University GRC public-facing website and internal dashboard.
 * Other fields are hard-coded in the website, but can be easily edited in the website's code. For example:
 	- To update home page text, edit `app/(main)/home/data.ts`
 	- To update the current team picture on the home page, edit `public/home/team.png`.
-	- To update dates on the timeline, head over to `app/(main)/components/{apply,clients}/data.ts` and edit the dates object.
+	- To update dates on the timeline, head over to `app/(main)/{apply,clients}/data.ts` and edit the dates object.
 	- If you can't find something you want to edit, search the files for the strings that currently appear on the website, and, if they are "hardcoded", they will appear here. You can then edit them! Otherwise, they are being pulled from the CMS or the dashboard, so you should check there to modify the data.

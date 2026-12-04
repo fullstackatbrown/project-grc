@@ -13,10 +13,10 @@ export const WHAT_WE_LOOK_FOR: Accent[] = ["steel", "maroon", "navy", "brown"];
 
 export const RECRUITMENT_STEPS = {
   fall: [
-    { month: "September 10", title: "Student Activities Fair", subtitle: "Find us there" },
-    { month: "September 12–14", title: "Information sessions", subtitle: "Learn more about GRC" },
-    { month: "September 11–18", title: "Written application", subtitle: "Google Form on this website" },
-    { month: "September 14–18", title: "Volunteer events", subtitle: "Highly encouraged" },
+    { month: "Early September", title: "Student Activities Fair", subtitle: "Find us there" },
+    { month: "Mid September", title: "Information sessions", subtitle: "Learn more about GRC" },
+    { month: "Mid September", title: "Written application", subtitle: "Google Form on this website" },
+    { month: "Mid September", title: "Volunteer events", subtitle: "Highly encouraged" },
     { month: "Late September", title: "Interviews", subtitle: "Business attire recommended" },
     { month: "Late September", title: "Final decisions sent", subtitle: "" },
   ],
