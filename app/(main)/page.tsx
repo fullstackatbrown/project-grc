@@ -5,6 +5,8 @@ import OurPeople from "./home/components/OurPeople";
 import WhereWeGo from "./home/components/WhereWeGo";
 import { getHomePageData } from "./home/data";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const { events } = await getHomePageData();
 

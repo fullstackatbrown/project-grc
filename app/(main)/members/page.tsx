@@ -5,6 +5,8 @@ import SectionHeading from "../components/SectionHeading";
 import PageHeader from "../components/PageHeader";
 import { groupMembers } from "./data";
 
+export const dynamic = "force-dynamic";
+
 export default async function Members() {
   const members = await getAllMembers();
   const groups = groupMembers(members);

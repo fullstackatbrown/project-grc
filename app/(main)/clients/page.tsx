@@ -5,6 +5,8 @@ import PastClients from "./components/PastClients";
 import WorkWithGrc from "./components/WorkWithGrc";
 import { getClientsPageData } from "./data";
 
+export const dynamic = "force-dynamic";
+
 export default async function ClientsPage() {
   const clients = await getClientsPageData();
 
