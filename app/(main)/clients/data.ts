@@ -50,7 +50,7 @@ export const expertise: { title: string; bullets: string[] }[] = [
   },
   {
     title: "Environment",
-    bullets: ["Renewable energy", "Climate change", "Biodiversity & nature", "Waste management"],
+    bullets: ["Renewable energy", "Climate change", "Biodiversity & nature"],
   },
   {
     title: "Education",
@@ -66,7 +66,6 @@ export const expertise: { title: string; bullets: string[] }[] = [
       "Food and agriculture",
       "Infrastructure/transport",
       "Development economics",
-      "Sharing economy",
     ],
   },
 ];

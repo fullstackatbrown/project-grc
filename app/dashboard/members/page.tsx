@@ -162,13 +162,18 @@ export default function DashboardMembersPage() {
     try {
       setError(null);
       await dashboardApi.members.remove(member.id);
-      await refresh();
+      setMembers((current) => current.filter((item) => item.id !== member.id));
     } catch (err) {
       setError(apiErrorText(err, "Could not delete member."));
     }
   }
 
   const slices = getMemberRoleSlices(members);
+  const sortedMembers = [...members].sort(
+    (a, b) =>
+      MEMBER_STATUSES.indexOf(a.status) - MEMBER_STATUSES.indexOf(b.status) ||
+      a.name.localeCompare(b.name),
+  );
 
   if (loading) return <EmptyState>Loading members...</EmptyState>;
 
@@ -228,7 +233,7 @@ export default function DashboardMembersPage() {
                 </tr>
               </thead>
               <tbody>
-                {members.map((member) => (
+                {sortedMembers.map((member) => (
                   <tr key={member.id} className="border-b border-grc-border last:border-b-0 hover:bg-grc-hover">
                     <Td className="font-bold">{member.name}</Td>
                     <Td>

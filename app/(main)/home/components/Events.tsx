@@ -4,9 +4,8 @@ import Section from "../../components/Section";
 import SectionHeading from "../../components/SectionHeading";
 import { events as copy } from "../data";
 
-const ROW =
-  "mt-10 flex w-full max-w-[1090px] flex-col items-center gap-10 sm:flex-row sm:justify-center sm:gap-6 lg:gap-[65px]";
-const CARD = "relative aspect-[4/5] w-full max-w-[320px] overflow-hidden sm:flex-1";
+const ROW = "mt-10 grid w-full max-w-[1200px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
+const CARD = "relative aspect-[4/5] w-full overflow-hidden";
 
 export default function Events({ events }: { events: GRCEvent[] }) {
   const photos = events
@@ -14,7 +13,6 @@ export default function Events({ events }: { events: GRCEvent[] }) {
       const src = event.metadata.image?.url;
       return src ? [{ id: event.id, title: event.title, src }] : [];
     })
-    .slice(0, 3);
 
   return (
     <Section tone="surface" className="flex flex-col items-center text-center">
