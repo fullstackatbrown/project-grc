@@ -37,7 +37,7 @@ export const WHAT_WE_LOOK_FOR = [
   {
     title: "Intellectual Curiosity",
     description:
-      " willingness to ask thoughtful questions, explore unfamiliar topics, and approach complex problems with an open mind.",
+      "Willingness to ask thoughtful questions, explore unfamiliar topics, and approach complex problems with an open mind.",
     accent: "maroon",
   },
   {
