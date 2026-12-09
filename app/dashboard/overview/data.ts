@@ -10,8 +10,8 @@ import {
     type ExpenseCategory,
     type ISODate,
 } from "@/types/dashboard";
-import type { MilestoneStatus, OverviewData } from "./types";
-import { buildKpiMetrics } from "./utils";
+import type { MilestoneStatus, OverviewData } from "../components/overview/types";
+import { buildKpiMetrics } from "../components/overview/utils";
 
 /** Rows each card lists; its "View all" link goes to the full page. */
 const CARD_ROWS = 4;

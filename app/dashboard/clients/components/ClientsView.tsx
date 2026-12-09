@@ -12,7 +12,7 @@ import {
   INDUSTRIES,
   type Client,
   type ClientDraft,
-} from "../data";
+} from "../types";
 import CSVImportButton from "../../components/CSVImportButton";
 import ClientModal from "./ClientModal";
 import ClientTable from "./ClientTable";

@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { MEMBER_ROLES, MEMBER_ROLE_LABELS, MEMBER_STATUSES } from "@/types/dashboard";
-import { dashboardApi, DashboardApiError } from "@/app/lib/api/client";
-import type { MemberBody, MemberView } from "@/app/lib/api/contract";
+import { DashboardApiError } from "@/app/lib/api/client";
+import type { MemberView } from "@/app/lib/api/contract";
 import Alert from "../components/Alert";
 import Badge from "../components/Badge";
 import Button from "../components/Button";
@@ -14,12 +14,13 @@ import Field, { Input, Select } from "../components/Field";
 import Modal from "../components/Modal";
 import PageHeader from "../components/PageHeader";
 import PieChart from "../components/PieChart";
-import { csvColumn, parseCsv } from "@/app/lib/csv";
 import { Td, Th } from "../components/Table";
 import {
   EMPTY_MEMBER_FORM,
   getMemberRoleSlices,
-  memberRoleFromCsv,
+  importMembersFromCsv,
+  memberPageApi,
+  sortMembers,
   type MemberForm,
 } from "./data";
 
@@ -41,7 +42,7 @@ export default function DashboardMembersPage() {
   const [saving, setSaving] = useState(false);
 
   const refresh = useCallback(async () => {
-    const memberList = await dashboardApi.members.list();
+    const memberList = await memberPageApi.list();
     setMembers(memberList);
   }, []);
 
@@ -49,7 +50,7 @@ export default function DashboardMembersPage() {
     let active = true;
     async function load() {
       try {
-        const memberList = await dashboardApi.members.list();
+        const memberList = await memberPageApi.list();
         if (active) setMembers(memberList);
       } catch (err) {
         if (active) {
@@ -67,61 +68,9 @@ export default function DashboardMembersPage() {
   }, []);
 
   async function handleImport(file: File): Promise<string> {
-    const [headerRow, ...rows] = parseCsv(await file.text());
-    if (!headerRow || rows.length === 0) {
-      throw new Error("CSV must have a header row and at least one data row.");
-    }
-
-    const nameColumn = csvColumn(headerRow, "name");
-    const emailColumn = csvColumn(headerRow, "email");
-    if (nameColumn === -1 || emailColumn === -1) {
-      throw new Error("Could not detect a member CSV. Include name and email columns.");
-    }
-
-    const roleColumn = csvColumn(headerRow, "role", "team");
-    const yearColumn = csvColumn(headerRow, "class year", "year");
-    const joinedColumn = csvColumn(headerRow, "joined");
-    const statusColumn = csvColumn(headerRow, "status");
-    let imported = 0;
-    const failures: string[] = [];
-
-    for (const [index, row] of rows.entries()) {
-      const name = row[nameColumn]?.trim();
-      const email = row[emailColumn]?.trim();
-      if (!name || !email) continue;
-
-      const role = memberRoleFromCsv(roleColumn === -1 ? "" : row[roleColumn] ?? "");
-      const rawYear = yearColumn === -1 ? "" : row[yearColumn]?.trim();
-      const classYear = rawYear ? Number(rawYear) : new Date().getFullYear();
-      const rawStatus = statusColumn === -1 ? "" : row[statusColumn]?.toLowerCase();
-      const memberStatus = MEMBER_STATUSES.find((status) => status === rawStatus) ?? "active";
-      const body: MemberBody = {
-        name,
-        email,
-        role,
-        classYear,
-        ...(joinedColumn === -1 || !row[joinedColumn] ? {} : { joinedOn: row[joinedColumn] }),
-        status: memberStatus,
-      };
-
-      try {
-        await dashboardApi.members.create(body);
-        imported += 1;
-      } catch (err) {
-        const message = err instanceof DashboardApiError ? err.message : "Could not create member.";
-        failures.push(`row ${index + 2}: ${message}`);
-      }
-    }
-
-    if (imported === 0 && failures.length === 0) {
-      throw new Error("No member rows with both a name and email were found.");
-    }
-    if (imported > 0) await refresh();
-    const columns = ["name", "email"];
-    if (roleColumn !== -1) columns.push(headerRow[roleColumn].toLowerCase());
-    if (yearColumn !== -1) columns.push(headerRow[yearColumn].toLowerCase());
-    const failureNote = failures.length ? ` Failed rows: ${failures.join("; ")}` : "";
-    return `Imported ${imported} member(s).\nColumns detected: ${columns.join(", ")}.${failureNote}`;
+    const result = await importMembersFromCsv(file);
+    if (result.imported > 0) await refresh();
+    return result.message;
   }
 
   function updateForm<K extends keyof MemberForm>(key: K, value: MemberForm[K]) {
@@ -139,7 +88,7 @@ export default function DashboardMembersPage() {
     setSaving(true);
     setFormError(null);
     try {
-      await dashboardApi.members.create({
+      await memberPageApi.create({
         name: form.name.trim(),
         email: form.email.trim(),
         role: form.role,
@@ -161,7 +110,7 @@ export default function DashboardMembersPage() {
     }
     try {
       setError(null);
-      await dashboardApi.members.remove(member.id);
+      await memberPageApi.remove(member.id);
       setMembers((current) => current.filter((item) => item.id !== member.id));
     } catch (err) {
       setError(apiErrorText(err, "Could not delete member."));
@@ -169,11 +118,7 @@ export default function DashboardMembersPage() {
   }
 
   const slices = getMemberRoleSlices(members);
-  const sortedMembers = [...members].sort(
-    (a, b) =>
-      MEMBER_STATUSES.indexOf(a.status) - MEMBER_STATUSES.indexOf(b.status) ||
-      a.name.localeCompare(b.name),
-  );
+  const sortedMembers = sortMembers(members);
 
   if (loading) return <EmptyState>Loading members...</EmptyState>;
 

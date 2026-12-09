@@ -1,15 +1,13 @@
 import MemberCard from "../components/MemberCard";
-import { getAllMembers } from "@/app/lib/members";
 import Section from "../components/Section";
 import SectionHeading from "../components/SectionHeading";
 import PageHeader from "../components/PageHeader";
-import { groupMembers } from "./data";
+import { getMembersPageData } from "./data";
 
 export const dynamic = "force-dynamic";
 
 export default async function Members() {
-  const members = await getAllMembers();
-  const groups = groupMembers(members);
+  const groups = await getMembersPageData();
 
   return (
     <main>

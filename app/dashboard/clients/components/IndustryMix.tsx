@@ -1,6 +1,6 @@
 import Card from "../../components/Card";
 import EmptyState from "../../components/EmptyState";
-import type { Client } from "../data";
+import type { Client } from "../types";
 
 export default function IndustryMix({ clients }: { clients: Client[] }) {
   const counts = new Map<string, number>();

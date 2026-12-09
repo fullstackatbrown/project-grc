@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { getDashboardClientsPageData } from "./page-data";
+import { getDashboardClientsPageData } from "./data";
 import ClientsView from "./components/ClientsView";
 
 export const metadata = { title: "Clients" };

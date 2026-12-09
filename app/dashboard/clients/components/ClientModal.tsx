@@ -8,7 +8,7 @@ import {
   CLIENT_STATUSES,
   type ClientDraft,
   type ClientStatus,
-} from "../data";
+} from "../types";
 
 type ClientModalProps = {
   mode: "add" | "edit";

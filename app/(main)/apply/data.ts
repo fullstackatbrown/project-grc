@@ -3,13 +3,56 @@ import type { Accent } from "../components/AccentLine";
 export const APPLICATION_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSfk9eXBnBSgxh62oKQs2_lX92V4CXZx5SoRkFKLxZLNFkf1Mg/viewform";
 
-export const SMALL_DESCRIPTION =
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
-export const BIG_DESCRIPTION =
-  "Proin id nisl at velit ornare luctus. Fusce nec tincidunt urna, quis condimentum mi. Curabitur eget scelerisque velit.";
+export const APPLICATION_INFO =
+  "We look forward to learning more about you! Check back in January for our Spring 2027 application.";
 
-export const WHY_GRC: Accent[] = ["steel", "navy", "maroon"];
-export const WHAT_WE_LOOK_FOR: Accent[] = ["steel", "maroon", "navy", "brown"];
+export const WHY_GRC = [
+  {
+    title: "Real-World Impact",
+    description:
+      "See your recommendations come to fruition as you work with mission-driven organizations to create meaningful, lasting social impact.",
+    accent: "steel",
+  },
+  {
+    title: "Professional Development",
+    description:
+      "Gain access to a diverse alumni network who will support your growth in your chosen industry.",
+    accent: "navy",
+  },
+  {
+    title: "Collaborative Community",
+    description:
+      "Join a community of diverse individuals who have a shared passion for social impact and collaboration.",
+    accent: "maroon",
+  },
+] satisfies { title: string; description: string; accent: Accent }[];
+
+export const WHAT_WE_LOOK_FOR = [
+  {
+    title: "Passion for Social Impact",
+    description:
+      "We want members who are engaged in the world around them, and look for ways to make it better.",
+    accent: "steel",
+  },
+  {
+    title: "Intellectual Curiosity",
+    description:
+      " willingness to ask thoughtful questions, explore unfamiliar topics, and approach complex problems with an open mind.",
+    accent: "maroon",
+  },
+  {
+    title: "Collaboration",
+    description:
+      "Ability to work well in a team and collaborate effectively with other people.",
+    accent: "navy",
+  },
+  {
+    title: "Commitment to Growth",
+    description:
+      "Failure is part of the job, so we look for people who want to better themselves and are willing to take on feedback.",
+    accent: "brown",
+  },
+] satisfies { title: string; description: string; accent: Accent }[];
 
 export const RECRUITMENT_STEPS = {
   fall: [

@@ -1,4 +1,4 @@
-import type { Client } from "../data";
+import type { Client } from "../types";
 import Badge from "../../components/Badge";
 import Button from "../../components/Button";
 import EmptyState from "../../components/EmptyState";

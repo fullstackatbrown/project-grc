@@ -5,7 +5,7 @@ import { BudgetSnapshotCard } from "../components/overview/BudgetSnapshotCard";
 import { KpiGrid } from "../components/overview/KpiGrid";
 import { RecentEventsCard } from "../components/overview/RecentEventsCard";
 import { UpcomingMilestonesCard } from "../components/overview/UpcomingMilestonesCard";
-import { loadOverview } from "../components/overview/data";
+import { loadOverview } from "./data";
 
 export const metadata = { title: "Overview" };
 

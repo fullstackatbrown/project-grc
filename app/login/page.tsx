@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { loginPageContent } from "./data";
+import { loginPageContent, submitLogin } from "./data";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,16 +17,8 @@ export default function LoginPage() {
 
     const formData = new FormData(event.currentTarget);
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: formData.get("email"),
-          password: formData.get("password"),
-        }),
-      });
-      const result = (await response.json()) as { error?: string };
-      if (!response.ok) {
+      const result = await submitLogin(formData.get("email"), formData.get("password"));
+      if (!result.ok) {
         setError(result.error ?? "Unable to sign in.");
         return;
       }

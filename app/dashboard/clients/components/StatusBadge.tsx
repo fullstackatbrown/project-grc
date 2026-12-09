@@ -1,5 +1,5 @@
 import Badge, { type BadgeTone } from "../../components/Badge";
-import type { ClientStatus } from "../data";
+import type { ClientStatus } from "../types";
 
 const TONES: Record<ClientStatus, BadgeTone> = {
   active: "teal",

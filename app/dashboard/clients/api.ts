@@ -2,7 +2,7 @@ import { dashboardApi } from "@/app/lib/api/client";
 import type { Client as ApiClient, Engagement, EngagementStatusBody, IndustryView } from "@/app/lib/api/contract";
 import { clubToday } from "@/app/lib/dashboard/clock";
 import { semesterOf } from "@/types/dashboard";
-import { INDUSTRIES, type Client, type ClientDraft, type Industry } from "./data";
+import { INDUSTRIES, type Client, type ClientDraft, type Industry } from "./types";
 
 export type ClientRow = Client & {
   clientId: string;

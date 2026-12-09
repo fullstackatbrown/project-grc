@@ -9,7 +9,7 @@ import { MEMBER_ROLE_LABELS } from "@/types/dashboard/labels";
 
 import { eventStatus, attendanceCount } from "@/app/lib/dashboard/derive";
 
-import { dashboardApi, DashboardApiError } from "@/app/lib/api/client";
+import { DashboardApiError } from "@/app/lib/api/client";
 import type { EventView, MemberView } from "@/app/lib/api/contract";
 import Alert from "../components/Alert";
 import Badge, { type BadgeTone } from "../components/Badge";
@@ -22,8 +22,12 @@ import Modal from "../components/Modal";
 import PageHeader from "../components/PageHeader";
 import { Td, Th } from "../components/Table";
 import CSVImportButton from "../components/CSVImportButton";
-import { csvColumn, parseCsv } from "@/app/lib/csv";
-import { getEventPageData, getInitialSelectedEventId } from "./data";
+import {
+  eventPageApi,
+  getEventPageData,
+  getInitialSelectedEventId,
+  importEventsFromCsv,
+} from "./data";
 
 function errorMessage(err: unknown) {
   return err instanceof DashboardApiError ? err.message : "Something went wrong, try again.";
@@ -49,8 +53,8 @@ export default function DashboardEventsPage() {
 
   const refresh = useCallback(async () => {
     const [eventList, memberList] = await Promise.all([
-      dashboardApi.events.list(),
-      dashboardApi.members.list(),
+      eventPageApi.listEvents(),
+      eventPageApi.listMembers(),
     ]);
     setEvents(eventList);
     setMembers(memberList);
@@ -62,8 +66,8 @@ export default function DashboardEventsPage() {
     async function load() {
       try {
         const [eventList, memberList] = await Promise.all([
-          dashboardApi.events.list(),
-          dashboardApi.members.list(),
+          eventPageApi.listEvents(),
+          eventPageApi.listMembers(),
         ]);
         if (!active) return;
         setEvents(eventList);
@@ -124,9 +128,9 @@ export default function DashboardEventsPage() {
     try {
       setError(null);
       if (editingEvent) {
-        await dashboardApi.events.update(editingEvent.id, fields);
+        await eventPageApi.updateEvent(editingEvent.id, fields);
       } else {
-        const created = await dashboardApi.events.create(fields);
+        const created = await eventPageApi.createEvent(fields);
         setSelectedEventId(created.id);
       }
       await refresh();
@@ -137,56 +141,9 @@ export default function DashboardEventsPage() {
   }
 
   async function handleImport(file: File): Promise<string> {
-    const [headerRow, ...rows] = parseCsv(await file.text());
-    if (!headerRow || rows.length === 0) {
-      throw new Error("CSV must have a header row and at least one data row.");
-    }
-
-    const nameColumn = csvColumn(headerRow, "name", "event");
-    const dateColumn = csvColumn(headerRow, "date");
-    if (nameColumn === -1 || dateColumn === -1) {
-      throw new Error("Could not detect an event CSV. Include name (or event) and date columns.");
-    }
-
-    const typeColumn = csvColumn(headerRow, "type");
-    const statusColumn = csvColumn(headerRow, "status");
-    const attendanceColumn = csvColumn(headerRow, "attendance");
-    let imported = 0;
-    const failures: string[] = [];
-
-    for (const [index, row] of rows.entries()) {
-      const name = row[nameColumn]?.trim();
-      if (!name) continue;
-
-      const rowNumber = index + 2;
-      const rawType = (typeColumn === -1 ? "" : row[typeColumn] ?? "").toLowerCase();
-      const type = EVENT_TYPES.find((option) => option === rawType) ?? "general";
-      const status = (statusColumn === -1 ? "" : row[statusColumn] ?? "").toLowerCase();
-
-      try {
-        await dashboardApi.events.create({
-          name,
-          date: row[dateColumn] ?? "",
-          type,
-          cancelled: status === "cancelled",
-        });
-        imported += 1;
-      } catch (error) {
-        failures.push(`row ${rowNumber}: ${errorMessage(error)}`);
-      }
-    }
-
-    if (imported === 0 && failures.length === 0) {
-      throw new Error("No event rows with a name were found.");
-    }
-
-    if (imported > 0) await refresh();
-    const attendanceNote =
-      attendanceColumn === -1
-        ? ""
-        : " Attendance values were not imported because this dashboard tracks attendee identities.";
-    const failureNote = failures.length ? ` Failed rows: ${failures.join("; ")}` : "";
-    return `Imported ${imported} event(s).${attendanceNote}${failureNote}`;
+    const result = await importEventsFromCsv(file);
+    if (result.imported > 0) await refresh();
+    return result.message;
   }
 
   async function handleDeleteEvent(eventId: EventId) {
@@ -196,7 +153,7 @@ export default function DashboardEventsPage() {
 
     try {
       setError(null);
-      await dashboardApi.events.remove(eventId);
+      await eventPageApi.deleteEvent(eventId);
 
       if (selectedEventId === eventId) {
         setSelectedEventId(null);
@@ -218,9 +175,9 @@ export default function DashboardEventsPage() {
     try {
       setError(null);
       if (checked) {
-        await dashboardApi.events.addAttendee(attendanceEventId, memberId);
+        await eventPageApi.addAttendee(attendanceEventId, memberId);
       } else {
-        await dashboardApi.events.removeAttendee(attendanceEventId, memberId);
+        await eventPageApi.removeAttendee(attendanceEventId, memberId);
       }
       await refresh();
     } catch (err) {

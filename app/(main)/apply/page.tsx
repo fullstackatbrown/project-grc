@@ -10,10 +10,9 @@ import SmallSectionBlock from "../components/SmallSectionBlock";
 import Timeline from "../components/Timeline";
 import {
     APPLICATION_FORM_URL,
-    BIG_DESCRIPTION,
+    APPLICATION_INFO,
     FAQS,
     RECRUITMENT_STEPS,
-    SMALL_DESCRIPTION,
     WHAT_WE_LOOK_FOR,
     WHY_GRC,
 } from "./data";
@@ -26,8 +25,13 @@ export default function ApplyPage() {
             <Section>
                 <SectionHeading accent="navy">Why GRC?</SectionHeading>
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                    {WHY_GRC.map((accent, i) => (
-                        <SmallSectionBlock key={i} title="Lorem ipsum" description={SMALL_DESCRIPTION} accent={accent} />
+                    {WHY_GRC.map(({ title, description, accent }) => (
+                        <SmallSectionBlock
+                            key={title}
+                            title={title}
+                            description={description}
+                            accent={accent}
+                        />
                     ))}
                 </div>
             </Section>
@@ -35,8 +39,13 @@ export default function ApplyPage() {
             <Section tone="surface">
                 <SectionHeading accent="maroon">What we look for</SectionHeading>
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    {WHAT_WE_LOOK_FOR.map((accent, i) => (
-                        <BigSectionBlock key={i} title="Lorem ipsum" description={BIG_DESCRIPTION} accent={accent} />
+                    {WHAT_WE_LOOK_FOR.map(({ title, description, accent }) => (
+                        <BigSectionBlock
+                            key={title}
+                            title={title}
+                            description={description}
+                            accent={accent}
+                        />
                     ))}
                 </div>
             </Section>
@@ -47,7 +56,7 @@ export default function ApplyPage() {
                 <SectionHeading accent="navy">Application information</SectionHeading>
                 <div className="mx-auto flex min-h-[400px] max-w-[935px] flex-col items-center justify-center gap-12 bg-white px-6 md:min-h-[500px] md:gap-16">
                     <p className="w-full max-w-[703px] text-center">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                        {APPLICATION_INFO}
                     </p>
                     <BrandButton
                         size="lg"

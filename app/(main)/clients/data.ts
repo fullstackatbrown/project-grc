@@ -6,14 +6,9 @@ export async function getClientsPageData() {
   return getAllClients();
 }
 
-export const testimonial = {
-  quote: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor",
-  clientName: "Client Name",
-};
-
 export const workWithGrc = {
   heading: "Work with GRC",
-  body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+  body: "We partner with nonprofits, social enterprises, b-corps, and mission-driven organizations to address their most pressing challenges. Our student-led consulting teams deliver tailored, research-driven recommendations that help organizations strengthen their operations, expand their reach, and maximize their impact. Interested in partnering with us? Get in touch to explore how we can support your organization.",
   ctaLabel: "Get in touch",
   ctaHref: "mailto:grcbrown@brown.edu",
 };

@@ -9,7 +9,7 @@ export async function getHomePageData() {
 export const ourPeople = {
   accent: "navy" as const,
   heading: "Our people",
-  body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc libero urna, viverra quis convallis vel, bibendum et diam. Sed non nunc non mauris accumsan fermentum eu eget tortor. Vivamus ut sodales lorem. Sed euismod tellus eget tortor.",
+  body: "GRC Brown represents students from diverse academic backgrounds, who share a passion for problem-solving and social impact. We bring together analytical thinking, creativity, and collaboration to tackle complex challenges and deliver impactful solutions.",
   links: [
     { label: "More about us", href: "/members" },
     { label: "Join our team", href: "/apply" },
@@ -24,17 +24,17 @@ export const ourPeople = {
     {
       title: "Executive board",
       description:
-        "Duis quis nulla sed metus consequat viverra at vel dui. Etiam quis sagittis dolor, eros diam pulvinar vitae.",
+        "Oversees club operations, supports members professional development, and works to expand GRC’s reach and partnerships.",
     },
     {
       title: "Analysts",
       description:
-        "Aliquam consectetur velit ac vehicula placerat. Aliquam egestas leo quis odio accumsan, at dapibus elit.",
+        "Work directly with clients to help solve their biggest challenges and make meaningful recommendations.",
     },
     {
-      title: "Insights fellows",
+      title: "Insights analysts",
       description:
-        "Ut feugiat tellus eu eleifend faucibus. Phasellus venenatis aliquam velit, quis faucibus elit tempor id fusce.",
+        "Explore pressing global issues through meticulous research, producing articles that offer informed perspectives, highlight emerging trends, and foster meaningful discussions on business, policy, and social impact",
     },
   ],
 };
@@ -42,7 +42,7 @@ export const ourPeople = {
 export const ourMission = {
   accent: "maroon" as const,
   heading: "Our mission",
-  body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam ut finibus sem. Proin fringilla dolor vitae justo pulvinar, quis iaculis risus ultrices. Orci varius natoque penatibus et magnis dis parturient.",
+  body: "To leverage research, strategic thinking, and varied interests to drive social impact. We partner with mission-driven organizations to maximize their growth, and solve their most pressing problems. We empower our members to become leaders who are conscientious and care about the world around them.",
   links: [
     { label: "Become a client", href: "/clients" },
     { label: "Read our insights articles", href: "/insights" },
@@ -53,13 +53,13 @@ export const ourMission = {
 export const whereWeGo = {
   accent: "brown" as const,
   heading: "Where we go",
-  body: "Our analysts, project managers, and executive board members have gone on to build successful careers at leading companies in a wide variety of industries.",
+  body: "Our members go on to build successful careers across industries, from consulting and finance to technology, public policy, and beyond. GRC equips its members with the skills, experiences, and professional network to thrive in their chosen career paths.",
 };
 
 export const events = {
   accent: "steel" as const,
   heading: "Events",
-  body: "Proin id nisl at velit ornare luctus. Fusce nec tincidunt urna, quis condimentum mi. Curabitur eget scelerisque velit.",
+  body: "We are proud to host many professional development workshops, guest speakers, and volunteering events, all to help our members grow and thrive.",
 };
 
 export type MosaicTile = { span: 1 | 2 | 3; color: string };

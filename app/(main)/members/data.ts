@@ -1,3 +1,4 @@
+import { getAllMembers } from "@/app/lib/members";
 import type { Member } from "@/types/member";
 
 export type MemberGroup = {
@@ -22,4 +23,9 @@ export function groupMembers(members: Member[]): MemberGroup[] {
     { title: "Analysts", accent: "maroon", tone: "surface", members: membersForKeywords(ANALYST_KEYWORDS) },
     { title: "Insights fellows", accent: "navy", tone: "white", members: membersForKeywords(INSIGHTS_KEYWORDS) },
   ];
+}
+
+export async function getMembersPageData() {
+  const members = await getAllMembers();
+  return groupMembers(members);
 }
