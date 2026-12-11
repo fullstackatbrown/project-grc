@@ -34,7 +34,7 @@ export const ourPeople = {
     {
       title: "Insights analysts",
       description:
-        "Explore pressing global issues through meticulous research, producing articles that offer informed perspectives, highlight emerging trends, and foster meaningful discussions on business, policy, and social impact",
+        "Explore pressing global issues through meticulous research, producing articles that offer informed perspectives, highlight emerging trends, and foster meaningful discussions on business, policy, and social impact.",
     },
   ],
 };
