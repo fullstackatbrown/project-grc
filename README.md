@@ -1,4 +1,4 @@
-Brown University GRC public-facing website and internal dashboard.
+Brown University GRC public-facing website and internal dashboard, live at [grcbrownu.com](https://grcbrownu.com)!.
 
 ![Home Page](public/images/home.jpg)
 ![Clients Page](public/images/clients.jpg)
