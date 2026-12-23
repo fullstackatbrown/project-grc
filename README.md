@@ -1,5 +1,9 @@
 Brown University GRC public-facing website and internal dashboard.
 
+![Home Page](public/images/home.jpg)
+![Clients Page](public/images/clients.jpg)
+![Internal Dashboard](public/images/dashboard.jpg)
+
 * Public website contains information about the club for prospective clients and members, hosts insights articles that first-year members write, and current club events.
 * Internal dashboard (`/dashboard`) allows for management of club members, events, income and finances, and other executive board management features.
 
